@@ -885,7 +885,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   //   surveys/<me>  { list: { rideKey: { again, issues: [], note, at, skipped } } }
   const state = {
     mode: "loading", me: null, canWrite: true, filter: "all",
-    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, revote: new Set(), open: new Set(), peek: null,
+    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, open: new Set(), peek: null,
     adminApp: /[?&]admin=1/.test(location.search),
     admin: { bans: {}, hidden: {}, resolved: {}, penalty: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
     data: { rides: {}, joins: {}, checkins: {}, votes: {}, surveys: {} },
@@ -1343,12 +1343,11 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         // Everyone in the ride, with my 탔어요/안 왔어요 picks; submit once (can resubmit within 24 h).
         const draft = state.draft[r.key] || (state.draft[r.key] = new Set(voteOf(r, me) || []));
         const mayVote = myIn != null, voted = !!voteOf(r, me);
-        if (voted && !state.revote.has(r.key)) {
-          // Already submitted: just a short line (with a way to change it), not the whole voting panel.
+        if (voted) {
+          // Already submitted: final (no editing — a wrong verdict is fixed by 이의 제기, so nobody can flip results later).
           const mine = voteOf(r, me).filter(id => riders.includes(id));
           panel = h("div", { class: "settle-done" },
-            h("span", { text: mine.length ? `탑승 확인 제출함 · 안 온 사람 ${mine.length}명` : "탑승 확인 제출함 · 모두 탔어요" }),
-            h("button", { type: "button", class: "linkbtn", onclick: () => { state.draft[r.key] = new Set(mine); state.revote.add(r.key); render(); }, text: "고치기" }));
+            h("span", { text: mine.length ? `탑승 확인 제출함 · 안 온 사람 ${mine.length}명` : "탑승 확인 제출함 · 모두 탔어요" }));
         } else {
         const rows = riders.map(id => {
           const st = v[id] || "unknown", inn = checkinOf(r, id) != null;
@@ -1362,16 +1361,16 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
             right);
         });
         panel = h("div", { class: "settle" },
-          h("h3", { text: mayVote ? (voted ? "내 탑승 확인 (바꿀 수 있어요)" : "다 같이 탔나요?") : "탑승 확인" }),
+          h("h3", { text: mayVote ? "다 같이 탔나요?" : "탑승 확인" }),
           h("p", { text: mayVote
-            ? "도착 체크한 사람들의 과반이 '안 왔어요'를 골라야 노쇼가 돼요. 도착 체크한 사람은 노쇼가 아니라 분쟁으로 남아요."
+            ? "도착 체크한 사람들의 과반이 '안 왔어요'를 골라야 노쇼가 돼요. 도착 체크한 사람은 노쇼가 아니라 분쟁으로 남아요. 제출하면 바꿀 수 없으니 잘 보고 눌러 주세요."
             : inCheckinWindow(r) ? "먼저 도착 체크를 해야 다른 사람의 탑승을 확인할 수 있어요." : "도착 체크를 하지 않아 투표할 수 없어요." }),
           rows);
         if (inCheckinWindow(r) && myIn == null)
           actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => checkIn(r), text: busy ? "처리 중…" : "도착했어요" }));
         else if (mayVote)
-          actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => { state.revote.delete(r.key); submitVote(r); },
-            text: busy ? "처리 중…" : (draft.size ? `안 온 사람 ${draft.size}명으로 제출` : "모두 탔어요 · 제출") + (voted ? " (다시)" : "") }));
+          actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => submitVote(r),
+            text: busy ? "처리 중…" : (draft.size ? `안 온 사람 ${draft.size}명으로 제출` : "모두 탔어요 · 제출") }));
         }
       } else if (myIn == null && inCheckinWindow(r))
         actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => checkIn(r), text: busy ? "처리 중…" : "도착했어요" }));
@@ -1769,6 +1768,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
   function submitVote(r) {
     if (checkinOf(r, state.me) == null) return toast("도착 체크를 한 사람만 투표할 수 있어요.");
+    if (VOTE_ALL && voteOf(r, state.me)) return toast("이미 제출했어요. 판정이 틀렸다면 그 사람이 이의 제기를 할 수 있어요.");
     if (!inVoteWindow(r)) return toast("투표는 출발 뒤 24시간 안에만 할 수 있어요.");
     const riders = people(r).riders;
     const absent = [...(state.draft[r.key] || [])].filter(id => id !== state.me && riders.includes(id));
