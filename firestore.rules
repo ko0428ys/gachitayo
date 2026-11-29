@@ -51,6 +51,18 @@ service cloud.firestore {
       allow delete: if signedIn() && (request.auth.uid == uid || isOwner());
     }
 
+    // 신고 증거 사진(오픈채팅 캡처, 줄인 JPEG): 문서 id = <올린 사람 uid>_<신고id>_<번호>. 올린 사람과 관리자만 읽는다.
+    match /proofs/{pid} {
+      allow read: if signedIn() && (resource.data.by == request.auth.uid || isAdmin());
+      allow list: if isOwner();
+      allow create: if signedIn() && request.resource.data.by == request.auth.uid
+        && pid.matches(request.auth.uid + '_.+')
+        && request.resource.data.keys().hasOnly(['by', 'report', 'n', 'img', 'at'])
+        && request.resource.data.img is string
+        && request.resource.data.img.size() < 1000000;
+      allow delete: if signedIn() && (resource.data.by == request.auth.uid || isOwner());
+    }
+
     // 운영자 설정(정지, 숨긴 방, 처리한 신고): 모두 읽고, 관리자가 고친다. 통째로 지우기는 주인만.
     match /admin/{doc} {
       allow read: if signedIn() && doc != 'roles';

@@ -35,6 +35,7 @@
   - `checkins/<uid>` `{at:{key: ts}, obj:{key: ts}}` (도착 체크 / 이의 제기)
   - `votes/<uid>` `{list:{key: [노쇼라고 표시한 uid]}}`
   - `surveys/<uid>` `{list:{key:{again, issues, note, at, skipped}}}`
+  - `proofs/<uid>_<신고id>_<n>` `{by, report, n, img(줄인 JPEG data URL, <1MB), at}` — 신고 증거 사진. 올린 사람·관리자만 읽기, 목록 조회·남의 것 삭제는 주인만. (Storage는 Spark에서 못 써서 Firestore에 저장)
 - 규칙(`firestore.rules`): 로그인한 사람은 모두 읽기, 쓰기는 자기 문서만. 주인 = `ko0428ys@gmail.com`(고정, index.html `OWNER_EMAIL` + rules `isOwner()`). 관리자 = 주인 + `admin/roles.emails` 목록(처음 주인이 로그인하면 kjwxg7518@gmail.com, ppak68062@gmail.com으로 자동 생성). 목록은 주인만 관리자 페이지 "관리자" 탭에서 추가·삭제, 목록에 있는 본인과 주인만 읽음. 관리자 권한은 실시간으로 따라감(삭제되면 바로 꺼짐). 관리자 = reports 읽기·admin/state 고치기(정지·숨기기·처리). **주인만** = private(이메일) 읽기, 남의 문서 삭제(전체 삭제), admin/state 통째 삭제, 관리자 목록 관리. admin/state.bans에 있는 사람은 rides/joins 쓰기 불가.
 - `adminSet`은 `setDoc(ref, {}, {merge:true})` 후 `updateDoc(FieldPath)`. ⚠ merge에 빈 맵(`{resolved:{}}`)을 넣으면 그 맵 전체가 덮어써짐(2026-11-30 이 버그로 처리/정지/숨김이 서로 지워졌었음).
 - **⚠ 무료 한도**: 읽기 하루 5만. 앱을 열 때마다 모든 문서를 읽음(≈ 누적 가입자 × 3). 누적 50명까지는 넉넉, 100명 넘으면 빠듯. 초과 시 한국시간 다음 날 오후 4~5시에 풀림. 대책 후보: Blaze 전환+예산 알림, persistent cache, 데이터 구조 바꾸기(최근 방만 쿼리).
@@ -69,7 +70,7 @@
 - **이용 통계**(2026-11-29부터 관리자 페이지 "이용 통계" 탭에만, 마이페이지 링크 `#d-stats`는 hidden): 요약 4개, 노선별 막대, 요일×시간대 히트맵, 설문 결과 막대·후기.
 - **이용 안내**: 방장/같이 타는 사람 탭, 시간순 타임라인(아이콘+짧은 문장), 매너 4칸 카드. 로그인하고 들어오면 팝업(`#welcome`, `renderWelcome`)으로 한 번 뜸 — 브라우저 세션마다(sessionStorage `gachitayo-welcome`), "다시 보지 않기"면 그 기기에선 안 뜸(localStorage `gachitayo-guide-off`). 내용은 마이페이지 `.guide-body`를 옮겨 와서 보여 주고 닫으면 되돌림. 관리자 앱·공유 링크로 들어온 때는 안 뜸.
 - **개인정보 동의**: 로그인 창에 [필수] 동의 체크(안 하면 Google 버튼 비활성, sessionStorage `gachitayo-agree`), 동의 기록 없는 기존 사용자는 로그인 후 동의 창(`#consent`). 처리방침 `privacy.html`(보유: **탈퇴할 때까지**, 서비스 종료 시 전체 삭제. 2026-11-29 22:13 이전 동의자는 `AGREE_AT` 기준으로 다시 동의 창). 마이페이지 "탈퇴하고 내 기록 삭제"(`withdraw`: 내 문서 전부 삭제 + Auth 계정 삭제).
-- **신고**: 펼친 방 카드 아래 "신고", 자리 정보 칸 "신고" → `#report` 창(사유 5개 + **내용 필수 10자 이상**, 500자, "증거 있어요" 체크 `proof`) → reports/<me>. 관리자 신고 카드에 판단 정보(방 시각·경로·인원, 대상 온도·탑승·노쇼·받은 신고 수, 그 방에서 대상/신고자의 도착 체크·투표·판정, 증거 여부) + **온도 깎기 −1/−3/−5℃**(admin/state.penalty, 되돌리기 가능, `computeTemps`에 반영, 당사자 내 기록에 "운영자가 조정" 문구).
+- **신고**: 펼친 방 카드 아래 "신고", 자리 정보 칸 "신고" → `#report` 창(사유 5개 + **내용 필수 10자 이상**, 500자, "증거 있어요" 체크 `proof` → 체크하면 캡처 사진 최대 3장 올리기(`shrinkImage`로 900×1900 안·JPEG로 줄임, proofs 컬렉션, 신고에 `photos` 장수)) → reports/<me>. 관리자 신고 카드 "증거 사진 보기 (N장)" → `#proofview`(필요할 때만 getDoc). 탈퇴/전체 삭제 때 proofs도 지움. 관리자 신고 카드에 판단 정보(방 시각·경로·인원, 대상 온도·탑승·노쇼·받은 신고 수, 그 방에서 대상/신고자의 도착 체크·투표·판정, 증거 여부) + **온도 깎기 −1/−3/−5℃**(admin/state.penalty, 되돌리기 가능, `computeTemps`에 반영, 당사자 내 기록에 "운영자가 조정" 문구).
 - **공유**: 펼친 방 카드 아래 "공유하기" → navigator.share 또는 클립보드. 링크 `?ride=<host~rid>` → 로그인 후 그 방 펼치고 스크롤+깜빡임(`applyFocus`). OG 태그 있음.
 - **관리자 페이지**(마이페이지 "관리자 페이지", 운영자만): 요약 / 이용 통계 / 신고(방 숨기기·정지·처리 완료) / 사용자 DB(이메일·세명대·동의·온도·탑승·방장·노쇼·정지) / 이용내역(방별 탄 사람과 결과, 숨기기) / 설문 / 데이터(CSV 사용자·이용내역·신고, 전체 삭제 — '전체삭제' 입력, 주인만) / 관리자(주인만). 이메일 칸·CSV 이메일은 주인에게만 보임. (`renderAdmin`)
 - **홈 화면 앱(PWA)**: `manifest.webmanifest`(일반, 파란 SMU 아이콘 app-192/512) + `sw.js`(캐시 안 함, 오프라인 안내만). **관리자 앱** = `?admin=1`(짧은 주소 `/admin/` → 리다이렉트): head 스크립트가 manifest를 `admin.webmanifest`(검은 ADMIN 아이콘 admin-192/512)로 바꿈, 운영자 로그인 시 바로 관리자 화면, 처리 안 한 신고 빨간 배너 + 앱 배지(`setAppBadge`), 운영자 아니면 안내+로그아웃. (`state.adminApp`)
