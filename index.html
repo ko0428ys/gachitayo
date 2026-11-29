@@ -417,7 +417,10 @@ details.past-box .list { margin-top: 8px; }
 .mp-pin i::after { content: ""; display: block; width: 9px; height: 9px; border-radius: 50%; background: #15171C; margin: 18px 0 0 -3px; }
 .mp-me { position: absolute; right: 16px; bottom: calc(196px + env(safe-area-inset-bottom)); z-index: 3; }
 .mp-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: var(--surface); border-radius: 22px 22px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; box-shadow: 0 -4px 20px rgba(0,0,0,.12); }
-.mp-sheet b { font-size: 20px; } .mp-sheet > span { font-size: 14px; color: var(--muted); min-height: 1.4em; }
+.mp-sheet b { font-size: 20px; }
+.mp-cap { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.mp-label { width: 100%; box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 19px; font-weight: 700; background: var(--surface-2); color: var(--ink); }
+.mp-label:focus { outline: none; border-color: var(--blue); } .mp-sheet > span { font-size: 14px; color: var(--muted); min-height: 1.4em; }
 .mp-sheet .btn { margin-top: 10px; min-height: 54px; font-size: 16px; background: var(--blue); color: #fff; }
 .mp-sheet .btn:disabled { opacity: .5; }
 .where { display: flex; flex-direction: column; gap: 6px; }
@@ -436,7 +439,8 @@ details.past-box .list { margin-top: 8px; }
 .mapbtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mapbtn.on { background: var(--blue); border-color: var(--blue); color: #fff; }
 a.stop { color: inherit; text-decoration: none; }
-a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
+a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
+.route .stop .sad { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 1px; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 50; max-width: calc(100% - 32px); text-align: center; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -616,7 +620,8 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <div class="mp-pin" aria-hidden="true"><span id="mp-pin-label">도착</span><i></i></div>
   <button type="button" class="mp-round mp-me" id="mp-me" aria-label="내 위치로 이동"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
   <div class="mp-sheet">
-    <b id="mp-name">지도를 불러오는 중…</b>
+    <span class="mp-cap" id="mp-name">지도를 불러오는 중…</span>
+    <input class="mp-label" id="mp-label" maxlength="30" placeholder="장소 이름 (예: 주당 앞)" aria-label="장소 이름" enterkeyhint="done">
     <span id="mp-addr"></span>
     <button type="button" class="btn primary" id="mp-ok" disabled>도착지로 설정</button>
   </div>
@@ -1502,7 +1507,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     $("mp-pin-label").textContent = isFrom ? "출발" : "도착";
     $("mp-pin-label").className = isFrom ? "from" : "";
     $("mp-ok").textContent = isFrom ? "출발지로 설정" : "도착지로 설정";
-    $("mp-ok").disabled = true; $("mp-name").textContent = "지도를 불러오는 중…"; $("mp-addr").textContent = "";
+    $("mp-ok").disabled = true; $("mp-name").textContent = "지도를 불러오는 중…"; $("mp-addr").textContent = ""; $("mp-label").value = ""; mp.labelTouched = false;
     $("mp-q").value = ""; $("mp-results").hidden = true;
     $("mapper").hidden = false;
     let k;
@@ -1514,6 +1519,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
       mp.geo = new k.maps.services.Geocoder();
       mp.places = new k.maps.services.Places();
       k.maps.event.addListener(mp.map, "dragstart", () => { mp.forced = null; $("mp-ok").disabled = true; $("mp-name").textContent = "위치를 고르는 중…"; $("mp-addr").textContent = ""; $("mp-results").hidden = true; });
+      $("mp-label").addEventListener("input", () => { mp.labelTouched = true; });
       k.maps.event.addListener(mp.map, "idle", mapIdle);
     } else { mp.map.relayout(); }
     if (selKey === "map" && mapPick[which]) mp.forced = { name: mapPick[which].name, addr: mapPick[which].addr || "", lat: start.lat, lon: start.lon };
@@ -1531,21 +1537,44 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
       if (seq !== mp.seq) return;
       if (status === k.maps.services.Status.OK && res && res[0]) {
         const road = res[0].road_address, jibun = res[0].address;
-        const name = (road && road.building_name) || (road && road.address_name) || (jibun && jibun.address_name) || "이름 없는 위치";
-        const addr = road ? road.address_name : (jibun ? jibun.address_name : "");
-        setCur({ name, addr: addr === name ? (jibun ? jibun.address_name : "") : addr, lat, lon });
-      } else setCur({ name: "이름 없는 위치", addr: "", lat, lon });
+        const addr = (road && road.address_name) || (jibun && jibun.address_name) || "";
+        const building = road && road.building_name;
+        if (building) return setCur({ name: building, addr, lat, lon });
+        nearbyPOI(k, lat, lon).then(poi => { if (seq === mp.seq) setCur({ name: poi || "", addr, lat, lon }); });
+      } else setCur({ name: "", addr: "", lat, lon });
+    });
+  }
+  // Nearest shop/cafe/convenience store within 30 m, so a pin in front of "주당" is called 주당, not a lot number.
+  function nearbyPOI(k, lat, lon) {
+    return new Promise(resolve => {
+      const cats = ["FD6", "CE7", "CS2"]; let left = cats.length, best = null;
+      const done = () => { if (--left === 0) resolve(best && best.dist <= 30 ? best.name : null); };
+      cats.forEach(c => {
+        try {
+          mp.places.categorySearch(c, (data, st) => {
+            if (st === k.maps.services.Status.OK && data && data[0]) { const d = Number(data[0].distance); if (!best || d < best.dist) best = { name: data[0].place_name, dist: d }; }
+            done();
+          }, { location: new k.maps.LatLng(lat, lon), radius: 30, sort: k.maps.services.SortBy ? k.maps.services.SortBy.DISTANCE : undefined });
+        } catch (_) { done(); }
+      });
     });
   }
   function setCur(c) {
-    mp.cur = { name: String(c.name).slice(0, 30), addr: String(c.addr || "").slice(0, 60), lat: r5(c.lat), lon: r5(c.lon) };
-    $("mp-name").textContent = mp.cur.name; $("mp-addr").textContent = mp.cur.addr; $("mp-ok").disabled = false;
+    mp.cur = { name: String(c.name || "").slice(0, 30), addr: String(c.addr || "").slice(0, 60), lat: r5(c.lat), lon: r5(c.lon) };
+    if (!mp.labelTouched) $("mp-label").value = mp.cur.name;
+    $("mp-name").textContent = "방에 보일 이름 (바꿔도 돼요)";
+    $("mp-addr").textContent = mp.cur.addr; $("mp-ok").disabled = false;
   }
   function closeMapPicker(ok) {
     $("mapper").hidden = true;
     const which = mp.which; if (!which) return;
     const sel = $("f-" + which);
-    if (ok && mp.cur) { mapPick[which] = { ...mp.cur }; fillSelect(sel, "map"); fareTouched = false; }
+    if (ok && mp.cur) {
+      const label = $("mp-label").value.trim().slice(0, 30);
+      const short = mp.cur.addr.replace(/^(충청북도|충북)\s*제천시\s*/, "");
+      mapPick[which] = { ...mp.cur, name: label || short || "지도에서 고른 곳" };
+      fillSelect(sel, "map"); fareTouched = false;
+    }
     mp.which = null; updatePreview(); sel.focus();
   }
   function mapSearch(ev) {
@@ -1557,7 +1586,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
       if (status !== k.maps.services.Status.OK || !data.length) { ul.replaceChildren(h("li", null, h("span", { style: "display:block;padding:10px", text: "검색 결과가 없어요." }))); ul.hidden = false; return; }
       ul.replaceChildren(...data.slice(0, 8).map(d => h("li", null, h("button", { type: "button", onclick: () => {
         const lat = Number(d.y), lon = Number(d.x); if (!isFinite(lat) || !isFinite(lon)) return;
-        ul.hidden = true; mp.forced = { name: d.place_name, addr: d.road_address_name || d.address_name || "", lat, lon };
+        ul.hidden = true; mp.labelTouched = false; mp.forced = { name: d.place_name, addr: d.road_address_name || d.address_name || "", lat, lon };
         mp.map.setLevel(3); mp.map.setCenter(new k.maps.LatLng(lat, lon)); mapIdle();
       } }, h("b", { text: d.place_name }), h("span", { text: d.road_address_name || d.address_name || "" })))));
       ul.hidden = false;
@@ -1575,8 +1604,10 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
   function stopEl(r, which) {
     const name = r[which] || (which === "from" ? "출발지" : "도착지"), pos = stopPos(r, which);
-    if (!pos) return h("div", { class: "stop", text: name });
-    return h("a", { class: "stop", href: `https://map.kakao.com/link/map/${encodeURIComponent(name)},${pos.lat},${pos.lon}`, target: "_blank", rel: "noopener", title: "카카오맵에서 보기", text: name });
+    const addr = typeof r[which + "Addr"] === "string" ? r[which + "Addr"].slice(0, 60) : "";
+    const kids = [h("span", { class: "snm", text: name }), addr && addr !== name ? h("small", { class: "sad", text: addr }) : null];
+    if (!pos) return h("div", { class: "stop" }, ...kids);
+    return h("a", { class: "stop", href: `https://map.kakao.com/link/map/${encodeURIComponent(name)},${pos.lat},${pos.lon}`, target: "_blank", rel: "noopener", title: "카카오맵에서 보기" }, ...kids);
   }
   // Typing a place name: suggest real places from Kakao so the fare can be computed.
   const suggT = { from: 0, to: 0 }, suggSeq = { from: 0, to: 0 };
@@ -1624,7 +1655,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
   function pickedPlace(which) {
     const key = $("f-" + which).value;
-    if (key === "map" && mapPick[which]) { const m = mapPick[which]; return { key: "map", name: m.name, place: { lat: m.lat, lon: m.lon } }; }
+    if (key === "map" && mapPick[which]) { const m = mapPick[which]; return { key: "map", name: m.name, addr: m.addr || "", place: { lat: m.lat, lon: m.lon } }; }
     if (key === "custom") return { key: "custom", name: $("f-" + which + "-custom").value.trim(), place: null };
     const p = placeBy(key); return { key, name: p.name, place: p };
   }
@@ -1716,6 +1747,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const seats = Number(document.querySelector('input[name="seats"]:checked').value);
     const ride = { chat: chat || null, fromKey: a.key, toKey: b.key, from: a.name.slice(0, 30), to: b.name.slice(0, 30), departAt, seats, fare,
       km: distKm(a.place, b.place) || null, meet: $("f-meet").value.trim().slice(0, 40), createdAt: Date.now(),
+      fromAddr: a.addr ? String(a.addr).slice(0, 60) : null, toAddr: b.addr ? String(b.addr).slice(0, 60) : null,
       fromPos: a.place ? { lat: r5(a.place.lat), lon: r5(a.place.lon) } : null, toPos: b.place ? { lat: r5(b.place.lat), lon: r5(b.place.lon) } : null };
     err.textContent = ""; $("submit").disabled = true;
     try {
