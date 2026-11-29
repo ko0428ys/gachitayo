@@ -397,6 +397,9 @@ details.past-box .list { margin-top: 8px; }
 .modal p, .modal li { margin: 0; font-size: 14px; line-height: 1.55; }
 .modal ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .modal .row { display: flex; gap: 8px; } .modal .row .btn { flex: 1; }
+#welcome .guide-body { padding: 0; }
+#welcome ul.rules4 { display: grid; padding: 0; gap: 8px; }
+#welcome .rules4 li { font-size: 13px; line-height: 1.3; }
 .btn.danger-fill { background: var(--led); color: #fff; }
 .rp-target { font-weight: 700; }
 .rp-reasons { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -753,6 +756,13 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     </ul>
     <p><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전체 보기</a></p>
     <div class="row"><button type="button" class="btn ghost" id="consent-no">동의 안 함</button><button type="button" class="btn primary" id="consent-yes">동의하고 시작</button></div>
+  </div>
+</div>
+<div class="modal" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-t" hidden>
+  <div class="modal-in">
+    <h2 id="welcome-t">같이타요 이용 안내</h2>
+    <div id="welcome-slot"></div>
+    <div class="row"><button type="button" class="btn ghost" id="welcome-off">다시 보지 않기</button><button type="button" class="btn primary" id="welcome-close">닫기</button></div>
   </div>
 </div>
 <div class="modal" id="quit" role="dialog" aria-modal="true" aria-labelledby="quit-t" hidden>
@@ -1460,7 +1470,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       acct.hidden = false;
       setKids(acct, h("button", { class: "linkbtn", type: "button", onclick: () => { closeDrawer(); IN_APP ? toast("크롬이나 사파리로 열어서 로그인해 주세요.") : login(); }, text: "Google로 로그인하기" }));
     } else acct.hidden = true;
-    renderConsent();
+    renderConsent(); renderWelcome();
     if (state.adminApp && state.signedIn && state.rolesLoaded && !state.isAdmin) {
       banner.hidden = false;
       setKids(banner, h("b", { text: "관리자 계정이 아니에요" }), ` · 지금 ${state.email || "이 계정"}으로 로그인했어요. 관리자 앱은 운영자 계정에서만 열려요.`,
@@ -2447,6 +2457,31 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     await fb.F.setDoc(fb.F.doc(fb.fs, "profiles", u.uid), { agreed: now }, { merge: true });
     await fb.F.setDoc(fb.F.doc(fb.fs, "private", u.uid), { email: String(u.email || "").slice(0, 120), agreedAt: now, ver: AGREE_VER }).catch(() => {});
   }
+  // 로그인하고 들어오면 이용 안내를 팝업으로 한 번(브라우저 세션마다). "다시 보지 않기"면 그 기기에서는 안 뜸.
+  // 내용은 마이페이지의 이용 안내(.guide-body)를 그대로 옮겨 와서 보여 주고, 닫으면 제자리로 돌려 놓음.
+  function renderWelcome() {
+    const WELCOME_SEEN = "gachitayo-welcome", WELCOME_OFF = "gachitayo-guide-off";
+    if ($("welcome").hidden === false) return;
+    let seen = true; try { seen = sessionStorage.getItem(WELCOME_SEEN) === "1" || localStorage.getItem(WELCOME_OFF) === "1"; } catch (_) {}
+    const ready = state.backend === "firebase" && state.signedIn && state.profilesLoaded && $("consent").hidden
+      && !state.adminApp && !state.focusRide && state.view === "rides";
+    if (seen || !ready) return;
+    try { sessionStorage.setItem(WELCOME_SEEN, "1"); } catch (_) {}
+    $("welcome-slot").append($("guide").querySelector(".guide-body"));
+    $("welcome").hidden = false;
+    $("welcome-close").focus();
+  }
+  function closeWelcome(off) {
+    if (off) { try { localStorage.setItem("gachitayo-guide-off", "1"); } catch (_) {} }
+    const body = $("welcome-slot").querySelector(".guide-body");
+    if (body) $("guide").append(body);
+    $("welcome").hidden = true;
+  }
+  $("welcome-close").addEventListener("click", () => closeWelcome(false));
+  $("welcome-off").addEventListener("click", () => { closeWelcome(true); toast("이용 안내는 마이페이지에서 언제든 볼 수 있어요."); });
+  $("welcome").addEventListener("click", e => { if (e.target === $("welcome")) closeWelcome(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("welcome").hidden) closeWelcome(false); });
+
   function renderConsent() {
     let pending = false; try { pending = sessionStorage.getItem("gachitayo-agree") === "1"; } catch (_) {}
     const need = state.backend === "firebase" && state.signedIn && state.profilesLoaded && !state.agreedLocal && !pending
