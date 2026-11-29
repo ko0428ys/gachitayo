@@ -449,6 +449,18 @@ details.past-box .list { margin-top: 8px; }
 .x { border: 0; background: var(--surface-2); width: 36px; height: 36px; border-radius: 50%; font-size: 18px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field > label, .field > .lab { font-size: 13px; color: var(--muted); font-weight: 500; }
+.field > .lab small { font-size: 11.5px; font-weight: 400; }
+/* 시간 고르기: 위아래로 미는 휠 (한 줄 40px, 5줄 보임) */
+.tw { position: relative; display: flex; justify-content: center; align-items: stretch; gap: 4px; height: 200px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.tw-band { position: absolute; left: 10px; right: 10px; top: 80px; height: 40px; border-radius: 10px; background: var(--accent-soft); pointer-events: none; }
+.tw-col { position: relative; width: 76px; height: 200px; box-sizing: border-box; padding: 80px 0; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; cursor: grab; outline: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); }
+.tw-col::-webkit-scrollbar { display: none; }
+.tw-col.drag { cursor: grabbing; scroll-snap-type: none; }
+.tw-col:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 10px; }
+.tw-col > div { height: 40px; line-height: 40px; text-align: center; scroll-snap-align: center; font-size: 19px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tw-col > div.on { color: var(--ink); font-weight: 700; font-size: 22px; }
+.tw-colon { position: relative; align-self: center; font-size: 22px; font-weight: 700; color: var(--ink); }
 .input { width: 100%; min-width: 0; border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 12px 12px; font-size: 16px; }
 .places { display: grid; grid-template-columns: 1fr 40px; gap: 8px; align-items: center; }
 .places .pstack { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -650,8 +662,15 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     </div>
     <div>
       <div class="field">
-        <label for="f-time">출발 시각</label>
-        <input class="input num" type="time" id="f-time" required>
+        <span class="lab" id="tw-label">출발 시각 <small>(위아래로 밀어서 고르기)</small></span>
+        <input type="hidden" id="f-time">
+        <div class="tw" id="tw" role="group" aria-labelledby="tw-label">
+          <div class="tw-band" aria-hidden="true"></div>
+          <div class="tw-col" id="tw-ap" tabindex="0" aria-label="오전·오후"></div>
+          <div class="tw-col" id="tw-h" tabindex="0" aria-label="시"></div>
+          <span class="tw-colon" aria-hidden="true">:</span>
+          <div class="tw-col" id="tw-m" tabindex="0" aria-label="분"></div>
+        </div>
       </div>
     </div>
 
@@ -1984,6 +2003,52 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       h("div", { class: "picked", text: dateText(cal.picked) + " 출발" }));
   }
 
+  // ---------- 시간 휠 (오전/오후 · 시 · 5분 단위 분) ----------
+  const TW_ROW = 40;
+  const TW = {
+    ap: { el: () => $("tw-ap"), items: ["오전", "오후"] },
+    h:  { el: () => $("tw-h"),  items: ["12", ...Array.from({ length: 11 }, (_, i) => String(i + 1))] },
+    m:  { el: () => $("tw-m"),  items: Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, "0")) },
+  };
+  const twIdx = c => Math.max(0, Math.min(TW[c].items.length - 1, Math.round(TW[c].el().scrollTop / TW_ROW)));
+  function twMark(c) { const i = twIdx(c); [...TW[c].el().children].forEach((d, k) => { d.classList.toggle("on", k === i); d.setAttribute("aria-selected", String(k === i)); }); }
+  function twRead() {
+    const H = twIdx("ap") * 12 + twIdx("h"), M = twIdx("m") * 5;   // h index 0 = "12" = 0시/12시
+    const v = String(H).padStart(2, "0") + ":" + String(M).padStart(2, "0");
+    if ($("f-time").value !== v) { $("f-time").value = v; updatePreview(); }
+  }
+  function twGo(c, i, smooth) { TW[c].el().scrollTo({ top: i * TW_ROW, behavior: smooth ? "smooth" : "auto" }); }
+  function twSet(v) {   // "HH:MM"
+    const [H, M] = v.split(":").map(Number);
+    twGo("ap", H >= 12 ? 1 : 0); twGo("h", H % 12); twGo("m", Math.min(11, Math.round(M / 5)));
+    for (const c of Object.keys(TW)) twMark(c);
+    twRead();
+  }
+  for (const c of Object.keys(TW)) {
+    const col = TW[c].el();
+    col.setAttribute("role", "listbox");
+    TW[c].items.forEach((t, i) => col.append(h("div", { role: "option", text: t, onclick: () => twGo(c, i, true) })));
+    let raf = 0, settle = 0;
+    col.addEventListener("scroll", () => {
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; twMark(c); twRead(); });
+      clearTimeout(settle); settle = setTimeout(() => { if (!col.classList.contains("drag")) twGo(c, twIdx(c), true); }, 140);
+    }, { passive: true });
+    // 마우스로도 끌어서 돌리기 (손가락은 기본 스크롤로 됨)
+    let y0 = 0, top0 = 0, down = false, dragging = false;
+    col.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; down = true; dragging = false; y0 = e.clientY; top0 = col.scrollTop; });
+    col.addEventListener("pointermove", e => {
+      if (!down) return;
+      if (!dragging && Math.abs(e.clientY - y0) > 4) { dragging = true; col.classList.add("drag"); col.setPointerCapture(e.pointerId); }   // a plain click still picks the row
+      if (dragging) col.scrollTop = top0 - (e.clientY - y0);
+    });
+    const end = () => { down = false; if (!dragging) return; dragging = false; col.classList.remove("drag"); twGo(c, twIdx(c), true); };
+    col.addEventListener("pointerup", end); col.addEventListener("pointercancel", end);
+    col.addEventListener("keydown", e => {
+      const d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+      if (d) { e.preventDefault(); twGo(c, Math.max(0, Math.min(TW[c].items.length - 1, twIdx(c) + d)), true); }
+    });
+  }
+
   function openSheet() {
     if (state.backend === "firebase" && !state.signedIn) { if (IN_APP) return toast("크롬이나 사파리로 열어서 로그인해 주세요."); return login(); }
     if (!state.canWrite) return;
@@ -1992,13 +2057,14 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     fillSelect($("f-from"), "semyung"); fillSelect($("f-to"), "custom");
     $("f-from-custom").value = ""; $("f-to-custom").value = ""; hideSugg("from"); hideSugg("to");
     const t = new Date(roundTo10(Date.now() + 30 * MIN));
-    $("f-time").value = hhmm(t.getTime());
+    const startTime = hhmm(t.getTime());
     cal.picked = startOfDay(t.getTime());
     cal.month = new Date(cal.picked.getFullYear(), cal.picked.getMonth(), 1);
     renderCal();
     $("f-seats-4").checked = true; $("f-meet").value = ""; $("f-note").value = ""; $("f-chat").value = ""; $("f-err").textContent = "";
+    $("f-time").value = startTime;
     updatePreview(); $("scrim").hidden = false;
-    setTimeout(() => $("f-time").focus(), 50);
+    requestAnimationFrame(() => twSet(startTime));   // the wheel can only scroll once the sheet is visible
   }
   function closeSheet() { $("scrim").hidden = true; $("fab").focus(); }
   async function submitRide(ev) {
@@ -2059,7 +2125,6 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   ["from", "to"].forEach(w => $("f-" + w + "-custom").addEventListener("input", () => { updatePreview(); suggest(w); }));
   document.querySelectorAll('input[name="seats"]').forEach(r => r.addEventListener("change", updatePreview));
   $("f-fare").addEventListener("input", () => { fareTouched = true; updatePreview(); });
-  $("f-time").addEventListener("input", updatePreview);
   $("swap").addEventListener("click", () => {
     const f = $("f-from").value, t = $("f-to").value, fc = $("f-from-custom").value, tc = $("f-to-custom").value;
     const mf = mapPick.from; mapPick.from = mapPick.to; mapPick.to = mf;
