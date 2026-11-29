@@ -420,6 +420,10 @@ details.past-box .list { margin-top: 8px; }
 .mp-sheet b { font-size: 20px; } .mp-sheet > span { font-size: 14px; color: var(--muted); min-height: 1.4em; }
 .mp-sheet .btn { margin-top: 10px; min-height: 54px; font-size: 16px; background: var(--blue); color: #fff; }
 .mp-sheet .btn:disabled { opacity: .5; }
+.sugg { list-style: none; margin: -2px 0 0; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); max-height: 240px; overflow-y: auto; }
+.sugg button { width: 100%; text-align: left; border: 0; background: none; padding: 9px 10px; border-radius: 9px; font: inherit; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; gap: 1px; }
+.sugg button:hover, .sugg button:focus-visible { background: var(--surface-2); }
+.sugg b { font-size: 14.5px; } .sugg span { font-size: 12px; color: var(--muted); }
 .prow { display: flex; gap: 8px; min-width: 0; }
 .prow select { flex: 1; min-width: 0; }
 .mapbtn { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
@@ -529,8 +533,10 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
         <div class="pstack">
           <div class="prow"><select class="input" id="f-from" aria-label="출발지"></select><button class="mapbtn" type="button" id="f-from-map" aria-label="지도에서 출발지 고르기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도</button></div>
           <input class="input" id="f-from-custom" placeholder="출발지 이름" maxlength="30" hidden>
+          <ul class="sugg" id="f-from-sugg" role="listbox" aria-label="장소 추천" hidden></ul>
           <div class="prow"><select class="input" id="f-to" aria-label="도착지"></select><button class="mapbtn" type="button" id="f-to-map" aria-label="지도에서 도착지 고르기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도</button></div>
           <input class="input" id="f-to-custom" placeholder="도착지 이름 (예: 제천역)" maxlength="30" hidden>
+          <ul class="sugg" id="f-to-sugg" role="listbox" aria-label="장소 추천" hidden></ul>
         </div>
         <button class="swap" type="button" id="swap" aria-label="출발지와 도착지 바꾸기">⇅</button>
       </div>
@@ -1566,6 +1572,31 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (!pos) return h("div", { class: "stop", text: name });
     return h("a", { class: "stop", href: `https://map.kakao.com/link/map/${encodeURIComponent(name)},${pos.lat},${pos.lon}`, target: "_blank", rel: "noopener", title: "카카오맵에서 보기", text: name });
   }
+  // Typing a place name: suggest real places from Kakao so the fare can be computed.
+  const suggT = { from: 0, to: 0 }, suggSeq = { from: 0, to: 0 };
+  function hideSugg(which) { const ul = $("f-" + which + "-sugg"); ul.hidden = true; ul.replaceChildren(); }
+  function suggest(which) {
+    clearTimeout(suggT[which]);
+    const q = $("f-" + which + "-custom").value.trim();
+    if (!MAP_OK || q.length < 2) return hideSugg(which);
+    suggT[which] = setTimeout(async () => {
+      const seq = ++suggSeq[which];
+      let k; try { k = await loadKakao(); } catch (_) { return; }
+      const places = mp.places || (mp.places = new k.maps.services.Places());
+      places.keywordSearch(q, (data, status) => {
+        if (seq !== suggSeq[which] || $("f-" + which).value !== "custom") return;
+        const ul = $("f-" + which + "-sugg");
+        if (status !== k.maps.services.Status.OK || !data.length) return hideSugg(which);
+        ul.replaceChildren(...data.slice(0, 5).map(d => h("li", null, h("button", { type: "button", onclick: () => {
+          const lat = Number(d.y), lon = Number(d.x); if (!isFinite(lat) || !isFinite(lon)) return;
+          mapPick[which] = { name: String(d.place_name).slice(0, 30), addr: String(d.road_address_name || d.address_name || "").slice(0, 60), lat: r5(lat), lon: r5(lon) };
+          hideSugg(which); $("f-" + which + "-custom").value = ""; fillSelect($("f-" + which), "map"); fareTouched = false; updatePreview();
+        } }, h("b", { text: d.place_name }), h("span", { text: d.road_address_name || d.address_name || "" })))));
+        ul.hidden = false;
+      }, { location: new k.maps.LatLng(37.15, 128.2), radius: 20000, size: 5 });
+    }, 300);
+  }
+
   function pickedPlace(which) {
     const key = $("f-" + which).value;
     if (key === "map" && mapPick[which]) { const m = mapPick[which]; return { key: "map", name: m.name, place: { lat: m.lat, lon: m.lon } }; }
@@ -1575,6 +1606,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
   function updatePreview() {
     $("f-from-custom").hidden = $("f-from").value !== "custom";
     $("f-to-custom").hidden = $("f-to").value !== "custom";
+    ["from", "to"].forEach(w => { if ($("f-" + w).value !== "custom") hideSugg(w); });
     ["from", "to"].forEach(w => { const b = $("f-" + w + "-map"); b.hidden = !MAP_OK; b.classList.toggle("on", $("f-" + w).value === "map"); });
     const a = pickedPlace("from"), b = pickedPlace("to");
     const km = distKm(a.place, b.place), est = a.key !== b.key ? fareFor(km) : null;
@@ -1629,7 +1661,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (isBlocked()) return toast("노쇼 2회로 이용이 막혔어요.");
     fareTouched = false; mapPick.from = null; mapPick.to = null;
     fillSelect($("f-from"), "semyung"); fillSelect($("f-to"), "custom");
-    $("f-from-custom").value = ""; $("f-to-custom").value = "";
+    $("f-from-custom").value = ""; $("f-to-custom").value = ""; hideSugg("from"); hideSugg("to");
     const t = new Date(roundTo10(Date.now() + 30 * MIN));
     $("f-time").value = hhmm(t.getTime());
     cal.picked = startOfDay(t.getTime());
@@ -1682,14 +1714,18 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     $("f-" + w).addEventListener("change", () => {
       selPrev[w] = $("f-" + w).value; fareTouched = false; updatePreview();
     });
-    $("f-" + w + "-map").addEventListener("click", () => openMapPicker(w));
+    $("f-" + w + "-map").addEventListener("click", async () => {
+      const q = $("f-" + w).value === "custom" ? $("f-" + w + "-custom").value.trim() : "";
+      hideSugg(w); await openMapPicker(w);
+      if (q && !$("mapper").hidden && mp.places) { $("mp-q").value = q; mapSearch({ preventDefault() {} }); }
+    });
   });
   $("mp-back").addEventListener("click", () => closeMapPicker(false));
   $("mp-ok").addEventListener("click", () => closeMapPicker(true));
   $("mp-search").addEventListener("submit", mapSearch);
   $("mp-me").addEventListener("click", mapLocate);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("mapper").hidden) { e.stopImmediatePropagation(); closeMapPicker(false); } }, true);
-  ["f-from-custom", "f-to-custom"].forEach(id => $(id).addEventListener("input", updatePreview));
+  ["from", "to"].forEach(w => $("f-" + w + "-custom").addEventListener("input", () => { updatePreview(); suggest(w); }));
   document.querySelectorAll('input[name="seats"]').forEach(r => r.addEventListener("change", updatePreview));
   $("f-fare").addEventListener("input", () => { fareTouched = true; updatePreview(); });
   $("f-time").addEventListener("input", updatePreview);
