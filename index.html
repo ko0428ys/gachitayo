@@ -2003,24 +2003,24 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       h("div", { class: "picked", text: dateText(cal.picked) + " 출발" }));
   }
 
-  // ---------- 시간 휠 (오전/오후 · 시 · 5분 단위 분) ----------
+  // ---------- 시간 휠 (오전/오후 · 시 · 1분 단위 분) ----------
   const TW_ROW = 40;
   const TW = {
     ap: { el: () => $("tw-ap"), items: ["오전", "오후"] },
     h:  { el: () => $("tw-h"),  items: ["12", ...Array.from({ length: 11 }, (_, i) => String(i + 1))] },
-    m:  { el: () => $("tw-m"),  items: Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, "0")) },
+    m:  { el: () => $("tw-m"),  items: Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0")) },
   };
   const twIdx = c => Math.max(0, Math.min(TW[c].items.length - 1, Math.round(TW[c].el().scrollTop / TW_ROW)));
   function twMark(c) { const i = twIdx(c); [...TW[c].el().children].forEach((d, k) => { d.classList.toggle("on", k === i); d.setAttribute("aria-selected", String(k === i)); }); }
   function twRead() {
-    const H = twIdx("ap") * 12 + twIdx("h"), M = twIdx("m") * 5;   // h index 0 = "12" = 0시/12시
+    const H = twIdx("ap") * 12 + twIdx("h"), M = twIdx("m");   // h index 0 = "12" = 0시/12시
     const v = String(H).padStart(2, "0") + ":" + String(M).padStart(2, "0");
     if ($("f-time").value !== v) { $("f-time").value = v; updatePreview(); }
   }
   function twGo(c, i, smooth) { TW[c].el().scrollTo({ top: i * TW_ROW, behavior: smooth ? "smooth" : "auto" }); }
   function twSet(v) {   // "HH:MM"
     const [H, M] = v.split(":").map(Number);
-    twGo("ap", H >= 12 ? 1 : 0); twGo("h", H % 12); twGo("m", Math.min(11, Math.round(M / 5)));
+    twGo("ap", H >= 12 ? 1 : 0); twGo("h", H % 12); twGo("m", Math.min(59, M));
     for (const c of Object.keys(TW)) twMark(c);
     twRead();
   }
