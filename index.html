@@ -110,6 +110,9 @@ button { cursor: pointer; }
 .stepper li.now i { background: var(--accent); } .stepper li.now { color: var(--ink); font-weight: 800; }
 .stepper li.bad i { background: var(--led); } .stepper li.bad { color: var(--led); }
 .rule.ok { color: var(--ok); font-weight: 600; }
+.qs { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border: 1.5px solid var(--accent); }
+.qs-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qs-t b { font-size: 14.5px; } .qs-t span { font-size: 12.5px; color: var(--muted); }
 .qsurvey { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px dashed var(--line); padding-top: 10px; }
 .qsurvey .qq { font-size: 13.5px; font-weight: 700; }
 .qbtns { display: flex; gap: 6px; align-items: center; }
@@ -459,6 +462,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <button class="chip" data-f="mine" aria-pressed="false">내가 탄 방</button>
   </nav>
 
+  <section class="qs" id="qs" aria-label="지난 탑승 한 줄 설문" hidden></section>
   <main class="list" id="list" aria-live="polite"></main>
   <div id="past"></div>
   <section class="stats" id="stats" aria-label="이용 통계" hidden></section>
@@ -804,9 +808,10 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const { riders } = people(r);
     if (!state.me || !riders.includes(state.me) || riders.length < 2) return false;
     if (inCheckinWindow(r) && checkinOf(r, state.me) == null) return true;
-    if (inVoteWindow(r) && checkinOf(r, state.me) != null && !voteOf(r, state.me) && riders.some(id => id !== state.me && checkinOf(r, id) == null)) return true;
-    if (inVoteWindow(r) && verdict(r)[state.me] === "noshow") return true;
-    if (needsSurvey(r)) return true;
+    // Stay on top only briefly after departure; afterwards the card lives in "내 지난 탑승".
+    const fresh = Date.now() <= r.departAt + 3 * HOUR;
+    if (fresh && inVoteWindow(r) && checkinOf(r, state.me) != null && !voteOf(r, state.me) && riders.some(id => id !== state.me && checkinOf(r, id) == null)) return true;
+    if (fresh && inVoteWindow(r) && verdict(r)[state.me] === "noshow" && !objectedOn(r, state.me)) return true;
     return false;
   }
   const SURVEY_UNTIL = 3 * DAY;
@@ -1068,6 +1073,21 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
       top, route, stepper, meter, meet, ppl, panel, chatRow, actions.childElementCount ? actions : null, rule, surveyRow);
   }
 
+  // One small "어땠어요?" prompt for my latest finished ride, instead of keeping that card on the list.
+  function renderQuickSurvey(sorted) {
+    const box = $("qs"); if (!box) return;
+    const r = [...sorted].reverse().find(x => needsSurvey(x) && !needsMe(x));
+    if (!r) { box.hidden = true; box.replaceChildren(); return; }
+    const busy = state.busy.has(r.key), canAct = state.canWrite && state.me;
+    const AG = [["yes", "또 탈래요"], ["maybe", "글쎄요"], ["no", "아니요"]];
+    box.hidden = false;
+    box.replaceChildren(
+      h("div", { class: "qs-t" }, h("b", { text: "지난 탑승 어땠어요?" }), h("span", { text: `${dayLabel(r.departAt)} ${hhmm(r.departAt)} · ${r.from} → ${r.to}` })),
+      h("div", { class: "qbtns" }, AG.map(([val, t]) => h("button", { type: "button", disabled: busy || !canAct,
+        onclick: () => { state.sdraft[r.key] = { again: val, issues: new Set(), note: "" }; sendSurvey(r, false); }, text: t })),
+        h("button", { type: "button", class: "qx", "aria-label": "설문 닫기", disabled: busy || !canAct, onclick: () => sendSurvey(r, true), text: "×" })));
+  }
+
   let pendingRender = false;
   function render() {
     const ae = document.activeElement;
@@ -1146,8 +1166,11 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
     const sorted = rides.sort((a, b) => a.departAt - b.departAt);
     const urgent = sorted.filter(needsMe);
-    const now = [...urgent, ...sorted.filter(r => !needsMe(r) && !isPast(r) && pass(r))];
-    const past = sorted.filter(r => !needsMe(r) && isPast(r) && pass(r)).reverse().slice(0, 10);
+    const mineR = r => people(r).riders.includes(state.me);
+    const now = [...urgent, ...sorted.filter(r => !needsMe(r) && Date.now() < r.departAt && pass(r))];
+    // Departed rides leave the list right away; only my own show up, folded, under "내 지난 탑승".
+    const past = sorted.filter(r => !needsMe(r) && Date.now() >= r.departAt && mineR(r)).reverse().slice(0, 10);
+    renderQuickSurvey(sorted);
 
     const list = $("list");
     if (state.mode === "loading") {
@@ -1161,7 +1184,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
     const pastBox = $("past");
     if (past.length) {
-      const det = h("details", { class: "past-box" }, h("summary", { text: `지난 방 ${past.length}개 보기` }), h("div", { class: "list" }, past.map(rideCard)));
+      const det = h("details", { class: "past-box" }, h("summary", { text: `내 지난 탑승 ${past.length}개 보기` }), h("div", { class: "list" }, past.map(rideCard)));
       if (pastBox.firstChild && pastBox.firstChild.open) det.open = true;
       pastBox.replaceChildren(det);
     } else pastBox.replaceChildren();
