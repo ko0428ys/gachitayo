@@ -1015,9 +1015,9 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
         h("button", { class: "btn primary", type: "button", disabled: busy, onclick: () => removeRide(r), text: "방 지우기" }));
     } else if (isHost) {
       if (!started) {
-        if (inCheckinWindow(r) && myIn == null && n < 2) actions.append(h("button", { class: "btn ghost", type: "button", disabled: true, text: "같이 탈 사람을 기다리는 중" }));
-        else if (inCheckinWindow(r) && myIn == null) actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => checkIn(r), text: "도착했어요" }));
+        if (inCheckinWindow(r) && myIn == null) actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => checkIn(r), text: busy ? "처리 중…" : "도착했어요" }));
         else actions.append(h("button", { class: "btn ghost", type: "button", disabled: true, text: n > 1 ? `${n}명 모였어요` : "같이 탈 사람을 기다리는 중" }));
+        if (!inCheckinWindow(r)) rule = h("p", { class: "rule", text: `출발 20분 전(${hhmm(r.departAt - CHECKIN_FROM)})부터 '도착했어요' 버튼이 생겨요.` });
       }
       const locked = Date.now() >= r.departAt - LOCK_BEFORE;
       if (n <= 1 || !locked) actions.append(h("button", { class: "btn danger", type: "button", disabled: busy || !canAct, onclick: () => { state.confirmDel = r.key; render(); }, text: "삭제" }));
@@ -1030,7 +1030,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
       actions.append(h("button", { class: "btn ghost", type: "button", disabled: busy || !canAct || (locked && rider), onclick: () => leave(r),
         text: busy ? "처리 중…" : locked && rider ? "10분 전이라 못 나가요" : "나가기" }));
       rule = h("p", { class: "rule", text: rider
-        ? "출발 20분 전부터 '도착했어요'를 눌러야 노쇼로 찍히지 않아요. 출발 10분 전부터는 나갈 수 없어요."
+        ? (inCheckinWindow(r) ? "만나는 곳에 도착하면 '도착했어요'를 눌러요. 안 누르면 노쇼로 찍힐 수 있어요." : `출발 20분 전(${hhmm(r.departAt - CHECKIN_FROM)})부터 '도착했어요' 버튼이 생겨요. 출발 10분 전부터는 나갈 수 없어요.`)
         : "인원이 다 차서 대기 중이에요. 누가 나가면 자동으로 자리가 생겨요." });
     } else if (!started && !rider) {
       actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct || blocked, onclick: () => join(r),
