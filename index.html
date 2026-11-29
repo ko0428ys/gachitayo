@@ -923,6 +923,14 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const isObj = v => v && typeof v === "object" && !Array.isArray(v);
   const mapOf = (coll, uid, field = "list") => { const d = state.data[coll][uid]; return isObj(d) && isObj(d[field]) ? d[field] : {}; };
   function hueOf(s) { let x = 0; for (const c of String(s)) x = (x * 31 + c.codePointAt(0)) >>> 0; return x % 360; }
+  // 내 탑승 내역(마이페이지)에서는 "오늘/내일" 대신 정확한 날짜: 11월 30일 (월)
+  let ABS_DATE = false;
+  function absDay(ts) {
+    const d = new Date(ts), y = d.getFullYear() !== new Date().getFullYear() ? `${d.getFullYear()}년 ` : "";
+    return `${y}${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})`;
+  }
+  const cardDay = ts => ABS_DATE ? absDay(ts) : dayLabel(ts);
+  const absCard = r => { ABS_DATE = true; try { return rideCard(r); } finally { ABS_DATE = false; } };
   function dayLabel(ts) {
     const d = new Date(ts), n = new Date();
     const d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
@@ -1250,8 +1258,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (!opened) {
       const chev = h("span", { class: "rc-chev" }); chev.innerHTML = CHEV_SVG;
       return h("article", { class: "ride compact" + (rider ? " mine" : "") + (state.flash === r.key ? " flash" : ""), "data-key": r.key },
-        h("button", { type: "button", class: "rc-head", "aria-expanded": "false", onclick: toggle, "aria-label": `${dayLabel(r.departAt)} ${hhmm(r.departAt)} ${r.from}에서 ${r.to} 방 펼치기` },
-          h("span", { class: "rc-time" }, h("span", { class: "clock-s num", text: hhmm(r.departAt) }), h("small", { text: dayLabel(r.departAt) })),
+        h("button", { type: "button", class: "rc-head", "aria-expanded": "false", onclick: toggle, "aria-label": `${cardDay(r.departAt)} ${hhmm(r.departAt)} ${r.from}에서 ${r.to} 방 펼치기` },
+          h("span", { class: "rc-time" }, h("span", { class: "clock-s num", text: hhmm(r.departAt) }), h("small", { text: cardDay(r.departAt) })),
           h("span", { class: "rc-route" },
             h("span", { class: "rc-stop from" }, h("i", { "aria-hidden": "true" }), h("b", { text: r.from || "출발지" })),
             h("span", { class: "rc-stop to" }, h("i", { "aria-hidden": "true" }), h("b", { text: r.to || "도착지" }))),
@@ -1264,7 +1272,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const top = h("div", { class: "ride-top" },
       h("div", null,
         h("div", { class: "clock num", text: hhmm(r.departAt) }),
-        h("span", { class: "when" }, h("b", { text: dayLabel(r.departAt) }), " · ", relLabel(r.departAt))),
+        h("span", { class: "when" }, h("b", { text: cardDay(r.departAt) }), " · ", relLabel(r.departAt))),
       h("div", { class: "tags" }, led,
         isHost ? h("span", { class: "tag host", text: "내가 만든 방" }) : rider ? h("span", { class: "tag host", text: "참여 중" }) : waitingMe ? h("span", { class: "tag", text: "대기 중" }) : null,
         myIn != null ? h("span", { class: "tag ok", text: "도착 확인됨" }) : null,
@@ -1507,7 +1515,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         h("b", { text: state.mode === "live" ? (state.account || nameOf(state.me) || "나") : "체험 모드" }),
         h("small", { text: state.mode === "live" ? `탑승 온도 ${tp ? tempText(tp.temp) : "36.5℃"}` : "로그인하면 내 기록이 저장돼요" })));
       const mineUp = allRides().filter(r => Date.now() < r.departAt && (people(r).riders.includes(state.me) || people(r).waiting.includes(state.me))).sort((a, b) => a.departAt - b.departAt);
-      setKids($("d-mine"), ...(mineUp.length ? mineUp.map(rideCard) : [h("p", { class: "empty-s", text: "참여 중인 방이 없어요." })]));
+      setKids($("d-mine"), ...(mineUp.length ? mineUp.map(absCard) : [h("p", { class: "empty-s", text: "참여 중인 방이 없어요." })]));
     }
 
     const rides = allRides();
@@ -1585,7 +1593,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
     const pastBox = $("past");
     if (past.length) {
-      const det = h("details", { class: "past-box" }, h("summary", { text: `내 지난 탑승 ${past.length}개 보기` }), h("div", { class: "list" }, past.map(rideCard)));
+      const det = h("details", { class: "past-box" }, h("summary", { text: `내 지난 탑승 ${past.length}개 보기` }), h("div", { class: "list" }, past.map(absCard)));
       if (pastBox.firstChild && pastBox.firstChild.open) det.open = true;
       setKids(pastBox, det);
     } else setKids(pastBox);
