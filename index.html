@@ -379,7 +379,11 @@ details.past-box .list { margin-top: 8px; }
 .mp-sheet b { font-size: 20px; } .mp-sheet > span { font-size: 14px; color: var(--muted); min-height: 1.4em; }
 .mp-sheet .btn { margin-top: 10px; min-height: 54px; font-size: 16px; background: var(--blue); color: #fff; }
 .mp-sheet .btn:disabled { opacity: .5; }
-.maplink { border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; color: var(--ink); text-decoration: underline; cursor: pointer; justify-self: start; }
+.prow { display: flex; gap: 8px; min-width: 0; }
+.prow select { flex: 1; min-width: 0; }
+.mapbtn { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 0 12px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.mapbtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mapbtn.on { background: var(--blue); border-color: var(--blue); color: #fff; }
 a.stop { color: inherit; text-decoration: none; }
 a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 50; max-width: calc(100% - 32px); text-align: center; }
@@ -467,12 +471,10 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
       <span class="lab">어디서 어디로</span>
       <div class="places">
         <div class="pstack">
-          <select class="input" id="f-from" aria-label="출발지"></select>
+          <div class="prow"><select class="input" id="f-from" aria-label="출발지"></select><button class="mapbtn" type="button" id="f-from-map" aria-label="지도에서 출발지 고르기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도</button></div>
           <input class="input" id="f-from-custom" placeholder="출발지 직접 입력" maxlength="30" hidden>
-          <button class="maplink" type="button" id="f-from-map" hidden>지도에서 다시 고르기</button>
-          <select class="input" id="f-to" aria-label="도착지"></select>
+          <div class="prow"><select class="input" id="f-to" aria-label="도착지"></select><button class="mapbtn" type="button" id="f-to-map" aria-label="지도에서 도착지 고르기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도</button></div>
           <input class="input" id="f-to-custom" placeholder="도착지 직접 입력" maxlength="30" hidden>
-          <button class="maplink" type="button" id="f-to-map" hidden>지도에서 다시 고르기</button>
         </div>
         <button class="swap" type="button" id="swap" aria-label="출발지와 도착지 바꾸기">⇅</button>
       </div>
@@ -1359,7 +1361,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
   function fillSelect(sel, value) {
     const which = sel.id === "f-from" ? "from" : "to", mp = mapPick[which];
     sel.replaceChildren(...PLACES.map(p => h("option", { value: p.key, text: p.name })),
-      MAP_OK ? h("option", { value: "map", text: mp ? "지도: " + mp.name : "지도에서 고르기…" }) : null,
+      mp ? h("option", { value: "map", text: "지도: " + mp.name }) : null,
       h("option", { value: "custom", text: "직접 입력" }));
     sel.value = value; selPrev[which] = value;
   }
@@ -1380,7 +1382,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const mp = { which: null, map: null, geo: null, places: null, cur: null, seq: 0, forced: null, prevSel: null };
   const r5 = x => Math.round(x * 1e5) / 1e5;
   async function openMapPicker(which) {
-    mp.which = which; mp.prevSel = selPrev[which];
+    mp.which = which;
     const isFrom = which === "from";
     $("mp-pin-label").textContent = isFrom ? "출발" : "도착";
     $("mp-pin-label").className = isFrom ? "from" : "";
@@ -1427,7 +1429,6 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const which = mp.which; if (!which) return;
     const sel = $("f-" + which);
     if (ok && mp.cur) { mapPick[which] = { ...mp.cur }; fillSelect(sel, "map"); fareTouched = false; }
-    else fillSelect(sel, mp.prevSel === "map" && !mapPick[which] ? (which === "from" ? "semyung" : "station") : mp.prevSel);
     mp.which = null; updatePreview(); sel.focus();
   }
   function mapSearch(ev) {
@@ -1469,7 +1470,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
   function updatePreview() {
     $("f-from-custom").hidden = $("f-from").value !== "custom";
     $("f-to-custom").hidden = $("f-to").value !== "custom";
-    $("f-from-map").hidden = $("f-from").value !== "map"; $("f-to-map").hidden = $("f-to").value !== "map";
+    ["from", "to"].forEach(w => { const b = $("f-" + w + "-map"); b.hidden = !MAP_OK; b.classList.toggle("on", $("f-" + w).value === "map"); });
     const a = pickedPlace("from"), b = pickedPlace("to");
     const km = distKm(a.place, b.place), est = a.key !== b.key ? fareFor(km) : null;
     if (!fareTouched && est) $("f-fare").value = est;
@@ -1574,9 +1575,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("scrim").hidden) closeSheet(); });
   ["from", "to"].forEach(w => {
     $("f-" + w).addEventListener("change", () => {
-      const v = $("f-" + w).value;
-      if (v === "map") { openMapPicker(w); return; }
-      selPrev[w] = v; fareTouched = false; updatePreview();
+      selPrev[w] = $("f-" + w).value; fareTouched = false; updatePreview();
     });
     $("f-" + w + "-map").addEventListener("click", () => openMapPicker(w));
   });
