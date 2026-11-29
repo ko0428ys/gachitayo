@@ -1000,6 +1000,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const inCheckinWindow = r => Date.now() >= r.departAt - CHECKIN_FROM && Date.now() <= r.departAt + CHECKIN_UNTIL;
   const inVoteWindow = r => Date.now() >= r.departAt && Date.now() <= r.departAt + VOTE_UNTIL;
   // Rides that need something from me right now (check in, vote, or object).
+  // Open a card once when it first needs me, so it doesn't snap shut right after I act (e.g. 도착했어요).
+  const autoOpened = new Set();
+  function openOnce(key) { if (!autoOpened.has(key)) { autoOpened.add(key); state.open.add(key); } }
   function needsMe(r) {
     const { riders } = people(r);
     if (!state.me || !riders.includes(state.me) || riders.length < 2) return false;
@@ -1438,11 +1441,14 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       : people(r).riders.includes(state.me) || people(r).waiting.includes(state.me);
 
     const sorted = rides.sort((a, b) => a.departAt - b.departAt);
-    const urgent = sorted.filter(needsMe);
     const mineR = r => people(r).riders.includes(state.me);
-    const now = [...urgent, ...sorted.filter(r => !needsMe(r) && Date.now() < r.departAt && pass(r))];
-    // Departed rides leave the list right away; only my own show up, folded, under "내 지난 탑승".
-    const past = sorted.filter(r => !needsMe(r) && Date.now() >= r.departAt && mineR(r)).reverse().slice(0, 10);
+    // My ride stays on top (open) until the arrival-check window ends, so the meeting spot / 로드뷰 stays at hand.
+    const top = r => needsMe(r) || (mineR(r) && Date.now() >= r.departAt && inCheckinWindow(r));
+    const urgent = sorted.filter(top);
+    for (const r of urgent) openOnce(r.key);
+    const now = [...urgent, ...sorted.filter(r => !top(r) && Date.now() < r.departAt && pass(r))];
+    // Departed rides leave the list after that; only my own show up, folded, under "내 지난 탑승".
+    const past = sorted.filter(r => !top(r) && Date.now() >= r.departAt && mineR(r)).reverse().slice(0, 10);
     renderQuickSurvey(sorted);
 
     const list = $("list");
