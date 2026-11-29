@@ -2142,7 +2142,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (state.adminApp) {
       const ico = h("span", { class: "g-ico" }); ico.innerHTML = G_ICON;
       go.dataset.built = "admin";
-      setKids(go, h("p", { class: "note", style: "font-size:14px;color:var(--ink);font-weight:700", text: "같이타요 관리자 앱이에요. 운영자 계정(ko0428ys@gmail.com)으로 로그인해 주세요." }),
+      setKids(go, h("p", { class: "note", style: "font-size:14px;color:var(--ink);font-weight:700", text: "같이타요 관리자 앱이에요. 운영자 계정으로 로그인해 주세요." }),
         h("button", { class: "btn primary", type: "button", onclick: login }, ico, "운영자 계정으로 로그인"));
       return;
     }
@@ -2348,7 +2348,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   });
 
   // ---------- 개인정보 동의 · 탈퇴 ----------
-  const ADMIN_EMAIL = "ko0428ys@gmail.com", AGREE_VER = "2026-11-29b";
+  // 운영자 계정. 바꾸면 firestore.rules의 isAdmin() 목록도 똑같이 바꿔서 콘솔에 붙여넣기.
+  const ADMIN_EMAILS = ["ko0428ys@gmail.com", "kjwxg7518@gmail.com", "ppak68062@gmail.com"], AGREE_VER = "2026-11-29b";
   async function saveConsent() {
     if (!fb || !fb.auth.currentUser) return;
     const u = fb.auth.currentUser, now = Date.now();
@@ -2405,7 +2406,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       if (!u) { state.signedIn = false; state.profiles = {}; state.account = ""; return startLocal(); }
       state.signedIn = true; state.mode = "live"; state.me = u.uid; state.canWrite = true;
       state.account = u.displayName || u.email || "";
-      state.email = u.email || ""; state.isAdmin = !!(u.emailVerified && state.email === ADMIN_EMAIL);
+      state.email = u.email || ""; state.isAdmin = !!(u.emailVerified && ADMIN_EMAILS.includes(state.email.toLowerCase()));
       state.profilesLoaded = false; state.ridesLoaded = false; state.agreedLocal = false; state.reports = {}; state.priv = {};
       state.data = Object.fromEntries(COLLS.map(c => [c, {}]));
       render();

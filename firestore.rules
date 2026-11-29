@@ -5,7 +5,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isAdmin() {
       return signedIn() && request.auth.token.email_verified == true
-        && request.auth.token.email == 'ko0428ys@gmail.com';
+        && request.auth.token.email in ['ko0428ys@gmail.com', 'kjwxg7518@gmail.com', 'ppak68062@gmail.com'];
     }
     function isSchoolLogin() {
       return request.auth.token.email_verified == true
