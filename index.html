@@ -2210,6 +2210,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   async function wipeAll() {
+    if (!state.isOwner) return 0;
     const F = fb.F; let n = 0;
     const sets = { rides: state.data.rides, joins: state.data.joins, checkins: state.data.checkins, votes: state.data.votes, surveys: state.data.surveys, reports: state.reports, private: state.priv, profiles: state.profiles };
     for (const [coll, m] of Object.entries(sets)) for (const id of Object.keys(m || {})) { try { await F.deleteDoc(F.doc(fb.fs, coll, id)); n++; } catch (_) {} }
@@ -2271,9 +2272,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       })) : h("p", { class: "empty-s", text: "들어온 신고가 없어요." });
     } else if (tab === "users") {
       body = h("div", { class: "abox" }, h("table", { class: "atable" },
-        h("thead", null, h("tr", null, ["이름", "이메일", "세명대", "동의", "온도", "탑승", "방장", "노쇼", ""].map(t => h("th", { text: t })))),
+        h("thead", null, h("tr", null, ["이름", ...(state.isOwner ? ["이메일"] : []), "세명대", "동의", "온도", "탑승", "방장", "노쇼", ""].map(t => h("th", { text: t })))),
         h("tbody", null, users.map(u => h("tr", { class: u.banned ? "dim" : "" },
-          h("td", { text: u.name }), h("td", { text: u.email }), h("td", { text: u.school ? "O" : "" }), h("td", { text: u.agreed ? fmtDT(u.agreed) : "미동의" }),
+          h("td", { text: u.name }), state.isOwner ? h("td", { text: u.email }) : null, h("td", { text: u.school ? "O" : "" }), h("td", { text: u.agreed ? fmtDT(u.agreed) : "미동의" }),
           h("td", { class: "num", text: u.temp.toFixed(1) }), h("td", { class: "num", text: u.rides }), h("td", { class: "num", text: u.hosted }), h("td", { class: "num", text: u.noshow }),
           h("td", null, u.id === state.me ? null : banBtn(u.id)))))));
     } else if (tab === "rides") {
@@ -2298,9 +2299,10 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const conf = h("input", { class: "input", placeholder: "삭제하려면 '전체삭제'라고 입력", "aria-label": "확인 문구" });
       body = h("div", { class: "admin" },
         h("div", { class: "rcard" }, h("b", { text: "엑셀(CSV)로 내려받기" }), h("div", null,
-          h("button", { type: "button", class: "abtn", text: "사용자", onclick: () => csvDownload("같이타요_사용자.csv", [["이름", "이메일", "세명대", "동의시각", "탑승온도", "탑승", "방장", "노쇼", "정지"], ...users.map(u => [u.name, u.email, u.school ? "O" : "", u.agreed ? new Date(u.agreed).toLocaleString("ko-KR") : "", u.temp, u.rides, u.hosted, u.noshow, u.banned ? "O" : ""])]) }),
+          h("button", { type: "button", class: "abtn", text: "사용자", onclick: () => csvDownload("같이타요_사용자.csv", [["이름", ...(state.isOwner ? ["이메일"] : []), "세명대", "동의시각", "탑승온도", "탑승", "방장", "노쇼", "정지"], ...users.map(u => [u.name, ...(state.isOwner ? [u.email] : []), u.school ? "O" : "", u.agreed ? new Date(u.agreed).toLocaleString("ko-KR") : "", u.temp, u.rides, u.hosted, u.noshow, u.banned ? "O" : ""])]) }),
           h("button", { type: "button", class: "abtn", text: "이용내역", onclick: () => csvDownload("같이타요_이용내역.csv", [["출발시각", "출발", "도착", "방장", "인원", "좌석", "탄 사람(결과)", "예상요금", "상태", "만난 곳"], ...rides.map(({ r, riders, seats, v, status }) => [new Date(r.departAt).toLocaleString("ko-KR"), r.from, r.to, nm(r.host), riders.length, seats, riders.map(x => `${nm(x)}${v[x] ? "(" + (STATUS_TEXT[v[x]] || v[x]) + ")" : ""}`).join(" / "), r.fare || "", status, r.meet || ""])]) }),
           h("button", { type: "button", class: "abtn", text: "신고", onclick: () => csvDownload("같이타요_신고.csv", [["시각", "신고자", "사유", "종류", "대상", "내용", "처리"], ...reps.map(x => [new Date(x.at).toLocaleString("ko-KR"), nm(x.by), REPORT_REASONS[x.reason] || "", x.type, x.label, x.text, state.admin.resolved[x.id] ? "처리됨" : ""])]) }))),
+        !state.isOwner ? h("p", { class: "fineprint", text: "전체 데이터 삭제는 주인 계정만 할 수 있어요." }) :
         h("div", { class: "adanger" }, h("b", { text: "서비스 종료 · 전체 삭제" }),
           h("p", { text: "서비스를 끝낼 때는 모든 방·이용·설문·신고·사용자 정보를 지워야 해요. 지운 뒤 Firebase 콘솔 → Authentication → 사용자에서 계정도 지워 주세요. 되돌릴 수 없어요." }),
           conf,
@@ -2452,7 +2454,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       let adminUnsubs = [];
       const setAdminSubs = on => {
         if (on && !adminUnsubs.length) {
-          for (const coll of ["reports", "private"]) adminUnsubs.push(F.onSnapshot(F.collection(fb.fs, coll), snap => {
+          for (const coll of state.isOwner ? ["reports", "private"] : ["reports"]) adminUnsubs.push(F.onSnapshot(F.collection(fb.fs, coll), snap => {
             const m = {}; snap.forEach(d => { m[d.id] = d.data(); });
             if (coll === "reports") state.reports = m; else state.priv = m;
             render();

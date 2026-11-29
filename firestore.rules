@@ -32,29 +32,30 @@ service cloud.firestore {
         && request.resource.data.avatarUrl is string
         && (request.resource.data.avatarUrl == '' || request.resource.data.avatarUrl.matches('https://.*'))
         && (!('school' in request.resource.data) || request.resource.data.school == isSchoolLogin());
-      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow delete: if signedIn() && (request.auth.uid == uid || isOwner());
     }
 
-    // 이메일·동의 기록: 본인과 운영자만 읽는다.
+    // 이메일·동의 기록: 본인과 주인만 읽는다.
     match /private/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow read: if signedIn() && (request.auth.uid == uid || isOwner());
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['email', 'agreedAt', 'ver'])
         && request.resource.data.email == request.auth.token.email;
-      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow delete: if signedIn() && (request.auth.uid == uid || isOwner());
     }
 
     // 신고: 쓴 사람과 운영자만 읽는다.
     match /reports/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create, update: if signedIn() && request.auth.uid == uid;
-      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow delete: if signedIn() && (request.auth.uid == uid || isOwner());
     }
 
-    // 운영자 설정(정지, 숨긴 방, 처리한 신고): 모두 읽고, 운영자만 쓴다.
+    // 운영자 설정(정지, 숨긴 방, 처리한 신고): 모두 읽고, 관리자가 고친다. 통째로 지우기는 주인만.
     match /admin/{doc} {
       allow read: if signedIn() && doc != 'roles';
-      allow write: if isAdmin() && doc != 'roles';
+      allow create, update: if isAdmin() && doc != 'roles';
+      allow delete: if isOwner() && doc != 'roles';
     }
 
     // 관리자 목록: 주인과 목록에 있는 본인만 읽고, 주인만 쓴다.
@@ -73,7 +74,7 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == uid
         && coll in ['rides', 'joins', 'checkins', 'votes', 'surveys']
         && (!(coll in ['rides', 'joins']) || !banned());
-      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin())
+      allow delete: if signedIn() && (request.auth.uid == uid || isOwner())
         && coll in ['rides', 'joins', 'checkins', 'votes', 'surveys'];
     }
   }
