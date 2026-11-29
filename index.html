@@ -267,6 +267,20 @@ button { cursor: pointer; }
 
 /* Ride ticket */
 .list { display: flex; flex-direction: column; gap: 12px; }
+/* 날짜 띠: 전체 | 11/30 월 | 12/1 화 … | 달력 */
+.days { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: -2px; padding: 2px; }
+.days::-webkit-scrollbar { display: none; }
+.dchip { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 52px; height: 58px; box-sizing: border-box; padding: 4px 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.dchip .dw { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.dchip .dd { font-size: 15px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dchip .dn { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+.dchip.sun .dw { color: var(--led); } .dchip.sat .dw { color: #3B74D9; }
+.dchip.empty-day .dd { color: var(--muted); font-weight: 600; }
+.dchip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.dchip[aria-pressed="true"] .dw, .dchip[aria-pressed="true"] .dn, .dchip[aria-pressed="true"] .dd { color: var(--bg); }
+.dchip.all .dd, .dchip.cal .dd { font-size: 13.5px; }
+.dchip.cal svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.day-pick { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 /* 방이 5개 넘으면: 첫 화면엔 5개만, 나머지는 목록 안에서 밀어서(휠/드래그) 보기 */
 #list.scrolly { overflow-y: auto; overscroll-behavior: contain; padding: 4px 6px 6px; margin: -4px -6px -6px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 50%, transparent) transparent;
   -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
@@ -431,6 +445,32 @@ details.past-box .list { margin-top: 8px; }
 @keyframes flash { 0%, 100% { box-shadow: var(--shadow); } 30% { box-shadow: 0 0 0 4px var(--blue), var(--shadow); } }
 .admin { display: flex; flex-direction: column; gap: 12px; }
 .admin h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 26px; }
+/* 내 탑승 내역 화면 */
+.hist { display: flex; flex-direction: column; gap: 12px; }
+.hist > h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 26px; }
+.h-month { margin: 6px 2px -4px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.h-card { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.hrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.h-when { display: flex; flex-direction: column; flex: none; min-width: 66px; }
+.h-when b { font-size: 13px; } .h-when span { font-family: var(--f-display); font-size: 22px; line-height: 1.1; }
+.h-route { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14.5px; font-weight: 700; }
+.h-route span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .h-route .h-to { color: var(--muted); font-weight: 600; }
+.h-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.h-side small { font-size: 11.5px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.hres { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.hres.present { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+.hres.noshow { background: var(--led); color: #fff; }
+.hres.dispute { background: var(--accent-soft); color: var(--ink); }
+.hres.host, .hres.ok2 { background: var(--accent-soft); color: var(--ink); }
+.h-det { border-top: 1px solid var(--line); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; }
+.h-det dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; }
+.h-det dt { color: var(--muted); } .h-det dd { margin: 0; font-weight: 600; }
+.h-ppl { display: flex; flex-direction: column; gap: 6px; }
+.h-p { display: flex; align-items: center; gap: 8px; } .h-p .seat { width: 28px; height: 28px; font-size: 12px; }
+.h-p .h-pn { flex: 1; min-width: 0; font-weight: 700; } .h-p small { color: var(--muted); font-weight: 600; }
+.h-det .actions { display: flex; gap: 8px; flex-wrap: wrap; } .h-det .actions .btn { flex: 1; }
+.h-empty { background: var(--surface); border-radius: 16px; padding: 22px; text-align: center; color: var(--muted); box-shadow: var(--shadow); }
+.d-hist-n { color: var(--muted); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .atabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
 .atabs button { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 13px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .atabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
@@ -600,6 +640,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <div class="banner" id="banner" hidden></div>
 
 
+  <nav class="days" id="days" aria-label="날짜로 찾기"></nav>
+  <input type="date" id="day-pick" class="day-pick" tabindex="-1" aria-hidden="true">
   <nav class="filters" aria-label="방 걸러 보기">
     <button class="chip" data-f="all" aria-pressed="true">전체</button>
     <button class="chip" data-f="from" aria-pressed="false">세명대에서 출발</button>
@@ -613,6 +655,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <button type="button" class="backbtn" id="stats-back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>방 목록으로</button>
   <section class="stats" id="stats" aria-label="이용 통계" hidden></section>
   <section class="admin" id="admin" aria-label="관리자 페이지" hidden></section>
+  <section class="hist" id="history" aria-label="내 탑승 내역" hidden></section>
 
   <p class="fineprint">노쇼 방지: 출발 10분 전부터는 방을 나갈 수 없어요. 출발 20분 전부터 30분 후까지 '도착했어요'를 눌러야 하고, 도착 체크한 사람들끼리 서로 탑승을 확인해요. 과반이 안 왔다고 해야 노쇼가 되고, 2번 쌓이면 이용이 막혀요. 도착 체크를 했거나 이의를 낸 사람은 분쟁으로만 남아요. 탑승 온도는 처음 36.5℃에서 시작해 같이 탈수록 오르고, 노쇼하면 내려가요. 참여·도착·투표는 각자 자기 기록만 쓸 수 있어요. 이 앱은 돈을 받거나 맡아 두지 않아요. 택시비는 같이 탄 사람끼리 직접 나눠 내요.</p>
   <p class="fineprint">같이타요는 세명대 평생교육방법론 리빙랩 수업에서 만든 프로토타입(시범 서비스)이에요. 기능이 바뀌거나 기록이 초기화될 수 있어요. 문의·기록 삭제 요청: <a href="mailto:ko0428ys@gmail.com">ko0428ys@gmail.com</a></p>
@@ -624,11 +667,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <div class="d-head"><b>마이페이지</b><button type="button" class="d-close" id="d-close" aria-label="마이페이지 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="d-prof" id="d-prof"></div>
   <section class="record" id="record" aria-label="내 탑승 기록" hidden></section>
-  <section class="d-sec" aria-label="내 탑승 내역">
-    <h2>내 탑승 내역</h2>
-    <div class="list" id="d-mine"></div>
-  <div id="past"></div>
-  </section>
+  <button type="button" class="d-link" id="d-hist"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>내 탑승 내역</span><small class="d-hist-n" id="d-hist-n"></small><i aria-hidden="true">›</i></button>
   <button type="button" class="d-link d-admin" id="d-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>관리자 페이지</span><i aria-hidden="true">›</i></button>
   <button type="button" class="d-link" id="d-stats" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>이용 통계</span><i aria-hidden="true">›</i></button>
   <details class="guide" id="guide">
@@ -797,6 +836,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <form class="modal-in" id="report-form" novalidate>
     <h2 id="report-t">신고하기</h2>
     <p id="report-target" class="rp-target"></p>
+    <fieldset class="rp-reasons rp-who" id="report-who" hidden><legend>누구를 신고할까요?</legend><div id="report-who-list"></div></fieldset>
     <fieldset class="rp-reasons"><legend>무슨 문제인가요?</legend>
       <label><input type="radio" name="rp" value="fake" checked><span>장난이나 거짓 방</span></label>
       <label><input type="radio" name="rp" value="noshow"><span>노쇼, 약속을 안 지켰어요</span></label>
@@ -893,7 +933,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   //   surveys/<me>  { list: { rideKey: { again, issues: [], note, at, skipped } } }
   const state = {
     mode: "loading", me: null, canWrite: true, filter: "all",
-    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, open: new Set(), peek: null,
+    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, day: null, histTab: null, histOpen: null, myReports: {}, open: new Set(), peek: null,
     adminApp: /[?&]admin=1/.test(location.search),
     admin: { bans: {}, hidden: {}, resolved: {}, penalty: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
     data: { rides: {}, joins: {}, checkins: {}, votes: {}, surveys: {} },
@@ -1236,6 +1276,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
   function cardFoot(r, isHost) {
     const ico = d => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = d; return s; };
+    const started = Date.now() >= r.departAt;
+    if (started) return people(r).riders.includes(state.me) && people(r).riders.length > 1
+      ? h("div", { class: "cardfoot" }, h("button", { type: "button", onclick: () => openPastReport(r) }, ico('<path d="M5 21V4h11l-1.5 4L16 12H5"/>'), "같이 탄 사람 신고")) : null;
     return h("div", { class: "cardfoot" },
       h("button", { type: "button", class: "share", onclick: () => shareRide(r) }, ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'), "공유하기"),
       isHost ? null : h("button", { type: "button", onclick: () => openReport({ type: "ride", rideKey: r.key, userId: r.host, label: `${fmtDT(r.departAt)} ${r.from} → ${r.to}` }) },
@@ -1525,7 +1568,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         h("b", { text: state.mode === "live" ? (state.account || nameOf(state.me) || "나") : "체험 모드" }),
         h("small", { text: state.mode === "live" ? `탑승 온도 ${tp ? tempText(tp.temp) : "36.5℃"}` : "로그인하면 내 기록이 저장돼요" })));
       const mineUp = allRides().filter(r => Date.now() < r.departAt && (people(r).riders.includes(state.me) || people(r).waiting.includes(state.me))).sort((a, b) => a.departAt - b.departAt);
-      setKids($("d-mine"), ...(mineUp.length ? mineUp.map(absCard) : [h("p", { class: "empty-s", text: "참여 중인 방이 없어요." })]));
+      const pastN = allRides().filter(r => Date.now() >= r.departAt && people(r).riders.includes(state.me)).length;
+      $("d-hist-n").textContent = `예정 ${mineUp.length} · 지난 ${pastN}`;
     }
 
     const rides = allRides();
@@ -1580,18 +1624,20 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const pass = r => f === "all" ? true : f === "from" ? onCampus(r, "from") : f === "to" ? onCampus(r, "to")
       : people(r).riders.includes(state.me) || people(r).waiting.includes(state.me);
 
+    const dayKey = ts => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const passDay = r => !state.day || dayKey(r.departAt) === state.day;
+    renderDays(rides, dayKey);
     const sorted = rides.sort((a, b) => a.departAt - b.departAt);
     const mineR = r => people(r).riders.includes(state.me);
     // My ride stays on top (open) until the arrival-check window ends, so the meeting spot / 로드뷰 stays at hand.
     const top = r => needsMe(r) || (mineR(r) && Date.now() >= r.departAt && inCheckinWindow(r) && !(VOTE_ALL && voteOf(r, state.me)));
     const urgent = sorted.filter(top);
     for (const r of urgent) openOnce(r.key);
-    const now = sorted.filter(r => !top(r) && Date.now() < r.departAt && pass(r));
+    const now = sorted.filter(r => !top(r) && Date.now() < r.departAt && pass(r) && passDay(r));
     // 할 일이 있는 내 방(도착 체크·탑승 확인)은 목록 박스 위에 따로, 펼친 채로
     $("todo-list").hidden = !urgent.length || state.mode === "loading";
     setKids($("todo-list"), ...urgent.map(rideCard));
     // Departed rides leave the list after that; only my own show up, folded, under "내 지난 탑승".
-    const past = sorted.filter(r => !top(r) && Date.now() >= r.departAt && mineR(r)).reverse().slice(0, 10);
     renderQuickSurvey(sorted);
 
     const list = $("list");
@@ -1601,27 +1647,23 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       setKids(list);
     } else if (!now.length) {
       setKids(list, h("div", { class: "empty" },
-        h("h2", { text: rides.length && f !== "all" ? "이 조건에 맞는 방이 없어요" : "아직 모집 중인 방이 없어요" }),
+        h("h2", { text: state.day ? `${absDay(new Date(state.day + "T12:00").getTime())}에 모집 중인 방이 없어요` : rides.length && f !== "all" ? "이 조건에 맞는 방이 없어요" : "아직 모집 중인 방이 없어요" }),
         h("p", { text: "제천역 가는 길, 혼자 타지 말고 방을 열어 보세요. 4명이 타면 택시비가 4분의 1이 돼요." }),
         state.canWrite && !isBlocked() ? h("button", { class: "btn primary", type: "button", onclick: openSheet, text: "첫 방 만들기" }) : null));
     } else setKids(list, ...now.map(rideCard));
     fitList(now.length);
 
-    const pastBox = $("past");
-    if (past.length) {
-      const det = h("details", { class: "past-box" }, h("summary", { text: `내 지난 탑승 ${past.length}개 보기` }), h("div", { class: "list" }, past.map(absCard)));
-      if (pastBox.firstChild && pastBox.firstChild.open) det.open = true;
-      setKids(pastBox, det);
-    } else setKids(pastBox);
 
     $("fab").hidden = !state.canWrite || state.mode === "loading" || isBlocked();
 
     // Views: rides list or stats
     if (state.adminApp && state.isAdmin && !state.adminAppOpened) { state.adminAppOpened = true; state.view = "admin"; }
     if (state.view === "admin" && !state.isAdmin) state.view = "rides";
-    const statsView = state.view === "stats", adminView = state.view === "admin", other = statsView || adminView;
+    const statsView = state.view === "stats", adminView = state.view === "admin", histView = state.view === "history", other = statsView || adminView || histView;
     for (const el of [document.querySelector(".filters"), $("list"), $("qs")]) if (other) el.hidden = true; else if (el.id !== "qs") el.hidden = false;
     if (other) { $("todo-list").hidden = true; $("more-hint").hidden = true; }
+    $("days").hidden = other;
+    document.querySelector(".summary").hidden = other;
     $("stats-back").hidden = !other;
     if (other) $("fab").hidden = true;
     $("stats").hidden = !statsView;
@@ -1629,6 +1671,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     $("d-admin").hidden = !state.isAdmin;
     if (statsView) renderStats();
     if (adminView) renderAdmin();
+    $("history").hidden = !histView;
+    if (histView) renderHistory();
   }
 
   // ---------- Stats ----------
@@ -2210,6 +2254,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   $("dscrim").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("drawer").hidden && $("mapper").hidden && $("scrim").hidden) closeDrawer(); });
   $("d-stats").addEventListener("click", () => { closeDrawer(); state.view = "stats"; render(); window.scrollTo({ top: 0 }); });
+  $("d-hist").addEventListener("click", () => { closeDrawer(); state.view = "history"; state.histOpen = null; render(); window.scrollTo({ top: 0 }); });
   $("d-admin").addEventListener("click", () => { closeDrawer(); state.view = "admin"; render(); window.scrollTo({ top: 0 }); });
   $("stats-back").addEventListener("click", () => { state.view = "rides"; render(); window.scrollTo({ top: 0 }); });
   function showGuideTab(which) {
@@ -2495,6 +2540,106 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     setTimeout(() => { const el = document.querySelector(`#todo-list article.ride[data-key="${CSS.escape(key)}"], #list article.ride[data-key="${CSS.escape(key)}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
     setTimeout(() => { state.flash = null; }, 3500);
   });
+  // ---------- 내 탑승 내역 (관리자 페이지처럼 따로 된 화면) ----------
+  const REPORT_DAYS = 7;
+  function goToRide(key) {
+    state.view = "rides"; state.filter = "all"; state.day = null; state.open.add(key); state.flash = key;
+    render();
+    setTimeout(() => { const el = document.querySelector(`#todo-list article.ride[data-key="${CSS.escape(key)}"], #list article.ride[data-key="${CSS.escape(key)}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
+    setTimeout(() => { state.flash = null; }, 3500);
+  }
+  function openPastReport(r) {
+    if (Date.now() > r.departAt + REPORT_DAYS * DAY) return toast(`신고는 출발 후 ${REPORT_DAYS}일 안에만 할 수 있어요. 급한 일은 문의하기로 연락해 주세요.`);
+    const co = people(r).riders.filter(id => id !== state.me);
+    if (!co.length) return toast("같이 탄 사람이 없어요.");
+    openReport({ type: "user", rideKey: r.key, pick: co, label: `${fmtDT(r.departAt)} ${r.from} → ${r.to}` });
+  }
+  const reportedPair = (rideKey, uid) => Object.values(state.myReports || {}).some(x => isObj(x) && x.ride === rideKey && x.user === uid);
+  function renderHistory() {
+    const me = state.me, all = allRides();
+    const mine = r => { const p = people(r); return p.riders.includes(me) || p.waiting.includes(me); };
+    const up = all.filter(r => mine(r) && Date.now() < r.departAt).sort((a, b) => a.departAt - b.departAt);
+    const past = all.filter(r => people(r).riders.includes(me) && Date.now() >= r.departAt).sort((a, b) => b.departAt - a.departAt);
+    const tab = state.histTab || (up.length || !past.length ? "up" : "past");
+    const tabs = h("div", { class: "atabs", role: "tablist" },
+      [["up", `예정 ${up.length}`], ["past", `지난 탑승 ${past.length}`]].map(([k, t]) => h("button", { type: "button", role: "tab", "aria-selected": String(tab === k), onclick: () => { state.histTab = k; state.histOpen = null; render(); }, text: t })));
+    const list = tab === "up" ? up : past;
+    const RES = { present: "탑승", noshow: "노쇼", dispute: "분쟁", unknown: "확인 전" };
+    const out = [];
+    let month = "";
+    for (const r of list) {
+      const d = new Date(r.departAt), m = `${d.getFullYear()}년 ${d.getMonth() + 1}월`;
+      if (m !== month) { month = m; out.push(h("h3", { class: "h-month", text: d.getFullYear() === new Date().getFullYear() ? `${d.getMonth() + 1}월` : m })); }
+      const p = people(r), isHost = r.host === me, waiting = p.waiting.includes(me), started = Date.now() >= r.departAt;
+      const v = started ? verdict(r) : {};
+      const [cls, label] = !started ? (isHost ? ["host", "방장"] : waiting ? ["", "대기 중"] : ["ok2", "참여 중"])
+        : p.riders.length < 2 ? ["", "혼자 남음"] : [v[me] || "unknown", RES[v[me] || "unknown"]];
+      const fare = Number(r.fare) || 0, share = fare ? perHead(fare, Math.max(1, started ? p.riders.length : p.seats)) : 0;
+      const open = state.histOpen === r.key;
+      const row = h("button", { type: "button", class: "hrow", "aria-expanded": String(open), onclick: () => { state.histOpen = open ? null : r.key; render(); } },
+        h("span", { class: "h-when" }, h("b", { text: shortDay(r.departAt) }), h("span", { class: "num", text: hhmm(r.departAt) })),
+        h("span", { class: "h-route" }, h("span", { text: r.from }), h("span", { class: "h-to", text: "→ " + r.to })),
+        h("span", { class: "h-side" }, h("span", { class: "hres " + cls, text: label }),
+          h("small", { text: isHost && started ? "방장" : share ? `1인 ${won(share)}원` : "" })));
+      let det = null;
+      if (open) {
+        const others = p.riders.filter(id => id !== me);
+        const ppl = others.length ? h("div", { class: "h-ppl" }, others.map(id => h("div", { class: "h-p" }, seatEl(id),
+          h("span", { class: "h-pn" }, nameOf(id), id === r.host ? h("small", { text: " · 방장" }) : null),
+          started && v[id] ? h("span", { class: "hres " + v[id], text: RES[v[id]] }) : null,
+          h("small", { text: tempText(tempOf(id).temp) })))) : h("span", { text: "아직 없어요" });
+        const myIn = checkinOf(r, me), myVote = voteOf(r, me);
+        const rows = [
+          ["날짜", `${absDay(r.departAt)} ${hhmm(r.departAt)}`],
+          ["만나는 곳", r.meet || "-"],
+          ["택시비", fare ? `예상 ${won(fare)}원 · ${started ? p.riders.length + "명이 나눠" : "지금 " + p.riders.length + "명"} 1인 ${won(perHead(fare, Math.max(1, p.riders.length)))}원` : "-"],
+          started ? ["내 도착 체크", myIn != null ? hhmm(myIn) : "안 함"] : null,
+          started ? ["내 탑승 확인", myVote ? (myVote.length ? `안 온 사람 ${myVote.length}명으로 제출` : "모두 탔어요로 제출") : "안 함"] : null,
+        ].filter(Boolean);
+        const acts = h("div", { class: "actions" });
+        if (!started || needsMe(r)) acts.append(h("button", { type: "button", class: "btn primary", onclick: () => goToRide(r.key), text: needsMe(r) ? "할 일 하러 가기" : "방 보기" }));
+        if (!started && r.chat && (p.riders.includes(me) || isHost)) acts.append(chatBtn(r.chat));
+        let note = null;
+        if (started && others.length) {
+          if (Date.now() <= r.departAt + REPORT_DAYS * DAY) acts.append(h("button", { type: "button", class: "btn ghost", onclick: () => openPastReport(r), text: "같이 탄 사람 신고" }));
+          else note = h("p", { class: "fineprint", style: "margin:0;text-align:left", text: `신고는 출발 후 ${REPORT_DAYS}일 안에만 할 수 있어요.` });
+        }
+        det = h("div", { class: "h-det" },
+          h("dl", null, rows.flatMap(([a, b]) => [h("dt", { text: a }), h("dd", { text: b })])),
+          h("div", null, h("div", { class: "h-month", style: "margin:0 0 6px", text: started ? "같이 탄 사람" : "같이 탈 사람" }), ppl),
+          acts.childElementCount ? acts : null, note);
+      }
+      out.push(h("div", { class: "h-card" }, row, det));
+    }
+    setKids($("history"), h("h2", { text: "내 탑승 내역" }), tabs,
+      ...(out.length ? out : [h("p", { class: "h-empty", text: tab === "up" ? "참여 중인 방이 없어요. 방 목록에서 같이 탈 방을 골라 보세요." : "아직 같이 탄 기록이 없어요." })]));
+  }
+
+  // 날짜 띠: 오늘부터 7일 + 달력(그 뒤 날짜). 날짜마다 그날 모집 중인 방 수.
+  function renderDays(rides, dayKey) {
+    const box = $("days"); if (!box) return;
+    const cnt = {};
+    for (const r of rides) if (Date.now() < r.departAt) { const k = dayKey(r.departAt); cnt[k] = (cnt[k] || 0) + 1; }
+    const t0 = new Date(); t0.setHours(12, 0, 0, 0);
+    const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(t0); d.setDate(d.getDate() + i); return d; });
+    if (state.day && !days.some(d => dayKey(d.getTime()) === state.day)) days.push(new Date(state.day + "T12:00"));
+    const chip = (key, cls, kids, label) => h("button", { type: "button", class: "dchip " + cls, "aria-pressed": String(state.day === key), "aria-label": label, onclick: () => { state.day = key; render(); } }, kids);
+    const calIco = document.createElementNS("http://www.w3.org/2000/svg", "svg"); calIco.setAttribute("viewBox", "0 0 24 24"); calIco.innerHTML = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>';
+    setKids(box,
+      chip(null, "all", [h("span", { class: "dd", text: "전체" }), h("span", { class: "dn", text: `${Object.values(cnt).reduce((a, b) => a + b, 0)}개` })], "모든 날짜"),
+      ...days.map((d, i) => {
+        const k = dayKey(d.getTime()), n = cnt[k] || 0, wd = d.getDay();
+        return chip(k, (wd === 0 ? "sun" : wd === 6 ? "sat" : "") + (n ? "" : " empty-day"),
+          [h("span", { class: "dw", text: i === 0 && k === dayKey(Date.now()) ? "오늘" : "일월화수목금토"[wd] }), h("span", { class: "dd", text: `${d.getMonth() + 1}/${d.getDate()}` }), h("span", { class: "dn", text: n ? `${n}개` : "-" })],
+          `${absDay(d.getTime())} 방 ${n}개`);
+      }),
+      h("button", { type: "button", class: "dchip cal", "aria-label": "달력에서 날짜 고르기", onclick: () => {
+        const ip = $("day-pick"); const t = new Date(); ip.min = dayKey(t.getTime()); t.setDate(t.getDate() + 60); ip.max = dayKey(t.getTime());
+        ip.value = state.day || ""; try { ip.showPicker(); } catch (_) { ip.focus(); ip.click(); }
+      } }, calIco, h("span", { class: "dn", text: "달력" })));
+  }
+  $("day-pick").addEventListener("change", e => { state.day = e.target.value || null; render(); });
+
   // 방이 5개보다 많으면 목록 높이를 접힌 카드 5개만큼으로 맞추고, 나머지는 목록 안에서 밀어서 보게.
   const LIST_SHOW = 5;
   function fitList(n) {
@@ -2531,7 +2676,14 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   function openReport(ctx) {
     if (state.mode !== "live") return toast("체험 모드에서는 신고가 저장되지 않아요. 로그인하면 신고할 수 있어요.");
     reportCtx = ctx;
-    $("report-target").textContent = ctx.type === "ride" ? `신고할 방: ${ctx.label}` : `신고할 사람: ${ctx.label}`;
+    $("report-target").textContent = ctx.type === "ride" || ctx.pick ? `신고할 방: ${ctx.label}` : `신고할 사람: ${ctx.label}`;
+    // 끝난 방: 같이 탄 사람 중에서 고르기 (같은 방·같은 사람은 한 번만), "장난·거짓 방" 사유는 숨김
+    const who = $("report-who"), fake = document.querySelector('input[name="rp"][value="fake"]').closest("label");
+    who.hidden = !ctx.pick; fake.hidden = !!ctx.pick;
+    if (ctx.pick) setKids($("report-who-list"), ...ctx.pick.map(id => {
+      const done = reportedPair(ctx.rideKey, id);
+      return h("label", null, h("input", { type: "radio", name: "rpw", value: id, disabled: done }), h("span", { text: nameOf(id) + (done ? " (이미 신고했어요)" : "") }));
+    }));
     $("report-text").value = ""; $("report-count").textContent = "0 / 500"; $("report-proof").checked = false;
     document.querySelector('input[name="rp"][value="' + (ctx.type === "user" ? "noshow" : "fake") + '"]').checked = true;
     $("report").hidden = false; setTimeout(() => $("report-text").focus(), 30);
@@ -2543,8 +2695,15 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const reason = (document.querySelector('input[name="rp"]:checked') || {}).value || "etc";
     const text = $("report-text").value.trim();
     if (text.length < 10) { toast("판단할 수 있게 무슨 일이 있었는지 10자 이상 적어 주세요."); $("report-text").focus(); return; }
+    let pk = null;
+    if (reportCtx.pick) {
+      const w = document.querySelector('input[name="rpw"]:checked');
+      if (!w) { toast("누구를 신고할지 골라 주세요."); return; }
+      if (reportedPair(reportCtx.rideKey, w.value)) { toast("이 방에서 이미 신고한 사람이에요."); return; }
+      pk = { userId: w.value, label: `${nameOf(w.value)} · ${reportCtx.label}` };
+    }
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const item = { type: reportCtx.type, ride: reportCtx.rideKey || null, user: reportCtx.userId || null, label: String(reportCtx.label || "").slice(0, 80),
+    const item = { type: reportCtx.type, ride: reportCtx.rideKey || null, user: (pk ? pk.userId : reportCtx.userId) || null, label: String((pk ? pk.label : reportCtx.label) || "").slice(0, 80),
       reason, text: text.slice(0, 500), proof: $("report-proof").checked, at: Date.now() };
     $("report-yes").disabled = true;
     try {
@@ -2652,6 +2811,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       F.setDoc(F.doc(fb.fs, "profiles", u.uid), { ...base, school }, { merge: true })
         .catch(() => F.setDoc(F.doc(fb.fs, "profiles", u.uid), base, { merge: true }).catch(() => {}))
         .then(() => { if (agreedNow) return saveConsent().then(() => { state.agreedLocal = true; render(); }).catch(() => {}); });
+      unsubs.push(F.onSnapshot(F.doc(fb.fs, "reports", u.uid), d => { const l = d.exists() ? d.data().list : null; state.myReports = isObj(l) ? l : {}; }, () => {}));
       unsubs.push(F.onSnapshot(F.doc(fb.fs, "admin", "state"), d => {
         const a = d.exists() ? d.data() : {};
         state.admin = { bans: isObj(a.bans) ? a.bans : {}, hidden: isObj(a.hidden) ? a.hidden : {}, resolved: isObj(a.resolved) ? a.resolved : {}, penalty: isObj(a.penalty) ? a.penalty : {} };
