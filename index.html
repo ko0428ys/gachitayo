@@ -317,6 +317,14 @@ button { cursor: pointer; }
 .seats { display: flex; gap: 6px; align-items: center; }
 .seat { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; flex: none; overflow: hidden; }
 .seat img { width: 100%; height: 100%; object-fit: cover; }
+.slot { display: flex; flex-direction: column; align-items: center; gap: 3px; border: 0; background: none; padding: 2px; margin: -2px; border-radius: 10px; font: inherit; color: var(--ink); cursor: pointer; }
+span.slot { cursor: default; }
+.slot.on { background: var(--surface-2); }
+.slot .stemp { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.slot .stemp i { width: 6px; height: 6px; border-radius: 50%; }
+.seats-wrap { display: flex; flex-direction: column; gap: 8px; }
+.peek { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; background: var(--surface-2); border-radius: 10px; padding: 9px 12px; font-size: 13px; }
+.peek b { font-size: 13.5px; }
 .seat.open { background: transparent; border: 2px dashed var(--line); color: var(--muted); font-weight: 500; }
 .who { font-size: 12.5px; color: var(--muted); min-width: 0; }
 
@@ -723,7 +731,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   //   surveys/<me>  { list: { rideKey: { again, issues: [], note, at, skipped } } }
   const state = {
     mode: "loading", me: null, canWrite: true, filter: "all",
-    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, open: new Set(),
+    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, open: new Set(), peek: null,
     data: { rides: {}, joins: {}, checkins: {}, votes: {}, surveys: {} },
     view: "rides", sdraft: {},
     backend: null, signedIn: false, account: "", browsing: false,
@@ -1077,10 +1085,26 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
     const meet = r.meet ? h("div", { class: "meet" }, PIN(), h("span", { text: "만나는 곳 · " + r.meet })) : null;
 
-    const seatEls = []; for (let i = 0; i < seats; i++) seatEls.push(seatEl(riders[i] || null));
-    const ppl = h("div", { class: "seats-row" },
+    // Every seat shows its rider's 탑승 온도; tap a seat for name, rides and no-shows.
+    const peekId = state.peek && state.peek.key === r.key ? state.peek.id : null;
+    const seatEls = []; for (let i = 0; i < seats; i++) {
+      const id = riders[i] || null;
+      if (!id) { seatEls.push(h("span", { class: "slot" }, seatEl(null), h("small", { class: "stemp", "aria-hidden": "true", text: "\u00a0" }))); continue; }
+      const tp = tempOf(id), dot = h("i", { "aria-hidden": "true" }); dot.style.background = tempColor(tp.temp);
+      seatEls.push(h("button", { type: "button", class: "slot" + (peekId === id ? " on" : ""), "aria-expanded": String(peekId === id),
+        "aria-label": `${nameOf(id)}${id === r.host ? " (방장)" : ""} 탑승 온도 ${tempText(tp.temp)}`,
+        onclick: () => { state.peek = peekId === id ? null : { key: r.key, id }; render(); } },
+        seatEl(id), h("small", { class: "stemp" }, dot, tp.temp.toFixed(1) + "°")));
+    }
+    const peek = peekId && riders.includes(peekId) ? (() => {
+      const tp = tempOf(peekId), st = myStats(peekId);
+      return h("div", { class: "peek", role: "status" },
+        h("b", { text: nameOf(peekId) + (peekId === r.host ? " · 방장" : "") }),
+        h("span", null, tchip(peekId), ` · ${st.rides}번 탔어요 · 노쇼 ${tp.noshow}번`));
+    })() : null;
+    const ppl = h("div", { class: "seats-wrap" }, h("div", { class: "seats-row" },
       h("div", { class: "seats", "aria-label": `${seats}자리 중 ${n}명 참여` }, seatEls),
-      h("span", { class: "who" }, `방장 ${nameOf(r.host)} `, tchip(r.host), `${n > 1 ? ` 외 ${n - 1}명` : ""}${waiting.length ? ` · 대기 ${waiting.length}명` : ""}`));
+      h("span", { class: "who" }, `방장 ${nameOf(r.host)}${n > 1 ? ` 외 ${n - 1}명` : ""}${waiting.length ? ` · 대기 ${waiting.length}명` : ""}`)), peek);
 
     let panel = null, rule = null;
     const actions = h("div", { class: "actions" });
