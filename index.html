@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1D4ED8"></head><body><title>같이타요 제천</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1D4ED8"><meta name="description" content="세명대생 택시 동승 예약. 같은 시간 같은 방향이면 택시 한 대로, 4명이면 1인 2,000원대."><meta property="og:type" content="website"><meta property="og:site_name" content="같이타요"><meta property="og:title" content="같이타요 · 세명대 택시 동승"><meta property="og:description" content="같은 시간 같은 방향이면 택시 한 대로. 방에 들어와서 같이 타요!"><meta property="og:image" content="https://ko0428ys.github.io/gachitayo/icon-512.png"><meta property="og:url" content="https://ko0428ys.github.io/gachitayo/"><meta name="twitter:card" content="summary"></head><body><title>같이타요 제천</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#F2F3F5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -386,6 +386,54 @@ details.past-box .list { margin-top: 8px; }
 .gate .go .btn { flex: none; min-height: 54px; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .gate .g-ico { width: 22px; height: 22px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
 .gate .ghost { background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; padding: 10px; cursor: pointer; }
+.agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.agree input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--blue); }
+.agree a { color: var(--ink); }
+.agree-sum { margin: -4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.modal { position: fixed; inset: 0; z-index: 40; background: rgba(10,11,14,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal-in { width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; box-sizing: border-box; background: var(--surface); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+.modal h2 { margin: 0; font-size: 20px; }
+.modal p, .modal li { margin: 0; font-size: 14px; line-height: 1.55; }
+.modal ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.modal .row { display: flex; gap: 8px; } .modal .row .btn { flex: 1; }
+.btn.danger-fill { background: var(--led); color: #fff; }
+.rp-target { font-weight: 700; }
+.rp-reasons { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rp-reasons legend { font-size: 13px; color: var(--muted); margin-bottom: 4px; padding: 0; }
+.rp-reasons label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 14.5px; cursor: pointer; }
+.rp-reasons input { width: 18px; height: 18px; accent-color: var(--led); }
+.rp-reasons label:has(input:checked) { border-color: var(--led); background: color-mix(in srgb, var(--led) 8%, transparent); }
+.rp-note { font-size: 12.5px !important; color: var(--muted); }
+.ride.flash { animation: flash 1.6s ease-out 2; }
+@keyframes flash { 0%, 100% { box-shadow: var(--shadow); } 30% { box-shadow: 0 0 0 4px var(--blue), var(--shadow); } }
+.admin { display: flex; flex-direction: column; gap: 12px; }
+.admin h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 26px; }
+.atabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.atabs button { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 13px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.atabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.atiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.atiles div { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.atiles span { font-size: 12px; color: var(--muted); font-weight: 600; } .atiles b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.abox { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 12px; overflow-x: auto; }
+.atable { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 560px; }
+.atable th, .atable td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.atable th { font-size: 11.5px; color: var(--muted); white-space: nowrap; position: sticky; top: 0; background: var(--surface); }
+.atable td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.atable tr.dim td { opacity: .55; }
+.abtn { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 8px; padding: 5px 9px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; margin: 0 4px 4px 0; }
+.abtn.red { color: #fff; background: var(--led); border-color: var(--led); }
+.rcard { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.rcard.done { opacity: .6; }
+.rcard .rh { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+.rcard .why { font-weight: 800; color: var(--led); }
+.adanger { border: 1.5px solid var(--led); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+.adanger p { margin: 0; font-size: 13.5px; }
+.cardfoot { display: flex; justify-content: flex-end; gap: 16px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.cardfoot button { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 13px; color: var(--muted); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.cardfoot button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cardfoot .share { color: var(--ink); }
+.peek .rp { margin-left: auto; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+.d-quit { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; padding: 6px; align-self: center; }
 .gate .note { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.5; }
 .scrim { position: fixed; inset: 0; background: rgba(10,11,14,.45); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
 .sheet { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; background: var(--surface); border-radius: 22px 22px 0 0; padding: 10px max(18px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 16px; }
@@ -522,6 +570,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <main class="list" id="list" aria-live="polite"></main>
   <button type="button" class="backbtn" id="stats-back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>방 목록으로</button>
   <section class="stats" id="stats" aria-label="이용 통계" hidden></section>
+  <section class="admin" id="admin" aria-label="관리자 페이지" hidden></section>
 
   <p class="fineprint">노쇼 방지: 출발 10분 전부터는 방을 나갈 수 없어요. 출발 20분 전부터 30분 후까지 '도착했어요'를 눌러야 하고, 도착 체크한 사람들끼리 서로 탑승을 확인해요. 과반이 안 왔다고 해야 노쇼가 되고, 2번 쌓이면 이용이 막혀요. 도착 체크를 했거나 이의를 낸 사람은 분쟁으로만 남아요. 탑승 온도는 처음 36.5℃에서 시작해 같이 탈수록 오르고, 노쇼하면 내려가요. 참여·도착·투표는 각자 자기 기록만 쓸 수 있어요. 이 앱은 돈을 받거나 맡아 두지 않아요. 택시비는 같이 탄 사람끼리 직접 나눠 내요.</p>
   <p class="fineprint">같이타요는 세명대 평생교육방법론 리빙랩 수업에서 만든 프로토타입(시범 서비스)이에요. 기능이 바뀌거나 기록이 초기화될 수 있어요. 문의·기록 삭제 요청: <a href="mailto:ko0428ys@gmail.com">ko0428ys@gmail.com</a></p>
@@ -538,6 +587,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <div class="list" id="d-mine"></div>
   <div id="past"></div>
   </section>
+  <button type="button" class="d-link d-admin" id="d-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>관리자 페이지</span><i aria-hidden="true">›</i></button>
   <button type="button" class="d-link" id="d-stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>이용 통계</span><i aria-hidden="true">›</i></button>
   <details class="guide" id="guide">
     <summary>이용 안내</summary>
@@ -558,7 +608,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <a class="d-link" href="sms:01037412068"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>문자 보내기</span><i aria-hidden="true">›</i></a>
     <a class="d-link" href="mailto:ko0428ys@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>ko0428ys@gmail.com</span><i aria-hidden="true">›</i></a>
   </section>
+  <a class="d-link" href="privacy.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/></svg><span>개인정보 처리방침</span><i aria-hidden="true">›</i></a>
   <p class="d-acct" id="acct" hidden></p>
+  <button type="button" class="d-quit" id="d-quit" hidden>탈퇴하고 내 기록 삭제</button>
 </aside>
 
 <button class="fab" id="fab" type="button"><b>+</b>방 만들기</button>
@@ -665,6 +717,42 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <button type="button" class="btn primary" id="mp-ok" disabled>도착지로 설정</button>
   </div>
 </section>
+<div class="modal" id="consent" role="dialog" aria-modal="true" aria-labelledby="consent-t" hidden>
+  <div class="modal-in">
+    <h2 id="consent-t">개인정보 수집·이용 동의</h2>
+    <ul>
+      <li><b>무엇을</b>: 구글 이름·사진·이메일, 방·참여·도착·설문·신고 기록</li>
+      <li><b>왜</b>: 택시 동승 방 운영, 노쇼 방지와 탑승 온도, 리빙랩 결과 분석(이름 없이)</li>
+      <li><b>언제까지</b>: 2026년 12월 18일까지 보관 후 삭제, 탈퇴하면 바로 삭제</li>
+      <li><b>거부하면</b>: 로그인 없이 예시 방 둘러보기만 할 수 있어요</li>
+    </ul>
+    <p><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전체 보기</a></p>
+    <div class="row"><button type="button" class="btn ghost" id="consent-no">동의 안 함</button><button type="button" class="btn primary" id="consent-yes">동의하고 시작</button></div>
+  </div>
+</div>
+<div class="modal" id="quit" role="dialog" aria-modal="true" aria-labelledby="quit-t" hidden>
+  <div class="modal-in">
+    <h2 id="quit-t">정말 탈퇴할까요?</h2>
+    <p>내가 만든 방, 참여·도착·탑승 확인·설문·신고 기록과 계정이 모두 지워지고 되돌릴 수 없어요. 같이 탔던 사람들의 기록에서도 내 자리가 빠져요.</p>
+    <div class="row"><button type="button" class="btn ghost" id="quit-no">취소</button><button type="button" class="btn danger-fill" id="quit-yes">탈퇴하고 삭제</button></div>
+  </div>
+</div>
+<div class="modal" id="report" role="dialog" aria-modal="true" aria-labelledby="report-t" hidden>
+  <form class="modal-in" id="report-form" novalidate>
+    <h2 id="report-t">신고하기</h2>
+    <p id="report-target" class="rp-target"></p>
+    <fieldset class="rp-reasons"><legend>무슨 문제인가요?</legend>
+      <label><input type="radio" name="rp" value="fake" checked><span>장난이나 거짓 방</span></label>
+      <label><input type="radio" name="rp" value="noshow"><span>노쇼, 약속을 안 지켰어요</span></label>
+      <label><input type="radio" name="rp" value="rude"><span>불쾌한 말이나 행동</span></label>
+      <label><input type="radio" name="rp" value="safety"><span>안전이 걱정돼요</span></label>
+      <label><input type="radio" name="rp" value="etc"><span>기타</span></label>
+    </fieldset>
+    <textarea class="input" id="report-text" maxlength="300" rows="3" placeholder="무슨 일이 있었는지 적어 주세요 (선택)"></textarea>
+    <p class="rp-note">신고 내용은 운영자만 봐요. 누가 신고했는지 상대에게 알려지지 않아요. 위급한 상황이면 112에 먼저 연락해 주세요.</p>
+    <div class="row"><button type="button" class="btn ghost" id="report-no">취소</button><button type="submit" class="btn danger-fill" id="report-yes">신고하기</button></div>
+  </form>
+</div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -744,6 +832,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const state = {
     mode: "loading", me: null, canWrite: true, filter: "all",
     profiles: {}, busy: new Set(), confirmDel: null, draft: {}, open: new Set(), peek: null,
+    admin: { bans: {}, hidden: {}, resolved: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
     data: { rides: {}, joins: {}, checkins: {}, votes: {}, surveys: {} },
     view: "rides", sdraft: {},
     backend: null, signedIn: false, account: "", browsing: false,
@@ -800,7 +889,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       if (!isObj(doc) || !isObj(doc.list)) continue;
       for (const [rid, r] of Object.entries(doc.list)) {
         if (!isObj(r) || typeof r.departAt !== "number") continue;
-        out.push({ ...r, rid, host, key: host + "~" + rid });
+        const key = host + "~" + rid;
+        if (!state.isAdmin && isObj(state.admin.hidden) && state.admin.hidden[key]) continue;   // hidden by the operator
+        out.push({ ...r, rid, host, key, hiddenByAdmin: !!(isObj(state.admin.hidden) && state.admin.hidden[key]) });
       }
     }
     return out;
@@ -847,7 +938,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     for (const r of allRides()) { const v = verdict(r)[id]; if (v === "noshow") n++; if (v === "dispute") disputes++; }
     return { n, disputes };
   }
-  const isBlocked = () => !!state.me && strikesOf(state.me).n >= NOSHOW_LIMIT;
+  const adminBanned = id => !!(id && isObj(state.admin.bans) && state.admin.bans[id]);
+  const isBlocked = () => !!state.me && (strikesOf(state.me).n >= NOSHOW_LIMIT || adminBanned(state.me));
+  const blockMsg = () => adminBanned(state.me) ? "운영자가 이용을 정지했어요" : "노쇼 2회로 이용이 막혔어요";
 
   // ---------- 탑승 온도 (manner temperature, like 당근 매너온도) ----------
   // Derived only from ride outcomes, so nobody can raise their own number by writing to their doc.
@@ -1043,6 +1136,13 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const PIN = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6.5" r="1.8" fill="currentColor"/>'; return s; };
   const STATUS_TEXT = { present: "탔어요", noshow: "노쇼", dispute: "분쟁", unknown: "확인 전" };
 
+  function cardFoot(r, isHost) {
+    const ico = d => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = d; return s; };
+    return h("div", { class: "cardfoot" },
+      h("button", { type: "button", class: "share", onclick: () => shareRide(r) }, ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'), "공유하기"),
+      isHost ? null : h("button", { type: "button", onclick: () => openReport({ type: "ride", rideKey: r.key, userId: r.host, label: `${dayLabel(r.departAt)} ${hhmm(r.departAt)} ${r.from} → ${r.to}` }) },
+        ico('<path d="M5 21V4h11l-1.5 4L16 12H5"/>'), "신고"));
+  }
   const CHEV_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   function rideCard(r) {
     const { riders, waiting, seats } = people(r);
@@ -1069,7 +1169,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const toggle = () => { state.open.has(r.key) ? state.open.delete(r.key) : state.open.add(r.key); render(); };
     if (!opened) {
       const chev = h("span", { class: "rc-chev" }); chev.innerHTML = CHEV_SVG;
-      return h("article", { class: "ride compact" + (rider ? " mine" : "") },
+      return h("article", { class: "ride compact" + (rider ? " mine" : "") + (state.flash === r.key ? " flash" : ""), "data-key": r.key },
         h("button", { type: "button", class: "rc-head", "aria-expanded": "false", onclick: toggle, "aria-label": `${dayLabel(r.departAt)} ${hhmm(r.departAt)} ${r.from}에서 ${r.to} 방 펼치기` },
           h("span", { class: "rc-time" }, h("span", { class: "clock-s num", text: hhmm(r.departAt) }), h("small", { text: dayLabel(r.departAt) })),
           h("span", { class: "rc-route" },
@@ -1090,6 +1190,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         myIn != null ? h("span", { class: "tag ok", text: "도착 확인됨" }) : null,
         ns ? h("span", { class: "tag noshow", text: `노쇼 ${ns}명` }) : null,
         ds ? h("span", { class: "tag", text: `분쟁 ${ds}명` }) : null,
+        r.hiddenByAdmin ? h("span", { class: "tag noshow", text: "숨김(관리자)" }) : null,
         r.example ? h("span", { class: "tag", text: "예시" }) : null,
         !needsMe(r) ? (() => { const b = h("button", { type: "button", class: "rc-fold", "aria-expanded": "true", "aria-label": "방 접기", onclick: toggle }); b.innerHTML = CHEV_SVG; return b; })() : null));
 
@@ -1122,7 +1223,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const tp = tempOf(peekId), st = myStats(peekId);
       return h("div", { class: "peek", role: "status" },
         h("b", null, nameOf(peekId) + (peekId === r.host ? " · 방장" : ""), schBadge(peekId)),
-        h("span", null, tchip(peekId), ` · ${st.rides}번 탔어요 · 노쇼 ${tp.noshow}번`));
+        h("span", null, tchip(peekId), ` · ${st.rides}번 탔어요 · 노쇼 ${tp.noshow}번`),
+        peekId !== me ? h("button", { type: "button", class: "rp", onclick: () => openReport({ type: "user", userId: peekId, rideKey: r.key, label: nameOf(peekId) }), text: "신고" }) : null);
     })() : null;
     const ppl = h("div", { class: "seats-wrap" }, h("div", { class: "seats-row" },
       h("div", { class: "seats", "aria-label": `${seats}자리 중 ${n}명 참여` }, seatEls),
@@ -1206,12 +1308,13 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         : "인원이 다 차서 대기 중이에요. 누가 나가면 자동으로 자리가 생겨요." });
     } else if (!started && !rider) {
       actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct || blocked, onclick: () => join(r),
-        text: busy ? "처리 중…" : blocked ? "노쇼 2회로 이용이 막혔어요" : left ? "같이 타기" : "대기하기" }));
+        text: busy ? "처리 중…" : blocked ? blockMsg() : left ? "같이 타기" : "대기하기" }));
       if (!blocked) rule = h("p", { class: "rule", text: (left ? "같이 타면 출발 10분 전부터는 나갈 수 없어요. 탑승이 확인되면 탑승 온도가 올라가요." : "만석이에요. 대기하면 누가 나갈 때 자리가 생겨요.") + (hasChat ? " 같이 타면 방장의 오픈채팅방 링크가 열려요." : "") });
     }
 
-    return h("article", { class: "ride" + (rider ? " mine" : "") + (past && !needsMe(r) ? " past" : "") },
-      top, route, stepper, meter, note, meet, (!started || rider) ? mapThumb(r) : null, ppl, panel, chatRow, actions.childElementCount ? actions : null, rule, surveyRow);
+    return h("article", { class: "ride" + (rider ? " mine" : "") + (past && !needsMe(r) ? " past" : "") + (state.flash === r.key ? " flash" : ""), "data-key": r.key },
+      top, route, stepper, meter, note, meet, (!started || rider) ? mapThumb(r) : null, ppl, panel, chatRow, actions.childElementCount ? actions : null, rule, surveyRow,
+      r.example ? null : cardFoot(r, isHost));
   }
 
   // One small "어땠어요?" prompt for my latest finished ride, instead of keeping that card on the list.
@@ -1268,6 +1371,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       acct.hidden = false;
       acct.replaceChildren(h("button", { class: "linkbtn", type: "button", onclick: () => { closeDrawer(); IN_APP ? toast("크롬이나 사파리로 열어서 로그인해 주세요.") : login(); }, text: "Google로 로그인하기" }));
     } else acct.hidden = true;
+    renderConsent();
+    $("d-quit").hidden = !(state.backend === "firebase" && state.signedIn);
     if (!$("drawer").hidden) {
       const prof = $("d-prof"), pr = state.profiles[state.me] || {};
       const av = h("span", { class: "av", "aria-hidden": "true" });
@@ -1299,7 +1404,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         })(),
         h("div", { class: "strikes" }, boxes, h("p", null,
           h("b", { text: `노쇼 ${s.n}회` }),
-          blocked ? " · 이용이 막혔어요. 방을 만들거나 같이 탈 수 없어요." : ` · ${NOSHOW_LIMIT}회가 되면 이용이 막혀요.`,
+          blocked ? (adminBanned(state.me) ? " · 운영자가 이용을 정지했어요. 문의하기로 연락해 주세요." : " · 이용이 막혔어요. 방을 만들거나 같이 탈 수 없어요.") : ` · ${NOSHOW_LIMIT}회가 되면 이용이 막혀요.`,
           s.disputes ? ` 분쟁 ${s.disputes}회는 벌점에 들어가지 않아요.` : "")),
         h("div", { class: "wallet" },
           h("div", null, h("span", { text: "같이 탄 횟수" }), h("b", { class: "num", text: w.rides + "번" })),
@@ -1348,12 +1453,16 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     $("fab").hidden = !state.canWrite || state.mode === "loading" || isBlocked();
 
     // Views: rides list or stats
-    const statsView = state.view === "stats";
-    for (const el of [document.querySelector(".filters"), $("list"), $("qs")]) if (statsView) el.hidden = true; else if (el.id !== "qs") el.hidden = false;
-    $("stats-back").hidden = !statsView;
-    if (statsView) $("fab").hidden = true;
+    if (state.view === "admin" && !state.isAdmin) state.view = "rides";
+    const statsView = state.view === "stats", adminView = state.view === "admin", other = statsView || adminView;
+    for (const el of [document.querySelector(".filters"), $("list"), $("qs")]) if (other) el.hidden = true; else if (el.id !== "qs") el.hidden = false;
+    $("stats-back").hidden = !other;
+    if (other) $("fab").hidden = true;
     $("stats").hidden = !statsView;
+    $("admin").hidden = !adminView;
+    $("d-admin").hidden = !state.isAdmin;
     if (statsView) renderStats();
+    if (adminView) renderAdmin();
   }
 
   // ---------- Stats ----------
@@ -1491,7 +1600,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
 
   function join(r) {
-    if (isBlocked()) return toast("노쇼 2회로 이용이 막혔어요.");
+    if (isBlocked()) return toast(blockMsg() + ".");
     if (Date.now() >= r.departAt) return toast("이미 출발한 방이에요.");
     const full = people(r).riders.length >= people(r).seats;
     return run(r.key, async () => {
@@ -1798,7 +1907,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   function openSheet() {
     if (state.backend === "firebase" && !state.signedIn) { if (IN_APP) return toast("크롬이나 사파리로 열어서 로그인해 주세요."); return login(); }
     if (!state.canWrite) return;
-    if (isBlocked()) return toast("노쇼 2회로 이용이 막혔어요.");
+    if (isBlocked()) return toast(blockMsg() + ".");
     fareTouched = false; mapPick.from = null; mapPick.to = null;
     fillSelect($("f-from"), "semyung"); fillSelect($("f-to"), "custom");
     $("f-from-custom").value = ""; $("f-to-custom").value = ""; hideSugg("from"); hideSugg("to");
@@ -1887,6 +1996,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   $("dscrim").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("drawer").hidden && $("mapper").hidden && $("scrim").hidden) closeDrawer(); });
   $("d-stats").addEventListener("click", () => { closeDrawer(); state.view = "stats"; render(); window.scrollTo({ top: 0 }); });
+  $("d-admin").addEventListener("click", () => { closeDrawer(); state.view = "admin"; render(); window.scrollTo({ top: 0 }); });
   $("stats-back").addEventListener("click", () => { state.view = "rides"; render(); window.scrollTo({ top: 0 }); });
   function showGuideTab(which) {
     const host = which === "host";
@@ -1961,13 +2071,234 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         browse);
     } else {
       const ico = h("span", { class: "g-ico" }); ico.innerHTML = G_ICON;
+      let agreed = false; try { agreed = sessionStorage.getItem("gachitayo-agree") === "1"; } catch (_) {}
+      const gbtn = h("button", { class: "btn primary", type: "button", onclick: login, disabled: !agreed }, ico, "Google로 시작하기");
+      const box = h("input", { type: "checkbox", id: "gate-agree" }); box.checked = agreed;
+      box.addEventListener("change", () => { gbtn.disabled = !box.checked; try { box.checked ? sessionStorage.setItem("gachitayo-agree", "1") : sessionStorage.removeItem("gachitayo-agree"); } catch (_) {} });
       go.replaceChildren(
-        h("button", { class: "btn primary", type: "button", onclick: login }, ico, "Google로 시작하기"),
+        h("label", { class: "agree" }, box, h("span", null, h("b", { text: "[필수] " }), "개인정보 수집·이용에 동의합니다. ", h("a", { href: "privacy.html", target: "_blank", rel: "noopener", text: "자세히 보기" }))),
+        state.focusRide ? h("p", { class: "agree-sum", style: "color:var(--ink);font-weight:700", text: "공유받은 방은 로그인하면 바로 보여요." }) : null,
+        h("p", { class: "agree-sum", text: "구글 이름·사진·이메일, 방·탑승 기록을 택시 동승과 노쇼 방지에 써요. 2026년 12월 18일까지 보관 후 삭제, 탈퇴하면 바로 삭제돼요." }),
+        gbtn,
         browse,
         h("p", { class: "note", text: "세명대 메일(@semyung.ac.kr) 계정으로 로그인하면 '세명대' 인증 배지가 붙어요. 구글 계정 이름과 사진은 같이 타는 사람에게 보여요." }));
     }
   }
   async function logout() { if (fb) { try { await fb.Au.signOut(fb.auth); } catch (_) {} } }
+
+  // ---------- 관리자 ----------
+  const fmtDT = t => { if (!t) return ""; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  async function adminSet(path, value) {
+    const F = fb.F, ref = F.doc(fb.fs, "admin", "state");
+    await F.setDoc(ref, { bans: {}, hidden: {}, resolved: {} }, { merge: true });
+    await F.updateDoc(ref, new F.FieldPath(...path), value === undefined ? F.deleteField() : value);
+  }
+  const adminAct = (fn, msg) => async () => { try { await fn(); if (msg) toast(msg); } catch (e) { toast(failMsg(e)); } };
+  function allReports() {
+    const out = [];
+    for (const [uid, doc] of Object.entries(state.reports)) if (isObj(doc) && isObj(doc.list))
+      for (const [id, it] of Object.entries(doc.list)) if (isObj(it)) out.push({ ...it, id: uid + "~" + id, by: uid });
+    return out.sort((a, b) => (b.at || 0) - (a.at || 0));
+  }
+  function userRows() {
+    const ids = new Set([...Object.keys(state.profiles), ...Object.keys(state.priv)]);
+    return [...ids].map(id => {
+      const p = state.profiles[id] || {}, pv = state.priv[id] || {}, tp = tempOf(id), st = myStats(id);
+      return { id, name: p.name || "(이름 없음)", email: pv.email || "", school: p.school === true, agreed: pv.agreedAt || p.agreed || 0,
+        temp: tp.temp, rides: st.rides, hosted: st.hosted, noshow: tp.noshow, banned: adminBanned(id), last: p.at || 0 };
+    }).sort((a, b) => (b.agreed || b.last) - (a.agreed || a.last));
+  }
+  function rideRows() {
+    return allRides().sort((a, b) => b.departAt - a.departAt).map(r => {
+      const { riders, seats } = people(r), v = verdict(r);
+      const started = Date.now() >= r.departAt;
+      const status = r.hiddenByAdmin ? "숨김" : !started ? "모집 중" : riders.length < 2 ? "혼자(취소)" : riders.some(x => v[x] === "noshow") ? "노쇼 있음" : "완료";
+      return { r, riders, seats, v, status };
+    });
+  }
+  function csvDownload(name, rows) {
+    const cell = x => { let t = x == null ? "" : String(x); if (/^[=+\-@]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const blob = new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  async function wipeAll() {
+    const F = fb.F; let n = 0;
+    const sets = { rides: state.data.rides, joins: state.data.joins, checkins: state.data.checkins, votes: state.data.votes, surveys: state.data.surveys, reports: state.reports, private: state.priv, profiles: state.profiles };
+    for (const [coll, m] of Object.entries(sets)) for (const id of Object.keys(m || {})) { try { await F.deleteDoc(F.doc(fb.fs, coll, id)); n++; } catch (_) {} }
+    try { await F.deleteDoc(F.doc(fb.fs, "admin", "state")); } catch (_) {}
+    return n;
+  }
+  function renderAdmin() {
+    const box = $("admin"), tab = state.adminTab || "sum";
+    const reps = allReports(), open = reps.filter(x => !state.admin.resolved[x.id]);
+    const users = userRows(), rides = rideRows();
+    const T = [["sum", "요약"], ["rep", `신고 ${open.length}`], ["users", `사용자 ${users.length}`], ["rides", `이용내역 ${rides.length}`], ["surv", "설문"], ["data", "데이터"]];
+    const tabs = h("div", { class: "atabs", role: "tablist" }, T.map(([k, t]) => h("button", { type: "button", role: "tab", "aria-selected": String(tab === k), onclick: () => { state.adminTab = k; render(); }, text: t })));
+    const nm = id => (state.profiles[id] && state.profiles[id].name) || "(탈퇴/이름 없음)";
+    const banBtn = id => id ? (adminBanned(id)
+      ? h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["bans", id]), "정지를 풀었어요."), text: "정지 해제" })
+      : h("button", { type: "button", class: "abtn red", onclick: adminAct(() => adminSet(["bans", id], Date.now()), "이용을 정지했어요."), text: "정지" })) : null;
+    const hideBtn = key => key ? (state.admin.hidden[key]
+      ? h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["hidden", key]), "방을 다시 보이게 했어요."), text: "숨김 해제" })
+      : h("button", { type: "button", class: "abtn red", onclick: adminAct(() => adminSet(["hidden", key], Date.now()), "방을 숨겼어요."), text: "방 숨기기" })) : null;
+    let body;
+    if (tab === "sum") {
+      const done = rides.filter(x => x.status === "완료" || x.status === "노쇼 있음").length;
+      const saved = users.reduce((s, u) => s + myStats(u.id).saved, 0);
+      const t = [["가입자", users.length], ["개인정보 동의", users.filter(u => u.agreed).length], ["세명대 인증", users.filter(u => u.school).length], ["정지된 사람", users.filter(u => u.banned).length],
+        ["만든 방", rides.length], ["모집 중", rides.filter(x => x.status === "모집 중").length], ["탑승 완료", done], ["노쇼 있었던 방", rides.filter(x => x.status === "노쇼 있음").length],
+        ["처리 안 한 신고", open.length], ["아낀 택시비 합", won(saved) + "원"]];
+      body = h("div", { class: "atiles" }, t.map(([k, v]) => h("div", null, h("span", { text: k }), h("b", { text: String(v) }))));
+    } else if (tab === "rep") {
+      body = reps.length ? h("div", { class: "admin" }, reps.map(x => {
+        const resolved = !!state.admin.resolved[x.id];
+        return h("div", { class: "rcard" + (resolved ? " done" : "") },
+          h("div", { class: "rh" }, h("span", { text: `${fmtDT(x.at)} · 신고자 ${nm(x.by)}${state.priv[x.by] ? " (" + state.priv[x.by].email + ")" : ""}` }), h("span", { text: resolved ? "처리됨" : "미처리" })),
+          h("div", null, h("span", { class: "why", text: REPORT_REASONS[x.reason] || "기타" }), ` · ${x.type === "ride" ? "방" : "사람"}: ${x.label || ""}`, x.user ? ` (대상 ${nm(x.user)})` : ""),
+          x.text ? h("div", { text: x.text }) : null,
+          h("div", null, hideBtn(x.ride), banBtn(x.user),
+            h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["resolved", x.id], resolved ? undefined : Date.now())), text: resolved ? "미처리로 되돌리기" : "처리 완료" })));
+      })) : h("p", { class: "empty-s", text: "들어온 신고가 없어요." });
+    } else if (tab === "users") {
+      body = h("div", { class: "abox" }, h("table", { class: "atable" },
+        h("thead", null, h("tr", null, ["이름", "이메일", "세명대", "동의", "온도", "탑승", "방장", "노쇼", ""].map(t => h("th", { text: t })))),
+        h("tbody", null, users.map(u => h("tr", { class: u.banned ? "dim" : "" },
+          h("td", { text: u.name }), h("td", { text: u.email }), h("td", { text: u.school ? "O" : "" }), h("td", { text: u.agreed ? fmtDT(u.agreed) : "미동의" }),
+          h("td", { class: "num", text: u.temp.toFixed(1) }), h("td", { class: "num", text: u.rides }), h("td", { class: "num", text: u.hosted }), h("td", { class: "num", text: u.noshow }),
+          h("td", null, u.id === state.me ? null : banBtn(u.id)))))));
+    } else if (tab === "rides") {
+      body = h("div", { class: "abox" }, h("table", { class: "atable" },
+        h("thead", null, h("tr", null, ["출발", "경로", "방장", "인원", "탄 사람 (결과)", "요금", "상태", ""].map(t => h("th", { text: t })))),
+        h("tbody", null, rides.map(({ r, riders, seats, v, status }) => h("tr", { class: r.hiddenByAdmin ? "dim" : "" },
+          h("td", { text: fmtDT(r.departAt) }), h("td", { text: `${r.from} → ${r.to}` }), h("td", { text: nm(r.host) }), h("td", { class: "num", text: `${riders.length}/${seats}` }),
+          h("td", { text: riders.map(x => `${nm(x)}${v[x] ? "(" + (STATUS_TEXT[v[x]] || v[x]) + ")" : ""}`).join(", ") }),
+          h("td", { class: "num", text: r.fare ? won(r.fare) : "" }), h("td", { text: status }), h("td", null, hideBtn(r.key)))))));
+    } else if (tab === "surv") {
+      const list = [];
+      for (const [uid, doc] of Object.entries(state.data.surveys)) if (isObj(doc) && isObj(doc.list))
+        for (const [key, a] of Object.entries(doc.list)) if (isObj(a) && !a.skipped) list.push({ uid, key, ...a });
+      list.sort((a, b) => (b.at || 0) - (a.at || 0));
+      const AGT = { yes: "또 탈래요", maybe: "글쎄요", no: "아니요" }, byKey = rideByKey();
+      body = list.length ? h("div", { class: "abox" }, h("table", { class: "atable" },
+        h("thead", null, h("tr", null, ["시각", "방", "응답자", "또 탈래요?", "불편", "한마디"].map(t => h("th", { text: t })))),
+        h("tbody", null, list.map(a => { const r = byKey(a.key); return h("tr", null, h("td", { text: fmtDT(a.at) }), h("td", { text: r ? `${r.from} → ${r.to}` : "(지워진 방)" }), h("td", { text: nm(a.uid) }),
+          h("td", { text: AGT[a.again] || "" }), h("td", { text: (Array.isArray(a.issues) ? a.issues : []).filter(k => k !== "none").map(k => ISSUE_TEXT[k] || k).join(", ") }), h("td", { text: a.note || "" })); })))) 
+        : h("p", { class: "empty-s", text: "아직 설문 답이 없어요." });
+    } else {
+      const conf = h("input", { class: "input", placeholder: "삭제하려면 '전체삭제'라고 입력", "aria-label": "확인 문구" });
+      body = h("div", { class: "admin" },
+        h("div", { class: "rcard" }, h("b", { text: "엑셀(CSV)로 내려받기" }), h("div", null,
+          h("button", { type: "button", class: "abtn", text: "사용자", onclick: () => csvDownload("같이타요_사용자.csv", [["이름", "이메일", "세명대", "동의시각", "탑승온도", "탑승", "방장", "노쇼", "정지"], ...users.map(u => [u.name, u.email, u.school ? "O" : "", u.agreed ? new Date(u.agreed).toLocaleString("ko-KR") : "", u.temp, u.rides, u.hosted, u.noshow, u.banned ? "O" : ""])]) }),
+          h("button", { type: "button", class: "abtn", text: "이용내역", onclick: () => csvDownload("같이타요_이용내역.csv", [["출발시각", "출발", "도착", "방장", "인원", "좌석", "탄 사람(결과)", "예상요금", "상태", "만난 곳"], ...rides.map(({ r, riders, seats, v, status }) => [new Date(r.departAt).toLocaleString("ko-KR"), r.from, r.to, nm(r.host), riders.length, seats, riders.map(x => `${nm(x)}${v[x] ? "(" + (STATUS_TEXT[v[x]] || v[x]) + ")" : ""}`).join(" / "), r.fare || "", status, r.meet || ""])]) }),
+          h("button", { type: "button", class: "abtn", text: "신고", onclick: () => csvDownload("같이타요_신고.csv", [["시각", "신고자", "사유", "종류", "대상", "내용", "처리"], ...reps.map(x => [new Date(x.at).toLocaleString("ko-KR"), nm(x.by), REPORT_REASONS[x.reason] || "", x.type, x.label, x.text, state.admin.resolved[x.id] ? "처리됨" : ""])]) }))),
+        h("div", { class: "adanger" }, h("b", { text: "보유기간 만료 · 전체 삭제" }),
+          h("p", { text: "개인정보 보유기간(2026년 12월 18일)이 끝나면 모든 방·이용·설문·신고·사용자 정보를 지워야 해요. 지운 뒤 Firebase 콘솔 → Authentication → 사용자에서 계정도 지워 주세요. 되돌릴 수 없어요." }),
+          conf,
+          h("button", { type: "button", class: "btn danger-fill", text: "전체 데이터 삭제", onclick: async ev => {
+            if (conf.value.trim() !== "전체삭제") return toast("확인 문구 '전체삭제'를 입력해 주세요.");
+            ev.target.disabled = true; const n = await wipeAll(); toast(`${n}개 문서를 지웠어요.`); ev.target.disabled = false;
+          } })));
+    }
+    box.replaceChildren(h("h2", { text: "관리자 페이지" }), tabs, body);
+  }
+
+  // ---------- 공유 ----------
+  function shareText(r) {
+    const { riders, seats } = people(r), left = Math.max(0, seats - riders.length), fare = Number(r.fare) || 0;
+    return `[같이타요] ${dayLabel(r.departAt)} ${hhmm(r.departAt)} ${r.from} → ${r.to}` + (fare ? ` · 1인 ~${won(perHead(fare, seats))}원` : "") + (left ? ` · 빈자리 ${left}` : " · 만석");
+  }
+  async function shareRide(r) {
+    const url = SITE_URL + "?ride=" + encodeURIComponent(r.key), text = shareText(r);
+    if (navigator.share) {
+      try { await navigator.share({ title: "같이타요 택시 동승", text, url }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const all = text + "\n" + url;
+    try { await navigator.clipboard.writeText(all); }
+    catch (_) { const ta = h("textarea", { style: "position:fixed;opacity:0" }); ta.value = all; document.body.append(ta); ta.select(); try { document.execCommand("copy"); } catch (_) {} ta.remove(); }
+    toast("방 링크를 복사했어요. 카톡이나 에타에 붙여 넣으세요.");
+  }
+  // ?ride=<key> opens that ride once the data is in.
+  state.focusRide = (() => { try { return new URLSearchParams(location.search).get("ride"); } catch (_) { return null; } })();
+  function applyFocus() {
+    const key = state.focusRide; if (!key || state.mode !== "live" || !state.ridesLoaded) return;
+    state.focusRide = null;
+    try { history.replaceState(null, "", location.pathname); } catch (_) {}
+    const r = allRides().find(x => x.key === key);
+    if (!r) return toast("공유받은 방을 찾을 수 없어요. 지워졌을 수 있어요.");
+    if (Date.now() >= r.departAt) return toast("공유받은 방은 이미 출발했어요.");
+    state.view = "rides"; state.filter = "all"; state.open.add(key); state.flash = key;
+    render();
+    setTimeout(() => { const el = document.querySelector(`article.ride[data-key="${CSS.escape(key)}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
+    setTimeout(() => { state.flash = null; }, 3500);
+  }
+
+  // ---------- 신고 ----------
+  const REPORT_REASONS = { fake: "장난·거짓 방", noshow: "노쇼·약속 위반", rude: "불쾌한 말·행동", safety: "안전 걱정", etc: "기타" };
+  let reportCtx = null;
+  function openReport(ctx) {
+    if (state.mode !== "live") return toast("체험 모드에서는 신고가 저장되지 않아요. 로그인하면 신고할 수 있어요.");
+    reportCtx = ctx;
+    $("report-target").textContent = ctx.type === "ride" ? `신고할 방: ${ctx.label}` : `신고할 사람: ${ctx.label}`;
+    $("report-text").value = ""; document.querySelector('input[name="rp"][value="fake"]').checked = true;
+    $("report").hidden = false; setTimeout(() => $("report-text").focus(), 30);
+  }
+  $("report-no").addEventListener("click", () => { $("report").hidden = true; reportCtx = null; });
+  $("report-form").addEventListener("submit", async ev => {
+    ev.preventDefault(); if (!reportCtx || !fb || !fb.auth.currentUser) return;
+    const reason = (document.querySelector('input[name="rp"]:checked') || {}).value || "etc";
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const item = { type: reportCtx.type, ride: reportCtx.rideKey || null, user: reportCtx.userId || null, label: String(reportCtx.label || "").slice(0, 80),
+      reason, text: $("report-text").value.trim().slice(0, 300), at: Date.now() };
+    $("report-yes").disabled = true;
+    try {
+      await fb.F.setDoc(fb.F.doc(fb.fs, "reports", state.me), { list: { [id]: item } }, { merge: true });
+      $("report").hidden = true; reportCtx = null; toast("신고를 접수했어요. 운영자가 확인할게요.");
+    } catch (e) { toast(failMsg(e)); }
+    finally { $("report-yes").disabled = false; }
+  });
+
+  // ---------- 개인정보 동의 · 탈퇴 ----------
+  const ADMIN_EMAIL = "ko0428ys@gmail.com", AGREE_VER = "2026-11-29";
+  async function saveConsent() {
+    if (!fb || !fb.auth.currentUser) return;
+    const u = fb.auth.currentUser, now = Date.now();
+    await fb.F.setDoc(fb.F.doc(fb.fs, "profiles", u.uid), { agreed: now }, { merge: true });
+    await fb.F.setDoc(fb.F.doc(fb.fs, "private", u.uid), { email: String(u.email || "").slice(0, 120), agreedAt: now, ver: AGREE_VER }).catch(() => {});
+  }
+  function renderConsent() {
+    let pending = false; try { pending = sessionStorage.getItem("gachitayo-agree") === "1"; } catch (_) {}
+    const need = state.backend === "firebase" && state.signedIn && state.profilesLoaded && !state.agreedLocal && !pending
+      && !(state.profiles[state.me] && state.profiles[state.me].agreed);
+    $("consent").hidden = !need;
+  }
+  $("consent-yes").addEventListener("click", async () => {
+    $("consent-yes").disabled = true;
+    try { await saveConsent(); state.agreedLocal = true; try { sessionStorage.setItem("gachitayo-agree", "1"); } catch (_) {} render(); toast("동의했어요. 이제 방을 만들고 같이 탈 수 있어요."); }
+    catch (e) { toast(failMsg(e)); }
+    finally { $("consent-yes").disabled = false; }
+  });
+  $("consent-no").addEventListener("click", () => { try { sessionStorage.removeItem("gachitayo-agree"); } catch (_) {} $("consent").hidden = true; logout(); toast("동의하지 않아 로그아웃했어요. 둘러보기는 계속할 수 있어요."); });
+  async function withdraw() {
+    if (!fb || !fb.auth.currentUser) return;
+    const u = fb.auth.currentUser, F = fb.F;
+    $("quit-yes").disabled = true; $("quit-yes").textContent = "삭제하는 중…";
+    try {
+      for (const coll of [...COLLS, "reports", "private", "profiles"]) { try { await F.deleteDoc(F.doc(fb.fs, coll, u.uid)); } catch (_) {} }
+      try { await fb.Au.deleteUser(u); }
+      catch (e) {
+        if (e && e.code === "auth/requires-recent-login") { await fb.Au.reauthenticateWithPopup(u, new fb.Au.GoogleAuthProvider()); await fb.Au.deleteUser(u); }
+        else throw e;
+      }
+      try { sessionStorage.removeItem("gachitayo-agree"); } catch (_) {}
+      $("quit").hidden = true; closeDrawer(); toast("탈퇴했어요. 기록을 모두 지웠어요.");
+    } catch (e) {
+      $("quit").hidden = true; toast("기록은 지웠지만 계정 삭제를 마치지 못했어요. 다시 로그인해서 한 번 더 눌러 주세요.");
+    } finally { $("quit-yes").disabled = false; $("quit-yes").textContent = "탈퇴하고 삭제"; }
+  }
+  $("d-quit").addEventListener("click", () => { $("quit").hidden = false; $("quit-no").focus(); });
+  $("quit-no").addEventListener("click", () => { $("quit").hidden = true; });
+  $("quit-yes").addEventListener("click", withdraw);
   async function bootFirebase() {
     let A, Au, F;
     try { [A, Au, F] = await Promise.all(["app", "auth", "firestore"].map(m => import(FB_SDK + "firebase-" + m + ".js"))); }
@@ -1982,18 +2313,36 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       if (!u) { state.signedIn = false; state.profiles = {}; state.account = ""; return startLocal(); }
       state.signedIn = true; state.mode = "live"; state.me = u.uid; state.canWrite = true;
       state.account = u.displayName || u.email || "";
+      state.email = u.email || ""; state.isAdmin = !!(u.emailVerified && state.email === ADMIN_EMAIL);
+      state.profilesLoaded = false; state.ridesLoaded = false; state.agreedLocal = false; state.reports = {}; state.priv = {};
       state.data = Object.fromEntries(COLLS.map(c => [c, {}]));
       render();
       const photo = typeof u.photoURL === "string" && u.photoURL.startsWith("https://") ? u.photoURL : "";
       const base = { name: (u.displayName || "학생").slice(0, 20), avatarUrl: photo.slice(0, 500), at: Date.now() };
       const school = !!(u.emailVerified && typeof u.email === "string" && /@semyung\.ac\.kr$/i.test(u.email));
-      F.setDoc(F.doc(fb.fs, "profiles", u.uid), { ...base, school }).catch(() => F.setDoc(F.doc(fb.fs, "profiles", u.uid), base).catch(() => {}));
+      let agreedNow = false; try { agreedNow = sessionStorage.getItem("gachitayo-agree") === "1"; } catch (_) {}
+      F.setDoc(F.doc(fb.fs, "profiles", u.uid), { ...base, school }, { merge: true })
+        .catch(() => F.setDoc(F.doc(fb.fs, "profiles", u.uid), base, { merge: true }).catch(() => {}))
+        .then(() => { if (agreedNow) return saveConsent().then(() => { state.agreedLocal = true; render(); }).catch(() => {}); });
+      unsubs.push(F.onSnapshot(F.doc(fb.fs, "admin", "state"), d => {
+        const a = d.exists() ? d.data() : {};
+        state.admin = { bans: isObj(a.bans) ? a.bans : {}, hidden: isObj(a.hidden) ? a.hidden : {}, resolved: isObj(a.resolved) ? a.resolved : {} };
+        render();
+      }, () => {}));
+      if (state.isAdmin) for (const coll of ["reports", "private"]) {
+        unsubs.push(F.onSnapshot(F.collection(fb.fs, coll), snap => {
+          const m = {}; snap.forEach(d => { m[d.id] = d.data(); });
+          if (coll === "reports") state.reports = m; else state.priv = m;
+          render();
+        }, () => toast("관리자 데이터를 못 읽었어요. Firebase 규칙을 새로 붙여 넣었는지 확인해 주세요.")));
+      }
       for (const coll of [...COLLS, "profiles"]) {
         unsubs.push(F.onSnapshot(F.collection(fb.fs, coll),
           snap => {
             const m = {}; snap.forEach(d => { m[d.id] = d.data(); });
-            if (coll === "profiles") state.profiles = m; else state.data[coll] = m;
-            render();
+            if (coll === "profiles") { state.profiles = m; state.profilesLoaded = true; } else state.data[coll] = m;
+            if (coll === "rides") state.ridesLoaded = true;
+            render(); applyFocus();
           },
           e => toast(e && e.code === "permission-denied" ? "아직 데이터베이스 준비 중이에요. 잠시 후 새로고침해 주세요." : "목록을 새로 받지 못했어요. 페이지를 다시 열어 주세요.")));
       }

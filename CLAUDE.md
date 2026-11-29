@@ -26,13 +26,16 @@
 - 프로젝트 ID `gachitayo-24dde`, Firestore 위치 asia-northeast3(서울), Auth는 Google 로그인만, 승인된 도메인에 `ko0428ys.github.io`.
 - `FB_CONFIG`는 index.html에 그대로 있음(공개돼도 되는 값, 보안은 규칙이 담당).
 - 데이터: 사람마다 문서 1개(남의 문서는 못 씀 → 위조 방지)
-  - `profiles/<uid>` `{name, avatarUrl, at, school}` (구글 이름·사진·세명대 인증)
+  - `profiles/<uid>` `{name, avatarUrl, at, school, agreed}` (구글 이름·사진·세명대 인증·동의 시각, 모두 merge로 씀)
+  - `private/<uid>` `{email, agreedAt, ver}` — 본인과 운영자만 읽기
+  - `reports/<uid>` `{list:{id:{type:'ride'|'user', ride, user, label, reason, text, at}}}` — 본인과 운영자만 읽기
+  - `admin/state` `{bans:{uid:ts}, hidden:{rideKey:ts}, resolved:{reportId:ts}}` — 모두 읽기, 운영자만 쓰기 (FieldPath + deleteField로 수정)
   - `rides/<uid>` `{list:{rid: ride}}` — ride: from,to,(fromLabel,toLabel),departAt,seats,meet,chat,fare,createdAt
   - `joins/<uid>` `{list:{rideKey: ts}}` (rideKey = host + "~" + rid)
   - `checkins/<uid>` `{at:{key: ts}, obj:{key: ts}}` (도착 체크 / 이의 제기)
   - `votes/<uid>` `{list:{key: [노쇼라고 표시한 uid]}}`
   - `surveys/<uid>` `{list:{key:{again, issues, note, at, skipped}}}`
-- 규칙: 로그인한 사람은 모두 읽기, 쓰기는 `request.auth.uid == uid`인 자기 문서만. profiles는 필드/길이/https 사진만 허용.
+- 규칙(`firestore.rules`): 로그인한 사람은 모두 읽기, 쓰기는 자기 문서만. 운영자 = `ko0428ys@gmail.com`(토큰 이메일로 확인, `ADMIN_EMAIL`). 운영자는 모든 문서 삭제·admin/state 쓰기·private/reports 읽기 가능. admin/state.bans에 있는 사람은 rides/joins 쓰기 불가.
 - **⚠ 무료 한도**: 읽기 하루 5만. 앱을 열 때마다 모든 문서를 읽음(≈ 누적 가입자 × 3). 누적 50명까지는 넉넉, 100명 넘으면 빠듯. 초과 시 한국시간 다음 날 오후 4~5시에 풀림. 대책 후보: Blaze 전환+예산 알림, persistent cache, 데이터 구조 바꾸기(최근 방만 쿼리).
 
 ## 기능 목록
@@ -60,6 +63,10 @@
 - **탑승 후 한 줄 설문**(3일 안): 또 탈래요/글쎄요/아니요 + 불편 사항 + 한 줄.
 - **이용 통계 탭**: 요약 4개, 노선별 막대, 요일×시간대 히트맵, 설문 결과 막대·후기.
 - **이용 안내**: 방장/같이 타는 사람 탭, 시간순 타임라인(아이콘+짧은 문장), 매너 4칸 카드.
+- **개인정보 동의**: 로그인 창에 [필수] 동의 체크(안 하면 Google 버튼 비활성, sessionStorage `gachitayo-agree`), 동의 기록 없는 기존 사용자는 로그인 후 동의 창(`#consent`). 처리방침 `privacy.html`(보유 **2026-12-18**까지). 마이페이지 "탈퇴하고 내 기록 삭제"(`withdraw`: 내 문서 전부 삭제 + Auth 계정 삭제).
+- **신고**: 펼친 방 카드 아래 "신고", 자리 정보 칸 "신고" → `#report` 창(사유 5개 + 내용) → reports/<me>.
+- **공유**: 펼친 방 카드 아래 "공유하기" → navigator.share 또는 클립보드. 링크 `?ride=<host~rid>` → 로그인 후 그 방 펼치고 스크롤+깜빡임(`applyFocus`). OG 태그 있음.
+- **관리자 페이지**(마이페이지 "관리자 페이지", 운영자만): 요약 / 신고(방 숨기기·정지·처리 완료) / 사용자 DB(이메일·세명대·동의·온도·탑승·방장·노쇼·정지) / 이용내역(방별 탄 사람과 결과, 숨기기) / 설문 / 데이터(CSV 사용자·이용내역·신고, 보유기간 만료 전체 삭제 — '전체삭제' 입력). (`renderAdmin`)
 - **하단 안내**: 프로토타입 고지, 문의·기록 삭제 요청 메일(ko0428ys@gmail.com).
 - 다크 모드(시스템 설정 따라감).
 
@@ -81,6 +88,7 @@
 ## 남은 일 / 아이디어
 - 포스터 출력(화요일 4:30 이후, 학교 복사실 또는 시내 인쇄소) + 학교 게시 승인, 에타 홍보게시판.
 - 3~4명이 투표·이의 제기까지 한 바퀴 실제 테스트.
+- **2026-12-18 보유기간 만료** → 관리자 페이지 데이터 탭에서 전체 삭제 + Firebase Authentication 사용자 삭제.
 - 읽기 한도 대책(위 참고).
 - 송금 링크(카카오페이/토스) 버튼 + "송금했어요" 체크 — 서버 없이 가능.
 - 출발 전 재확인 → 미확인 시 자리 자동 반납.
