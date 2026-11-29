@@ -859,6 +859,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     return el;
   }
   const $ = id => document.getElementById(id);
+  // replaceChildren that skips null/false children (a bare null would print the word "null").
+  const setKids = (el, ...kids) => el.replaceChildren(...kids.filter(k => k != null && k !== false));
   let toastTimer = 0;
   function toast(msg) {
     const t = $("toast"); t.textContent = msg; t.hidden = false;
@@ -1324,11 +1326,11 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   function renderQuickSurvey(sorted) {
     const box = $("qs"); if (!box) return;
     const r = [...sorted].reverse().find(x => needsSurvey(x) && !needsMe(x));
-    if (!r) { box.hidden = true; box.replaceChildren(); return; }
+    if (!r) { box.hidden = true; setKids(box); return; }
     const busy = state.busy.has(r.key), canAct = state.canWrite && state.me;
     const AG = [["yes", "또 탈래요"], ["maybe", "글쎄요"], ["no", "아니요"]];
     box.hidden = false;
-    box.replaceChildren(
+    setKids(box, 
       h("div", { class: "qs-t" }, h("b", { text: "지난 탑승 어땠어요?" }), h("span", { text: `${dayLabel(r.departAt)} ${hhmm(r.departAt)} · ${r.from} → ${r.to}` })),
       h("div", { class: "qbtns" }, AG.map(([val, t]) => h("button", { type: "button", disabled: busy || !canAct,
         onclick: () => { state.sdraft[r.key] = { again: val, issues: new Set(), note: "" }; sendSurvey(r, false); }, text: t })),
@@ -1351,33 +1353,33 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       banner.hidden = false;
       if (IN_APP) {
         const ext = externalUrl();
-        banner.replaceChildren(h("b", { text: "앱 안에서 열렸어요" }), " · 카카오톡·에브리타임 같은 앱 안에서는 구글 로그인이 막혀 있어요. 크롬이나 사파리로 열면 진짜 방을 만들고 같이 탈 수 있어요. 지금 보이는 방은 예시예요.",
+        setKids(banner, h("b", { text: "앱 안에서 열렸어요" }), " · 카카오톡·에브리타임 같은 앱 안에서는 구글 로그인이 막혀 있어요. 크롬이나 사파리로 열면 진짜 방을 만들고 같이 탈 수 있어요. 지금 보이는 방은 예시예요.",
           ext ? h("div", { class: "actions" }, h("a", { class: "btn primary", href: ext, text: "브라우저로 열기" }))
               : h("p", { style: "margin:8px 0 0", text: "오른쪽 아래(또는 위) ⋯ 메뉴 → '다른 브라우저로 열기' 또는 'Safari로 열기'를 눌러 주세요." }));
       } else {
-        banner.replaceChildren(h("b", { text: "지금 보이는 방은 예시예요" }), " · 구글로 로그인하면 진짜 방을 만들고, 같은 시간에 가는 학생들과 같이 탈 수 있어요.",
+        setKids(banner, h("b", { text: "지금 보이는 방은 예시예요" }), " · 구글로 로그인하면 진짜 방을 만들고, 같은 시간에 가는 학생들과 같이 탈 수 있어요.",
           h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", onclick: login, text: "Google로 로그인" })));
       }
     } else if (state.mode === "local") {
       banner.hidden = false;
-      banner.replaceChildren(h("b", { text: "체험 모드" }), " · 방은 이 기기에만 저장돼요. 맨 위 예시 방에서 '도착했어요'를 누르고 탑승 확인까지 해 보세요.",
+      setKids(banner, h("b", { text: "체험 모드" }), " · 방은 이 기기에만 저장돼요. 맨 위 예시 방에서 '도착했어요'를 누르고 탑승 확인까지 해 보세요.",
         location.protocol === "file:" ? h("span", null, " 진짜로 같이 타려면 ", h("a", { href: SITE_URL, text: "같이타요 사이트" }), "에서 로그인해 주세요.") : null);
     } else if (state.mode === "live" && !state.canWrite) {
       banner.hidden = false;
-      banner.replaceChildren(h("b", { text: "보기 전용" }), " · 방을 보는 것만 할 수 있어요. 방을 만들거나 같이 타려면 링크를 공유한 사람에게 참여 권한을 받아야 해요.");
+      setKids(banner, h("b", { text: "보기 전용" }), " · 방을 보는 것만 할 수 있어요. 방을 만들거나 같이 타려면 링크를 공유한 사람에게 참여 권한을 받아야 해요.");
     } else banner.hidden = true;
     const acct = $("acct");
     if (state.backend === "firebase" && state.signedIn) {
       acct.hidden = false;
-      acct.replaceChildren(`${state.account || "구글"} 계정으로 로그인했어요 · `, h("button", { class: "linkbtn", type: "button", onclick: logout, text: "로그아웃" }));
+      setKids(acct, `${state.account || "구글"} 계정으로 로그인했어요 · `, h("button", { class: "linkbtn", type: "button", onclick: logout, text: "로그아웃" }));
     } else if (state.backend === "firebase") {
       acct.hidden = false;
-      acct.replaceChildren(h("button", { class: "linkbtn", type: "button", onclick: () => { closeDrawer(); IN_APP ? toast("크롬이나 사파리로 열어서 로그인해 주세요.") : login(); }, text: "Google로 로그인하기" }));
+      setKids(acct, h("button", { class: "linkbtn", type: "button", onclick: () => { closeDrawer(); IN_APP ? toast("크롬이나 사파리로 열어서 로그인해 주세요.") : login(); }, text: "Google로 로그인하기" }));
     } else acct.hidden = true;
     renderConsent();
     if (state.adminApp && state.signedIn && !state.isAdmin) {
       banner.hidden = false;
-      banner.replaceChildren(h("b", { text: "관리자 계정이 아니에요" }), ` · 지금 ${state.email || "이 계정"}으로 로그인했어요. 관리자 앱은 운영자 계정에서만 열려요.`,
+      setKids(banner, h("b", { text: "관리자 계정이 아니에요" }), ` · 지금 ${state.email || "이 계정"}으로 로그인했어요. 관리자 앱은 운영자 계정에서만 열려요.`,
         h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", onclick: logout, text: "로그아웃" })));
     }
     $("d-quit").hidden = !(state.backend === "firebase" && state.signedIn);
@@ -1387,11 +1389,11 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       if (state.mode === "live" && typeof pr.avatarUrl === "string" && pr.avatarUrl.startsWith("https://")) av.append(h("img", { src: pr.avatarUrl, alt: "", referrerpolicy: "no-referrer" }));
       else av.textContent = state.mode === "live" ? (nameOf(state.me) || "나").slice(-1) : "체";
       const tp = state.me ? tempOf(state.me) : null;
-      prof.replaceChildren(av, h("div", null,
+      setKids(prof, av, h("div", null,
         h("b", { text: state.mode === "live" ? (state.account || nameOf(state.me) || "나") : "체험 모드" }),
         h("small", { text: state.mode === "live" ? `탑승 온도 ${tp ? tempText(tp.temp) : "36.5℃"}` : "로그인하면 내 기록이 저장돼요" })));
       const mineUp = allRides().filter(r => Date.now() < r.departAt && (people(r).riders.includes(state.me) || people(r).waiting.includes(state.me))).sort((a, b) => a.departAt - b.departAt);
-      $("d-mine").replaceChildren(...(mineUp.length ? mineUp.map(rideCard) : [h("p", { class: "empty-s", text: "참여 중인 방이 없어요." })]));
+      setKids($("d-mine"), ...(mineUp.length ? mineUp.map(rideCard) : [h("p", { class: "empty-s", text: "참여 중인 방이 없어요." })]));
     }
 
     const rides = allRides();
@@ -1401,7 +1403,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const s = strikesOf(state.me), w = myStats(state.me), blocked = s.n >= NOSHOW_LIMIT;
       const boxes = []; for (let i = 0; i < NOSHOW_LIMIT; i++) boxes.push(h("span", { class: "strike" + (i < s.n ? " on" : ""), "aria-hidden": "true", text: "✕" }));
       rec.hidden = false; rec.className = "record" + (blocked ? " blocked" : "");
-      rec.replaceChildren(
+      setKids(rec, 
         h("h2", { text: "내 기록" }),
         (() => {
           const tp = tempOf(state.me), fill = h("i"); fill.style.width = Math.min(100, tp.temp / 60 * 100) + "%"; fill.style.background = tempColor(tp.temp);
@@ -1425,8 +1427,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const counts = active.map(r => [r, people(r)]);
     const open = counts.filter(([, p]) => p.riders.length < p.seats).length;
     const saved = counts.reduce((s, [r, p]) => s + (Number(r.fare) || 0) * Math.max(0, p.riders.length - 1), 0);
-    $("s-open").replaceChildren(state.mode === "loading" ? "–" : String(open), h("small", { text: "개" }));
-    $("s-save").replaceChildren(state.mode === "loading" ? "–" : won(saved), h("small", { text: "원" }));
+    setKids($("s-open"), state.mode === "loading" ? "–" : String(open), h("small", { text: "개" }));
+    setKids($("s-save"), state.mode === "loading" ? "–" : won(saved), h("small", { text: "원" }));
 
     document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.f === state.filter)));
     const f = state.filter;
@@ -1443,20 +1445,20 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
     const list = $("list");
     if (state.mode === "loading") {
-      list.replaceChildren(h("div", { class: "empty" }, h("h2", { text: "방 목록을 불러오는 중" }), h("p", { text: "잠시만 기다려 주세요." })));
+      setKids(list, h("div", { class: "empty" }, h("h2", { text: "방 목록을 불러오는 중" }), h("p", { text: "잠시만 기다려 주세요." })));
     } else if (!now.length) {
-      list.replaceChildren(h("div", { class: "empty" },
+      setKids(list, h("div", { class: "empty" },
         h("h2", { text: rides.length && f !== "all" ? "이 조건에 맞는 방이 없어요" : "아직 모집 중인 방이 없어요" }),
         h("p", { text: "제천역 가는 길, 혼자 타지 말고 방을 열어 보세요. 4명이 타면 택시비가 4분의 1이 돼요." }),
         state.canWrite && !isBlocked() ? h("button", { class: "btn primary", type: "button", onclick: openSheet, text: "첫 방 만들기" }) : null));
-    } else list.replaceChildren(...now.map(rideCard));
+    } else setKids(list, ...now.map(rideCard));
 
     const pastBox = $("past");
     if (past.length) {
       const det = h("details", { class: "past-box" }, h("summary", { text: `내 지난 탑승 ${past.length}개 보기` }), h("div", { class: "list" }, past.map(rideCard)));
       if (pastBox.firstChild && pastBox.firstChild.open) det.open = true;
-      pastBox.replaceChildren(det);
-    } else pastBox.replaceChildren();
+      setKids(pastBox, det);
+    } else setKids(pastBox);
 
     $("fab").hidden = !state.canWrite || state.mode === "loading" || isBlocked();
 
@@ -1586,7 +1588,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     out.push(sv);
 
     out.push(h("p", { class: "fineprint", text: "발표 자료에 쓸 때는 기간과 응답 수를 같이 적어 주세요. 아낀 택시비는 예상 택시비 기준이에요." }));
-    $("stats").replaceChildren(...out);
+    setKids($("stats"), ...out);
   }
 
   // ---------- Actions (each writes only my own documents) ----------
@@ -1682,7 +1684,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const selPrev = { from: "semyung", to: "custom" };
   function fillSelect(sel, value) {
     const which = sel.id === "f-from" ? "from" : "to", mp = mapPick[which];
-    sel.replaceChildren(h("option", { value: "custom", text: "직접 입력" }),
+    setKids(sel, h("option", { value: "custom", text: "직접 입력" }),
       mp ? h("option", { value: "map", text: "지도: " + mp.name }) : null,
       h("optgroup", { label: "학교 안" }, ...PLACES.map(p => h("option", { value: p.key, text: p.name }))));
     sel.value = value; selPrev[which] = value;
@@ -1785,8 +1787,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     $("mp-q").blur();
     mp.places.keywordSearch(q, (data, status) => {
       const ul = $("mp-results");
-      if (status !== k.maps.services.Status.OK || !data.length) { ul.replaceChildren(h("li", null, h("span", { style: "display:block;padding:10px", text: "검색 결과가 없어요." }))); ul.hidden = false; return; }
-      ul.replaceChildren(...data.slice(0, 8).map(d => h("li", null, h("button", { type: "button", onclick: () => {
+      if (status !== k.maps.services.Status.OK || !data.length) { setKids(ul, h("li", null, h("span", { style: "display:block;padding:10px", text: "검색 결과가 없어요." }))); ul.hidden = false; return; }
+      setKids(ul, ...data.slice(0, 8).map(d => h("li", null, h("button", { type: "button", onclick: () => {
         const lat = Number(d.y), lon = Number(d.x); if (!isFinite(lat) || !isFinite(lon)) return;
         ul.hidden = true; mp.labelTouched = false; mp.forced = { name: d.place_name, addr: d.road_address_name || d.address_name || "", lat, lon };
         mp.map.setLevel(3); mp.map.setCenter(new k.maps.LatLng(lat, lon)); mapIdle();
@@ -1813,7 +1815,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
   // Typing a place name: suggest real places from Kakao so the fare can be computed.
   const suggT = { from: 0, to: 0 }, suggSeq = { from: 0, to: 0 };
-  function hideSugg(which) { const ul = $("f-" + which + "-sugg"); ul.hidden = true; ul.replaceChildren(); }
+  function hideSugg(which) { const ul = $("f-" + which + "-sugg"); ul.hidden = true; setKids(ul); }
   function suggest(which) {
     clearTimeout(suggT[which]);
     const q = $("f-" + which + "-custom").value.trim();
@@ -1826,7 +1828,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         if (seq !== suggSeq[which] || $("f-" + which).value !== "custom") return;
         const ul = $("f-" + which + "-sugg");
         if (status !== k.maps.services.Status.OK || !data.length) return hideSugg(which);
-        ul.replaceChildren(...data.slice(0, 5).map(d => h("li", null, h("button", { type: "button", onclick: () => {
+        setKids(ul, ...data.slice(0, 5).map(d => h("li", null, h("button", { type: "button", onclick: () => {
           const lat = Number(d.y), lon = Number(d.x); if (!isFinite(lat) || !isFinite(lon)) return;
           mapPick[which] = { name: String(d.place_name).slice(0, 30), addr: String(d.road_address_name || d.address_name || "").slice(0, 60), lat: r5(lat), lon: r5(lon) };
           hideSugg(which); $("f-" + which + "-custom").value = ""; fillSelect($("f-" + which), "map"); fareTouched = false; updatePreview();
@@ -1872,7 +1874,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const fare = Number($("f-fare").value) || 0;
     const seats = Number(document.querySelector('input[name="seats"]:checked').value);
     const when = $("f-time").value ? `${dateText(cal.picked)} ${$("f-time").value} 출발 · ` : "";
-    $("preview").replaceChildren(...(fare
+    setKids($("preview"), ...(fare
       ? [h("span", { text: when + (km ? `약 ${km}km · 예상 ${won(fare)}원` : `예상 ${won(fare)}원`) }), h("b", { class: "num", text: `${seats}명이 타면 1인 ${won(perHead(fare, seats))}원` })]
       : [h("span", { text: "직접 입력한 곳은 옆 '지도' 버튼으로 찍으면 요금이 자동 계산돼요. 아니면 예상 택시비를 적어 주세요." })]));
   }
@@ -1907,7 +1909,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         onclick: () => { cal.picked = date; renderCal(); updatePreview(); },
       }, String(d)));
     }
-    $("cal").replaceChildren(
+    setKids($("cal"), 
       h("div", { class: "cal-head" }, prev, h("b", { "aria-live": "polite", text: `${y}년 ${m + 1}월` }), next),
       grid,
       h("div", { class: "picked", text: dateText(cal.picked) + " 출발" }));
@@ -2074,14 +2076,14 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (state.adminApp) {
       const ico = h("span", { class: "g-ico" }); ico.innerHTML = G_ICON;
       go.dataset.built = "admin";
-      go.replaceChildren(h("p", { class: "note", style: "font-size:14px;color:var(--ink);font-weight:700", text: "같이타요 관리자 앱이에요. 운영자 계정(ko0428ys@gmail.com)으로 로그인해 주세요." }),
+      setKids(go, h("p", { class: "note", style: "font-size:14px;color:var(--ink);font-weight:700", text: "같이타요 관리자 앱이에요. 운영자 계정(ko0428ys@gmail.com)으로 로그인해 주세요." }),
         h("button", { class: "btn primary", type: "button", onclick: login }, ico, "운영자 계정으로 로그인"));
       return;
     }
     const browse = h("button", { class: "ghost", type: "button", text: "로그인 없이 먼저 둘러보기", onclick: () => { state.browsing = true; try { sessionStorage.setItem("gachitayo-browse", "1"); } catch (_) {} render(); } });
     if (IN_APP) {
       const ext = externalUrl();
-      go.replaceChildren(
+      setKids(go, 
         h("p", { class: "note", text: "카카오톡·에브리타임 같은 앱 안에서는 구글 로그인이 막혀 있어요. 크롬이나 사파리로 열어 주세요." }),
         ext ? h("a", { class: "btn primary", href: ext, text: "브라우저로 열기" })
             : h("p", { class: "note", text: "오른쪽 아래(또는 위) ⋯ 메뉴 → 'Safari로 열기' 또는 '다른 브라우저로 열기'" }),
@@ -2092,7 +2094,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const gbtn = h("button", { class: "btn primary", type: "button", onclick: login, disabled: !agreed }, ico, "Google로 시작하기");
       const box = h("input", { type: "checkbox", id: "gate-agree" }); box.checked = agreed;
       box.addEventListener("change", () => { gbtn.disabled = !box.checked; try { box.checked ? sessionStorage.setItem("gachitayo-agree", "1") : sessionStorage.removeItem("gachitayo-agree"); } catch (_) {} });
-      go.replaceChildren(
+      setKids(go, 
         h("label", { class: "agree" }, box, h("span", null, h("b", { text: "[필수] " }), "개인정보 수집·이용에 동의합니다. ", h("a", { href: "privacy.html", target: "_blank", rel: "noopener", text: "자세히 보기" }))),
         state.focusRide ? h("p", { class: "agree-sum", style: "color:var(--ink);font-weight:700", text: "공유받은 방은 로그인하면 바로 보여요." }) : null,
         h("p", { class: "agree-sum", text: "구글 이름·사진·이메일, 방·탑승 기록을 택시 동승과 노쇼 방지에 써요. 2026년 12월 18일까지 보관 후 삭제, 탈퇴하면 바로 삭제돼요." }),
@@ -2218,7 +2220,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     }
     try { if (navigator.setAppBadge) open.length ? navigator.setAppBadge(open.length) : navigator.clearAppBadge(); } catch (_) {}
     const alert = open.length ? h("button", { type: "button", class: "aalert", onclick: () => { state.adminTab = "rep"; render(); } }, h("b", { text: `처리 안 한 신고 ${open.length}건` }), h("span", { text: "눌러서 확인하기 ›" })) : null;
-    box.replaceChildren(h("h2", { text: "관리자 페이지" }), alert, tabs, body);
+    setKids(box, h("h2", { text: "관리자 페이지" }), alert, tabs, body);
   }
 
   // ---------- 공유 ----------
