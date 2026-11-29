@@ -267,6 +267,12 @@ button { cursor: pointer; }
 
 /* Ride ticket */
 .list { display: flex; flex-direction: column; gap: 12px; }
+/* 방이 5개 넘으면: 첫 화면엔 5개만, 나머지는 목록 안에서 밀어서(휠/드래그) 보기 */
+#list.scrolly { overflow-y: auto; overscroll-behavior: contain; padding: 4px 6px 6px; margin: -4px -6px -6px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 50%, transparent) transparent;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+#list.scrolly.at-end { -webkit-mask-image: none; mask-image: none; }
+#list.scrolly::-webkit-scrollbar { width: 5px; } #list.scrolly::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 50%, transparent); border-radius: 5px; }
+.more-hint { margin: -4px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
 .ride.compact { padding: 0; gap: 0; }
 .rc-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 14px 14px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; border-radius: 18px; }
 .rc-time { display: flex; flex-direction: column; align-items: flex-start; flex: none; min-width: 58px; }
@@ -601,7 +607,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   </nav>
 
   <section class="qs" id="qs" aria-label="지난 탑승 한 줄 설문" hidden></section>
+  <div class="list" id="todo-list" hidden></div>
   <main class="list" id="list" aria-live="polite"></main>
+  <p class="more-hint" id="more-hint" hidden></p>
   <button type="button" class="backbtn" id="stats-back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>방 목록으로</button>
   <section class="stats" id="stats" aria-label="이용 통계" hidden></section>
   <section class="admin" id="admin" aria-label="관리자 페이지" hidden></section>
@@ -1576,7 +1584,10 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const top = r => needsMe(r) || (mineR(r) && Date.now() >= r.departAt && inCheckinWindow(r) && !(VOTE_ALL && voteOf(r, state.me)));
     const urgent = sorted.filter(top);
     for (const r of urgent) openOnce(r.key);
-    const now = [...urgent, ...sorted.filter(r => !top(r) && Date.now() < r.departAt && pass(r))];
+    const now = sorted.filter(r => !top(r) && Date.now() < r.departAt && pass(r));
+    // 할 일이 있는 내 방(도착 체크·탑승 확인)은 목록 박스 위에 따로, 펼친 채로
+    $("todo-list").hidden = !urgent.length || state.mode === "loading";
+    setKids($("todo-list"), ...urgent.map(rideCard));
     // Departed rides leave the list after that; only my own show up, folded, under "내 지난 탑승".
     const past = sorted.filter(r => !top(r) && Date.now() >= r.departAt && mineR(r)).reverse().slice(0, 10);
     renderQuickSurvey(sorted);
@@ -1584,12 +1595,15 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const list = $("list");
     if (state.mode === "loading") {
       setKids(list, h("div", { class: "empty" }, h("h2", { text: "방 목록을 불러오는 중" }), h("p", { text: "잠시만 기다려 주세요." })));
+    } else if (!now.length && urgent.length) {
+      setKids(list);
     } else if (!now.length) {
       setKids(list, h("div", { class: "empty" },
         h("h2", { text: rides.length && f !== "all" ? "이 조건에 맞는 방이 없어요" : "아직 모집 중인 방이 없어요" }),
         h("p", { text: "제천역 가는 길, 혼자 타지 말고 방을 열어 보세요. 4명이 타면 택시비가 4분의 1이 돼요." }),
         state.canWrite && !isBlocked() ? h("button", { class: "btn primary", type: "button", onclick: openSheet, text: "첫 방 만들기" }) : null));
     } else setKids(list, ...now.map(rideCard));
+    fitList(now.length);
 
     const pastBox = $("past");
     if (past.length) {
@@ -1605,6 +1619,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (state.view === "admin" && !state.isAdmin) state.view = "rides";
     const statsView = state.view === "stats", adminView = state.view === "admin", other = statsView || adminView;
     for (const el of [document.querySelector(".filters"), $("list"), $("qs")]) if (other) el.hidden = true; else if (el.id !== "qs") el.hidden = false;
+    if (other) { $("todo-list").hidden = true; $("more-hint").hidden = true; }
     $("stats-back").hidden = !other;
     if (other) $("fab").hidden = true;
     $("stats").hidden = !statsView;
@@ -2475,9 +2490,26 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (!key) return openSheet();
     state.view = "rides"; state.filter = "all"; state.open.add(key); state.flash = key;
     render();
-    setTimeout(() => { const el = document.querySelector(`#list article.ride[data-key="${CSS.escape(key)}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
+    setTimeout(() => { const el = document.querySelector(`#todo-list article.ride[data-key="${CSS.escape(key)}"], #list article.ride[data-key="${CSS.escape(key)}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
     setTimeout(() => { state.flash = null; }, 3500);
   });
+  // 방이 5개보다 많으면 목록 높이를 접힌 카드 5개만큼으로 맞추고, 나머지는 목록 안에서 밀어서 보게.
+  const LIST_SHOW = 5;
+  function fitList(n) {
+    const list = $("list"), hint = $("more-hint");
+    if (n <= LIST_SHOW || state.view !== "rides") { list.classList.remove("scrolly", "at-end"); list.style.maxHeight = ""; hint.hidden = true; return; }
+    list.classList.add("scrolly");
+    const cards = [...list.children].slice(0, LIST_SHOW);
+    const one = Math.min(...cards.map(c => c.offsetHeight).filter(Boolean)) || 80;   // folded card height
+    list.style.maxHeight = (one * LIST_SHOW + 12 * (LIST_SHOW - 1) + 10 + one * 0.45) + "px";   // 5 cards + a peek of the 6th
+    hint.hidden = false; hint.textContent = `목록 안에서 아래로 밀면 ${n - LIST_SHOW}개 더 있어요`;
+    list.classList.toggle("at-end", list.scrollTop + list.clientHeight >= list.scrollHeight - 4);
+  }
+  $("list").addEventListener("scroll", () => {
+    const l = $("list"); if (!l.classList.contains("scrolly")) return;
+    const end = l.scrollTop + l.clientHeight >= l.scrollHeight - 4;
+    l.classList.toggle("at-end", end); $("more-hint").style.visibility = end ? "hidden" : "";
+  }, { passive: true });
   function applyFocus() {
     const key = state.focusRide; if (!key || state.mode !== "live" || !state.ridesLoaded) return;
     state.focusRide = null;
