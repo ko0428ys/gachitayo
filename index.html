@@ -1392,7 +1392,8 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     $("mapper").hidden = false;
     let k;
     try { k = await loadKakao(); } catch (_) { closeMapPicker(false); toast("지도를 불러오지 못했어요. 목록에서 고르거나 직접 입력해 주세요."); return; }
-    const start = mapPick[which] || (() => { const other = pickedPlace(isFrom ? "to" : "from").place; const p = placeBy(isFrom ? "semyung" : "station"); return p || other; })();
+    const selKey = $("f-" + which).value;
+    const start = (selKey === "map" && mapPick[which]) || placeBy(selKey) || pickedPlace(isFrom ? "to" : "from").place || placeBy("semyung");
     if (!mp.map) {
       mp.map = new k.maps.Map($("map"), { center: new k.maps.LatLng(start.lat, start.lon), level: 3 });
       mp.geo = new k.maps.services.Geocoder();
@@ -1400,7 +1401,8 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
       k.maps.event.addListener(mp.map, "dragstart", () => { mp.forced = null; $("mp-ok").disabled = true; $("mp-name").textContent = "위치를 고르는 중…"; $("mp-addr").textContent = ""; $("mp-results").hidden = true; });
       k.maps.event.addListener(mp.map, "idle", mapIdle);
     } else { mp.map.relayout(); }
-    if (mapPick[which]) mp.forced = { name: mapPick[which].name, addr: mapPick[which].addr || "", lat: start.lat, lon: start.lon };
+    if (selKey === "map" && mapPick[which]) mp.forced = { name: mapPick[which].name, addr: mapPick[which].addr || "", lat: start.lat, lon: start.lon };
+    else if (placeBy(selKey)) mp.forced = { name: placeBy(selKey).name, addr: "", lat: start.lat, lon: start.lon };
     mp.map.setCenter(new k.maps.LatLng(start.lat, start.lon));
     mapIdle();
   }
