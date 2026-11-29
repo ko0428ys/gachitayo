@@ -725,7 +725,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <ul>
       <li><b>무엇을</b>: 구글 이름·사진·이메일, 방·참여·도착·설문·신고 기록</li>
       <li><b>왜</b>: 택시 동승 방 운영, 노쇼 방지와 탑승 온도, 리빙랩 결과 분석(이름 없이)</li>
-      <li><b>언제까지</b>: 2026년 12월 18일까지 보관 후 삭제, 탈퇴하면 바로 삭제</li>
+      <li><b>언제까지</b>: 2026년 12월 31일까지 보관 후 삭제, 탈퇴하면 바로 삭제</li>
       <li><b>거부하면</b>: 로그인 없이 예시 방 둘러보기만 할 수 있어요</li>
     </ul>
     <p><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전체 보기</a></p>
@@ -2097,7 +2097,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       setKids(go, 
         h("label", { class: "agree" }, box, h("span", null, h("b", { text: "[필수] " }), "개인정보 수집·이용에 동의합니다. ", h("a", { href: "privacy.html", target: "_blank", rel: "noopener", text: "자세히 보기" }))),
         state.focusRide ? h("p", { class: "agree-sum", style: "color:var(--ink);font-weight:700", text: "공유받은 방은 로그인하면 바로 보여요." }) : null,
-        h("p", { class: "agree-sum", text: "구글 이름·사진·이메일, 방·탑승 기록을 택시 동승과 노쇼 방지에 써요. 2026년 12월 18일까지 보관 후 삭제, 탈퇴하면 바로 삭제돼요." }),
+        h("p", { class: "agree-sum", text: "구글 이름·사진·이메일, 방·탑승 기록을 택시 동승과 노쇼 방지에 써요. 2026년 12월 31일까지 보관 후 삭제, 탈퇴하면 바로 삭제돼요." }),
         gbtn,
         browse,
         h("p", { class: "note", text: "세명대 메일(@semyung.ac.kr) 계정으로 로그인하면 '세명대' 인증 배지가 붙어요. 구글 계정 이름과 사진은 같이 타는 사람에게 보여요." }));
@@ -2211,7 +2211,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           h("button", { type: "button", class: "abtn", text: "이용내역", onclick: () => csvDownload("같이타요_이용내역.csv", [["출발시각", "출발", "도착", "방장", "인원", "좌석", "탄 사람(결과)", "예상요금", "상태", "만난 곳"], ...rides.map(({ r, riders, seats, v, status }) => [new Date(r.departAt).toLocaleString("ko-KR"), r.from, r.to, nm(r.host), riders.length, seats, riders.map(x => `${nm(x)}${v[x] ? "(" + (STATUS_TEXT[v[x]] || v[x]) + ")" : ""}`).join(" / "), r.fare || "", status, r.meet || ""])]) }),
           h("button", { type: "button", class: "abtn", text: "신고", onclick: () => csvDownload("같이타요_신고.csv", [["시각", "신고자", "사유", "종류", "대상", "내용", "처리"], ...reps.map(x => [new Date(x.at).toLocaleString("ko-KR"), nm(x.by), REPORT_REASONS[x.reason] || "", x.type, x.label, x.text, state.admin.resolved[x.id] ? "처리됨" : ""])]) }))),
         h("div", { class: "adanger" }, h("b", { text: "보유기간 만료 · 전체 삭제" }),
-          h("p", { text: "개인정보 보유기간(2026년 12월 18일)이 끝나면 모든 방·이용·설문·신고·사용자 정보를 지워야 해요. 지운 뒤 Firebase 콘솔 → Authentication → 사용자에서 계정도 지워 주세요. 되돌릴 수 없어요." }),
+          h("p", { text: "개인정보 보유기간(2026년 12월 31일)이 끝나면 모든 방·이용·설문·신고·사용자 정보를 지워야 해요. 지운 뒤 Firebase 콘솔 → Authentication → 사용자에서 계정도 지워 주세요. 되돌릴 수 없어요." }),
           conf,
           h("button", { type: "button", class: "btn danger-fill", text: "전체 데이터 삭제", onclick: async ev => {
             if (conf.value.trim() !== "전체삭제") return toast("확인 문구 '전체삭제'를 입력해 주세요.");
