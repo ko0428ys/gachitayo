@@ -420,6 +420,12 @@ details.past-box .list { margin-top: 8px; }
 .mp-sheet b { font-size: 20px; } .mp-sheet > span { font-size: 14px; color: var(--muted); min-height: 1.4em; }
 .mp-sheet .btn { margin-top: 10px; min-height: 54px; font-size: 16px; background: var(--blue); color: #fff; }
 .mp-sheet .btn:disabled { opacity: .5; }
+.where { display: flex; flex-direction: column; gap: 6px; }
+.thumb { height: 140px; border-radius: 12px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--line); }
+.thumb.off { display: none; }
+.thumb img { max-width: none; }
+.where-links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; }
+.where-links a { color: var(--ink); font-weight: 600; }
 .sugg { list-style: none; margin: -2px 0 0; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); max-height: 240px; overflow-y: auto; }
 .sugg button { width: 100%; text-align: left; border: 0; background: none; padding: 9px 10px; border-radius: 9px; font: inherit; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; gap: 1px; }
 .sugg button:hover, .sugg button:focus-visible { background: var(--surface-2); }
@@ -1116,7 +1122,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     }
 
     return h("article", { class: "ride" + (rider ? " mine" : "") + (past && !needsMe(r) ? " past" : "") },
-      top, route, stepper, meter, meet, ppl, panel, chatRow, actions.childElementCount ? actions : null, rule, surveyRow);
+      top, route, stepper, meter, meet, (!started || rider) ? mapThumb(r) : null, ppl, panel, chatRow, actions.childElementCount ? actions : null, rule, surveyRow);
   }
 
   // One small "어땠어요?" prompt for my latest finished ride, instead of keeping that card on the list.
@@ -1595,6 +1601,25 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
         ul.hidden = false;
       }, { location: new k.maps.LatLng(37.15, 128.2), radius: 20000, size: 5 });
     }, 300);
+  }
+
+  // Small map picture of the meeting point (출발지) on each ride card, plus Kakao map / road view links.
+  const thumbCache = new Map();
+  function mapThumb(r) {
+    const pos = stopPos(r, "from"); if (!MAP_OK || !pos) return null;
+    const key = r.key + "@" + pos.lat + "," + pos.lon;
+    let el = thumbCache.get(key);
+    if (!el) {
+      el = h("div", { class: "thumb", role: "img", "aria-label": `${r.from || "출발지"} 위치 지도` });
+      thumbCache.set(key, el);
+      loadKakao().then(k => { const c = new k.maps.LatLng(pos.lat, pos.lon); new k.maps.StaticMap(el, { center: c, level: 3, marker: { position: c } }); })
+        .catch(() => { el.classList.add("off"); });
+    }
+    const name = encodeURIComponent(r.from || "출발지");
+    return h("div", { class: "where" }, el,
+      h("div", { class: "where-links" },
+        h("a", { href: `https://map.kakao.com/link/map/${name},${pos.lat},${pos.lon}`, target: "_blank", rel: "noopener", text: "카카오맵에서 보기" }),
+        h("a", { href: `https://map.kakao.com/link/roadview/${pos.lat},${pos.lon}`, target: "_blank", rel: "noopener", text: "로드뷰(실제 사진) 보기" })));
   }
 
   function pickedPlace(which) {
