@@ -57,12 +57,38 @@ button { cursor: pointer; }
 .num { font-variant-numeric: tabular-nums; }
 
 /* Top bar */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.top .brand { flex: 1; }
+.menu-btn { flex: none; width: 42px; height: 42px; border-radius: 12px; border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; margin-left: -6px; }
+.menu-btn svg, .d-close svg, .d-link svg, .backbtn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dscrim { position: fixed; inset: 0; background: rgba(10,11,14,.45); z-index: 25; }
+.drawer { position: fixed; top: 0; bottom: 0; left: 0; width: min(88vw, 380px); z-index: 26; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: max(14px, env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; box-shadow: 8px 0 30px rgba(0,0,0,.2); animation: d-in .22s ease-out; }
+@keyframes d-in { from { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .drawer { animation: none; } }
+.d-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 0; }
+.d-head b { font-family: var(--f-display); font-weight: 400; font-size: 24px; }
+.d-close { width: 42px; height: 42px; border: 0; background: transparent; color: var(--ink); border-radius: 12px; display: grid; place-items: center; cursor: pointer; }
+.d-prof { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 14px 16px; }
+.d-prof .av { width: 48px; height: 48px; border-radius: 50%; background: var(--surface-2); flex: none; overflow: hidden; display: grid; place-items: center; font-weight: 800; }
+.d-prof .av img { width: 100%; height: 100%; object-fit: cover; }
+.d-prof b { display: block; font-size: 17px; } .d-prof small { color: var(--muted); font-size: 12.5px; }
+.d-sec { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.d-sec h2 { margin: 0; font-size: 15px; }
+.d-sec .empty-s { font-size: 13px; color: var(--muted); margin: 0; }
+.d-sec .ride { box-shadow: none; border: 1px solid var(--line); }
+.d-link { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 13px 14px; border: 0; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; text-align: left; }
+.d-contact .d-link { box-shadow: none; background: var(--surface-2); }
+.d-link span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .d-link i { font-style: normal; color: var(--muted); font-size: 20px; }
+.d-acct { margin: 4px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+.backbtn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; padding: 6px 2px; cursor: pointer; align-self: flex-start; }
+.backbtn svg { width: 20px; height: 20px; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mark { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(180deg, #2557E6, #14295E); display: grid; place-items: center; flex: none; }
 .mark svg { width: 26px; height: 26px; }
 .proto { display: inline-block; vertical-align: 4px; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: var(--ink); color: var(--bg); font-family: var(--f-body, inherit); font-size: 10.5px; font-weight: 700; letter-spacing: .02em; }
 .gate .proto-note { display: inline-block; margin: 14px 0 0; padding: 5px 11px; border: 1.5px solid var(--ink); border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+.brand h1 { white-space: nowrap; }
+@media (max-width: 430px) { .mode #mode-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .mode { padding: 9px; } .brand p { font-size: 12px; } }
 .brand h1 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: -.01em; }
 .brand p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
 .mode { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -415,6 +441,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
 <div class="app">
   <header class="top">
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="마이페이지 열기" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="brand">
       <div class="mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" fill="none"><path d="M7 19.5l2.2-6.1A3 3 0 0 1 12 11.4h8a3 3 0 0 1 2.8 2l2.2 6.1" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/><rect x="5" y="19" width="22" height="6.5" rx="2.2" fill="#FFFFFF"/><circle cx="10" cy="22.3" r="1.5" fill="#F0B01E"/><circle cx="22" cy="22.3" r="1.5" fill="#F0B01E"/><rect x="12.5" y="6.5" width="7" height="3.4" rx="1" fill="#F0B01E"/></svg>
@@ -432,15 +459,38 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <div><span class="lbl">같이 타서 아끼는 택시비</span><span class="big num" id="s-save">–<small>원</small></span></div>
   </section>
 
-  <div class="views" role="tablist" aria-label="화면">
-    <button type="button" role="tab" id="view-rides" aria-selected="true">방 찾기</button>
-    <button type="button" role="tab" id="view-stats" aria-selected="false">이용 통계</button>
-  </div>
 
-  <section class="record" id="record" aria-label="내 탑승 기록" hidden></section>
 
   <div class="banner" id="banner" hidden></div>
 
+
+  <nav class="filters" aria-label="방 걸러 보기">
+    <button class="chip" data-f="all" aria-pressed="true">전체</button>
+    <button class="chip" data-f="from" aria-pressed="false">세명대에서 출발</button>
+    <button class="chip" data-f="to" aria-pressed="false">세명대로 가기</button>
+  </nav>
+
+  <section class="qs" id="qs" aria-label="지난 탑승 한 줄 설문" hidden></section>
+  <main class="list" id="list" aria-live="polite"></main>
+  <button type="button" class="backbtn" id="stats-back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>방 목록으로</button>
+  <section class="stats" id="stats" aria-label="이용 통계" hidden></section>
+
+  <p class="fineprint">노쇼 방지: 출발 10분 전부터는 방을 나갈 수 없어요. 출발 20분 전부터 30분 후까지 '도착했어요'를 눌러야 하고, 도착 체크한 사람들끼리 서로 탑승을 확인해요. 과반이 안 왔다고 해야 노쇼가 되고, 2번 쌓이면 이용이 막혀요. 도착 체크를 했거나 이의를 낸 사람은 분쟁으로만 남아요. 탑승 온도는 처음 36.5℃에서 시작해 같이 탈수록 오르고, 노쇼하면 내려가요. 참여·도착·투표는 각자 자기 기록만 쓸 수 있어요. 이 앱은 돈을 받거나 맡아 두지 않아요. 택시비는 같이 탄 사람끼리 직접 나눠 내요.</p>
+  <p class="fineprint">같이타요는 세명대 평생교육방법론 리빙랩 수업에서 만든 프로토타입(시범 서비스)이에요. 기능이 바뀌거나 기록이 초기화될 수 있어요. 문의·기록 삭제 요청: <a href="mailto:ko0428ys@gmail.com">ko0428ys@gmail.com</a></p>
+  <p class="fineprint">예상 요금은 충북 택시 요금(기본 4,000원 · 2km, 이후 132m당 100원)과 대략적인 도로 거리로 계산해요. 심야 할증, 신호 대기는 빠져 있어 실제와 다를 수 있어요.</p>
+</div>
+
+<div class="dscrim" id="dscrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="마이페이지" hidden>
+  <div class="d-head"><b>마이페이지</b><button type="button" class="d-close" id="d-close" aria-label="마이페이지 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="d-prof" id="d-prof"></div>
+  <section class="record" id="record" aria-label="내 탑승 기록" hidden></section>
+  <section class="d-sec" aria-label="내 탑승 내역">
+    <h2>내 탑승 내역</h2>
+    <div class="list" id="d-mine"></div>
+  <div id="past"></div>
+  </section>
+  <button type="button" class="d-link" id="d-stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>이용 통계</span><i aria-hidden="true">›</i></button>
   <details class="guide" id="guide">
     <summary>이용 안내</summary>
     <div class="guide-body">
@@ -454,24 +504,14 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
       <ul class="rules4" aria-label="같이 탈 때 지켜 주세요"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>늦으면 미리 말하기</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg><span>노쇼 2번이면 정지</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>번호·주소는 비밀</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>밤엔 밝은 곳에서</span></li></ul>
     </div>
   </details>
-
-  <nav class="filters" aria-label="방 걸러 보기">
-    <button class="chip" data-f="all" aria-pressed="true">전체</button>
-    <button class="chip" data-f="from" aria-pressed="false">세명대에서 출발</button>
-    <button class="chip" data-f="to" aria-pressed="false">세명대로 가기</button>
-    <button class="chip" data-f="mine" aria-pressed="false">내가 탄 방</button>
-  </nav>
-
-  <section class="qs" id="qs" aria-label="지난 탑승 한 줄 설문" hidden></section>
-  <main class="list" id="list" aria-live="polite"></main>
-  <div id="past"></div>
-  <section class="stats" id="stats" aria-label="이용 통계" hidden></section>
-
-  <p class="fineprint">노쇼 방지: 출발 10분 전부터는 방을 나갈 수 없어요. 출발 20분 전부터 30분 후까지 '도착했어요'를 눌러야 하고, 도착 체크한 사람들끼리 서로 탑승을 확인해요. 과반이 안 왔다고 해야 노쇼가 되고, 2번 쌓이면 이용이 막혀요. 도착 체크를 했거나 이의를 낸 사람은 분쟁으로만 남아요. 탑승 온도는 처음 36.5℃에서 시작해 같이 탈수록 오르고, 노쇼하면 내려가요. 참여·도착·투표는 각자 자기 기록만 쓸 수 있어요. 이 앱은 돈을 받거나 맡아 두지 않아요. 택시비는 같이 탄 사람끼리 직접 나눠 내요.</p>
-  <p class="fineprint" id="acct" hidden></p>
-  <p class="fineprint">같이타요는 세명대 평생교육방법론 리빙랩 수업에서 만든 프로토타입(시범 서비스)이에요. 기능이 바뀌거나 기록이 초기화될 수 있어요. 문의·기록 삭제 요청: <a href="mailto:leedh2198@semyung.ac.kr">leedh2198@semyung.ac.kr</a></p>
-  <p class="fineprint">예상 요금은 충북 택시 요금(기본 4,000원 · 2km, 이후 132m당 100원)과 대략적인 도로 거리로 계산해요. 심야 할증, 신호 대기는 빠져 있어 실제와 다를 수 있어요.</p>
-</div>
+  <section class="d-sec d-contact" aria-label="문의하기">
+    <h2>문의하기</h2>
+    <a class="d-link" href="tel:01037412068"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>전화 010-3741-2068</span><i aria-hidden="true">›</i></a>
+    <a class="d-link" href="sms:01037412068"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>문자 보내기</span><i aria-hidden="true">›</i></a>
+    <a class="d-link" href="mailto:ko0428ys@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>ko0428ys@gmail.com</span><i aria-hidden="true">›</i></a>
+  </section>
+  <p class="d-acct" id="acct" hidden></p>
+</aside>
 
 <button class="fab" id="fab" type="button"><b>+</b>방 만들기</button>
 
@@ -1123,7 +1163,22 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (state.backend === "firebase" && state.signedIn) {
       acct.hidden = false;
       acct.replaceChildren(`${state.account || "구글"} 계정으로 로그인했어요 · `, h("button", { class: "linkbtn", type: "button", onclick: logout, text: "로그아웃" }));
+    } else if (state.backend === "firebase") {
+      acct.hidden = false;
+      acct.replaceChildren(h("button", { class: "linkbtn", type: "button", onclick: () => { closeDrawer(); IN_APP ? toast("크롬이나 사파리로 열어서 로그인해 주세요.") : login(); }, text: "Google로 로그인하기" }));
     } else acct.hidden = true;
+    if (!$("drawer").hidden) {
+      const prof = $("d-prof"), pr = state.profiles[state.me] || {};
+      const av = h("span", { class: "av", "aria-hidden": "true" });
+      if (state.mode === "live" && typeof pr.avatarUrl === "string" && pr.avatarUrl.startsWith("https://")) av.append(h("img", { src: pr.avatarUrl, alt: "", referrerpolicy: "no-referrer" }));
+      else av.textContent = state.mode === "live" ? (nameOf(state.me) || "나").slice(-1) : "체";
+      const tp = state.me ? tempOf(state.me) : null;
+      prof.replaceChildren(av, h("div", null,
+        h("b", { text: state.mode === "live" ? (state.account || nameOf(state.me) || "나") : "체험 모드" }),
+        h("small", { text: state.mode === "live" ? `탑승 온도 ${tp ? tempText(tp.temp) : "36.5℃"}` : "로그인하면 내 기록이 저장돼요" })));
+      const mineUp = allRides().filter(r => Date.now() < r.departAt && (people(r).riders.includes(state.me) || people(r).waiting.includes(state.me))).sort((a, b) => a.departAt - b.departAt);
+      $("d-mine").replaceChildren(...(mineUp.length ? mineUp.map(rideCard) : [h("p", { class: "empty-s", text: "참여 중인 방이 없어요." })]));
+    }
 
     const rides = allRides();
     // My record
@@ -1193,9 +1248,8 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
     // Views: rides list or stats
     const statsView = state.view === "stats";
-    $("view-rides").setAttribute("aria-selected", String(!statsView));
-    $("view-stats").setAttribute("aria-selected", String(statsView));
-    for (const el of [$("guide"), document.querySelector(".filters"), $("list"), $("past")]) el.hidden = statsView;
+    for (const el of [document.querySelector(".filters"), $("list"), $("qs")]) if (statsView) el.hidden = true; else if (el.id !== "qs") el.hidden = false;
+    $("stats-back").hidden = !statsView;
     if (statsView) $("fab").hidden = true;
     $("stats").hidden = !statsView;
     if (statsView) renderStats();
@@ -1647,8 +1701,15 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     fareTouched = false; updatePreview();
   });
   $("form").addEventListener("submit", submitRide);
-  $("view-rides").addEventListener("click", () => { state.view = "rides"; render(); });
-  $("view-stats").addEventListener("click", () => { state.view = "stats"; render(); window.scrollTo({ top: 0 }); });
+  // ---------- Drawer (마이페이지) ----------
+  function openDrawer() { $("drawer").hidden = false; $("dscrim").hidden = false; $("menu-btn").setAttribute("aria-expanded", "true"); document.body.style.overflow = "hidden"; render(); setTimeout(() => $("d-close").focus(), 30); }
+  function closeDrawer() { if ($("drawer").hidden) return; $("drawer").hidden = true; $("dscrim").hidden = true; $("menu-btn").setAttribute("aria-expanded", "false"); document.body.style.overflow = ""; $("menu-btn").focus(); }
+  $("menu-btn").addEventListener("click", openDrawer);
+  $("d-close").addEventListener("click", closeDrawer);
+  $("dscrim").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("drawer").hidden && $("mapper").hidden && $("scrim").hidden) closeDrawer(); });
+  $("d-stats").addEventListener("click", () => { closeDrawer(); state.view = "stats"; render(); window.scrollTo({ top: 0 }); });
+  $("stats-back").addEventListener("click", () => { state.view = "rides"; render(); window.scrollTo({ top: 0 }); });
   function showGuideTab(which) {
     const host = which === "host";
     $("tab-host").setAttribute("aria-selected", String(host));
