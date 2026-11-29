@@ -472,9 +472,9 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
       <div class="places">
         <div class="pstack">
           <div class="prow"><select class="input" id="f-from" aria-label="출발지"></select><button class="mapbtn" type="button" id="f-from-map" aria-label="지도에서 출발지 고르기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도</button></div>
-          <input class="input" id="f-from-custom" placeholder="출발지 직접 입력" maxlength="30" hidden>
+          <input class="input" id="f-from-custom" placeholder="출발지 이름" maxlength="30" hidden>
           <div class="prow"><select class="input" id="f-to" aria-label="도착지"></select><button class="mapbtn" type="button" id="f-to-map" aria-label="지도에서 도착지 고르기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도</button></div>
-          <input class="input" id="f-to-custom" placeholder="도착지 직접 입력" maxlength="30" hidden>
+          <input class="input" id="f-to-custom" placeholder="도착지 이름 (예: 제천역)" maxlength="30" hidden>
         </div>
         <button class="swap" type="button" id="swap" aria-label="출발지와 도착지 바꾸기">⇅</button>
       </div>
@@ -560,8 +560,24 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
   "use strict";
 
   // ---------- Places & fares ----------
+  // Campus pick-up points shown in the list (coordinates from map search; gates are approximate).
   const PLACES = [
-    { key: "semyung",  name: "세명대 정문",      lat: 37.1732, lon: 128.1944 },
+    { key: "backgate", name: "후문 입구",     lat: 37.1806, lon: 128.2009, campus: true },
+    { key: "semyung",  name: "정문 입구",     lat: 37.1732, lon: 128.1944, campus: true },
+    { key: "d_semyung",    name: "세명학사",   lat: 37.17872, lon: 128.20028, campus: true },
+    { key: "d_cheongpung", name: "청풍학사",   lat: 37.17753, lon: 128.19778, campus: true },
+    { key: "d_cheongryong",name: "청룡학사",   lat: 37.17916, lon: 128.19595, campus: true },
+    { key: "d_inseong",    name: "인성학사",   lat: 37.17773, lon: 128.19633, campus: true },
+    { key: "d_yeji",       name: "예지학사",   lat: 37.17850, lon: 128.19634, campus: true },
+    { key: "d_biryong",    name: "비룡학사",   lat: 37.17723, lon: 128.19685, campus: true },
+    { key: "humanities",   name: "인문학관",   lat: 37.18207, lon: 128.19612, campus: true },
+    { key: "social",       name: "사회과학관", lat: 37.18111, lon: 128.19607, campus: true },
+    { key: "info",         name: "첨단정보학관", lat: 37.18188, lon: 128.19281, campus: true },
+    { key: "eng",          name: "이공학관",   lat: 37.17968, lon: 128.19560, campus: true },
+    { key: "library",      name: "도서관",     lat: 37.18038, lon: 128.19377, campus: true },
+  ];
+  // Older places: no longer in the list, kept so earlier rides and the example data still resolve.
+  const LEGACY_PLACES = [
     { key: "station",  name: "제천역",           lat: 37.1280, lon: 128.2054 },
     { key: "terminal", name: "제천 버스터미널",  lat: 37.1425, lon: 128.2109 },
     { key: "market",   name: "제천 중앙시장",    lat: 37.1366, lon: 128.2113 },
@@ -569,7 +585,12 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     { key: "cityhall", name: "제천시청",         lat: 37.1326, lon: 128.1910 },
     { key: "uirimji",  name: "의림지",           lat: 37.1733, lon: 128.2105 },
   ];
-  const placeBy = k => PLACES.find(p => p.key === k) || null;
+  const placeBy = k => PLACES.find(p => p.key === k) || LEGACY_PLACES.find(p => p.key === k) || null;
+  const CAMPUS = { lat: 37.1785, lon: 128.1965 };
+  const onCampus = (r, which) => {
+    const p = placeBy(r[which + "Key"]); if (p) return !!p.campus;
+    const pos = r[which + "Pos"]; return !!(pos && isFinite(pos.lat) && isFinite(pos.lon) && distKm(CAMPUS, pos) / ROAD_FACTOR < 0.9);
+  };
   const ROAD_FACTOR = 1.35;
   function distKm(a, b) {
     if (!a || !b) return null;
@@ -1115,7 +1136,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
     document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.f === state.filter)));
     const f = state.filter;
-    const pass = r => f === "all" ? true : f === "from" ? r.fromKey === "semyung" : f === "to" ? r.toKey === "semyung"
+    const pass = r => f === "all" ? true : f === "from" ? onCampus(r, "from") : f === "to" ? onCampus(r, "to")
       : people(r).riders.includes(state.me) || people(r).waiting.includes(state.me);
 
     const sorted = rides.sort((a, b) => a.departAt - b.departAt);
@@ -1357,12 +1378,12 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const KAKAO_KEY = "82df1b5538e6c6261ab76047ce3f27e8";
   const MAP_OK = /(^|\.)ko0428ys\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
   const mapPick = { from: null, to: null };
-  const selPrev = { from: "semyung", to: "station" };
+  const selPrev = { from: "semyung", to: "custom" };
   function fillSelect(sel, value) {
     const which = sel.id === "f-from" ? "from" : "to", mp = mapPick[which];
-    sel.replaceChildren(...PLACES.map(p => h("option", { value: p.key, text: p.name })),
+    sel.replaceChildren(h("option", { value: "custom", text: "직접 입력" }),
       mp ? h("option", { value: "map", text: "지도: " + mp.name }) : null,
-      h("option", { value: "custom", text: "직접 입력" }));
+      h("optgroup", { label: "학교 안" }, ...PLACES.map(p => h("option", { value: p.key, text: p.name }))));
     sel.value = value; selPrev[which] = value;
   }
   let kakaoReady = null;
@@ -1481,7 +1502,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const when = $("f-time").value ? `${dateText(cal.picked)} ${$("f-time").value} 출발 · ` : "";
     $("preview").replaceChildren(...(fare
       ? [h("span", { text: when + (km ? `약 ${km}km · 예상 ${won(fare)}원` : `예상 ${won(fare)}원`) }), h("b", { class: "num", text: `${seats}명이 타면 1인 ${won(perHead(fare, seats))}원` })]
-      : [h("span", { text: "직접 입력한 장소는 예상 택시비를 적어 주세요." })]));
+      : [h("span", { text: "직접 입력한 곳은 옆 '지도' 버튼으로 찍으면 요금이 자동 계산돼요. 아니면 예상 택시비를 적어 주세요." })]));
   }
   // ---------- Calendar ----------
   const WD = ["일", "월", "화", "수", "목", "금", "토"];
@@ -1525,7 +1546,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (!state.canWrite) return;
     if (isBlocked()) return toast("노쇼 2회로 이용이 막혔어요.");
     fareTouched = false; mapPick.from = null; mapPick.to = null;
-    fillSelect($("f-from"), "semyung"); fillSelect($("f-to"), "station");
+    fillSelect($("f-from"), "semyung"); fillSelect($("f-to"), "custom");
     $("f-from-custom").value = ""; $("f-to-custom").value = "";
     const t = new Date(roundTo10(Date.now() + 30 * MIN));
     $("f-time").value = hhmm(t.getTime());
@@ -1593,7 +1614,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
   $("swap").addEventListener("click", () => {
     const f = $("f-from").value, t = $("f-to").value, fc = $("f-from-custom").value, tc = $("f-to-custom").value;
     const mf = mapPick.from; mapPick.from = mapPick.to; mapPick.to = mf;
-    fillSelect($("f-from"), t === "map" && !mapPick.from ? "semyung" : t); fillSelect($("f-to"), f === "map" && !mapPick.to ? "station" : f);
+    fillSelect($("f-from"), t === "map" && !mapPick.from ? "semyung" : t); fillSelect($("f-to"), f === "map" && !mapPick.to ? "custom" : f);
     $("f-from-custom").value = tc; $("f-to-custom").value = fc;
     fareTouched = false; updatePreview();
   });
