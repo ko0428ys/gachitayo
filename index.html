@@ -2052,6 +2052,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   async function login() {
     if (!fb) return;
     const provider = new fb.Au.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });   // always show the account chooser
     try { await fb.Au.signInWithPopup(fb.auth, provider); }
     catch (e) {
       const c = e && e.code;
