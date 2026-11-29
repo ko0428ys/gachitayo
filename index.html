@@ -59,9 +59,8 @@ button { cursor: pointer; }
 /* Top bar */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .top .brand { flex: 1; }
-.menu-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px 0 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow); white-space: nowrap; }
-.menu-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.d-close svg, .d-link svg, .backbtn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.menu-btn { flex: none; width: 42px; height: 42px; border-radius: 12px; border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; margin-left: -6px; }
+.menu-btn svg, .d-close svg, .d-link svg, .backbtn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dscrim { position: fixed; inset: 0; background: rgba(10,11,14,.45); z-index: 25; }
 .drawer { position: fixed; top: 0; bottom: 0; left: 0; width: min(88vw, 380px); z-index: 26; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: max(14px, env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; box-shadow: 8px 0 30px rgba(0,0,0,.2); animation: d-in .22s ease-out; }
 @keyframes d-in { from { transform: translateX(-100%); } }
@@ -89,15 +88,26 @@ button { cursor: pointer; }
 .proto { display: inline-block; vertical-align: 4px; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: var(--ink); color: var(--bg); font-family: var(--f-body, inherit); font-size: 10.5px; font-weight: 700; letter-spacing: .02em; }
 .gate .proto-note { display: inline-block; margin: 14px 0 0; padding: 5px 11px; border: 1.5px solid var(--ink); border-radius: 999px; font-size: 12.5px; font-weight: 700; }
 .brand h1 { white-space: nowrap; }
-@media (max-width: 430px) { .mode #mode-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .brand p { font-size: 12px; } .brand h1 { font-size: 24px; } }
+@media (max-width: 430px) { .mode #mode-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .mode { padding: 9px; } .brand p { font-size: 12px; } }
 .brand h1 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: -.01em; }
 .brand p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
-.mode { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; font-size: 11.5px; color: var(--muted); white-space: nowrap; vertical-align: 1px; }
+.mode { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; color: var(--muted); white-space: nowrap; }
 .mode i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
 .mode.live i { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
 .mode.local i { background: var(--accent); }
 
 /* Summary */
+.summary { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.summary > div { padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.summary > div + div { border-left: 1px dashed var(--line); }
+.summary .lbl { font-size: 12px; color: var(--muted); }
+.summary .big { font-family: var(--f-display); font-size: 28px; line-height: 1.1; }
+.s-next { border: 0; border-left: 1px dashed var(--line); background: transparent; color: inherit; font: inherit; text-align: left; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
+.s-next:hover { background: var(--surface-2); }
+.s-next .big small { font-size: 12.5px; }
+.sn-route { font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-route.sn-none { color: var(--muted); font-weight: 500; }
+.summary .big small { font-family: var(--f-body); font-size: 13px; color: var(--muted); margin-left: 2px; }
 
 /* My record: no-shows and deposit */
 .record { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
@@ -257,33 +267,6 @@ button { cursor: pointer; }
 
 /* Ride ticket */
 .list { display: flex; flex-direction: column; gap: 12px; }
-/* 첫 화면: 내가 약속한 방 / 곧 출발 카드 */
-.hero { display: flex; flex-direction: column; gap: 8px; width: 100%; box-sizing: border-box; padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.hero.mine { border-color: color-mix(in srgb, var(--accent) 70%, var(--line)); box-shadow: var(--shadow), inset 4px 0 0 var(--accent); }
-.hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.hero-lbl { font-size: 13px; font-weight: 700; color: var(--muted); }
-.hero.mine .hero-lbl { color: var(--ink); }
-.hero-when { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-.hero.soon .hero-when { color: var(--led); }
-.hero-main { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
-.hero-time { font-family: var(--f-display); font-weight: 400; font-size: 34px; line-height: 1; flex: none; }
-.hero-route { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hero-go { flex: none; font-size: 22px; color: var(--muted); line-height: 1; }
-.hero.none .hero-route { font-weight: 600; color: var(--muted); }
-.sec-h { margin: 0; font-size: 17px; font-weight: 800; display: flex; align-items: baseline; gap: 6px; }
-.rcount { font-size: 14px; font-weight: 700; color: var(--muted); }
-.todo, .rsec { display: flex; flex-direction: column; gap: 10px; }
-/* 방 목록: 박스 안에서 위아래로 밀어서 보기 */
-#list.rbox { gap: 0; max-height: min(560px, max(300px, calc(100dvh - 370px))); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
-  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 55%, transparent) transparent; outline: none; }
-#list.rbox::-webkit-scrollbar { width: 6px; } #list.rbox::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 55%, transparent); border-radius: 6px; }
-#list.rbox:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-#list.rbox > .ride { border-radius: 0; box-shadow: none; }
-#list.rbox > .ride + .ride { border-top: 1px solid var(--line); }
-#list.rbox > .ride.compact.mine { box-shadow: inset 4px 0 0 var(--accent); }
-#list.rbox > .ride:not(.compact) { background: color-mix(in srgb, var(--accent-soft) 35%, var(--surface)); }
-#list.rbox > .empty { box-shadow: none; border-radius: 0; background: transparent; }
-.rbox-hint { margin: -2px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
 .ride.compact { padding: 0; gap: 0; }
 .rc-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 14px 14px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; border-radius: 18px; }
 .rc-time { display: flex; flex-direction: column; align-items: flex-start; flex: none; min-width: 58px; }
@@ -588,45 +571,37 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
 <div class="app">
   <header class="top">
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="마이페이지 열기" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="brand">
       <div class="mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" fill="none"><path d="M7 19.5l2.2-6.1A3 3 0 0 1 12 11.4h8a3 3 0 0 1 2.8 2l2.2 6.1" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/><rect x="5" y="19" width="22" height="6.5" rx="2.2" fill="#FFFFFF"/><circle cx="10" cy="22.3" r="1.5" fill="#F0B01E"/><circle cx="22" cy="22.3" r="1.5" fill="#F0B01E"/><rect x="12.5" y="6.5" width="7" height="3.4" rx="1" fill="#F0B01E"/></svg>
       </div>
       <div>
         <h1>같이타요<span class="proto">프로토타입</span></h1>
-        <p>세명대 · 제천 택시 동승 예약 <span class="mode" id="mode"><i></i><span id="mode-text">불러오는 중</span></span></p>
+        <p>세명대 · 제천 택시 동승 예약</p>
       </div>
     </div>
-    <button type="button" class="menu-btn" id="menu-btn" aria-label="마이페이지 열기" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>마이페이지</span></button>
+    <span class="mode" id="mode"><i></i><span id="mode-text">불러오는 중</span></span>
   </header>
 
-  <button type="button" class="hero" id="hero" hidden>
-    <span class="hero-top"><span class="hero-lbl" id="hero-lbl"></span><span class="hero-when" id="hero-when"></span></span>
-    <span class="hero-main"><b class="hero-time num" id="hero-time"></b><span class="hero-route" id="hero-route"></span><span class="hero-go" aria-hidden="true">›</span></span>
-  </button>
+  <section class="summary" aria-label="요약">
+    <div><span class="lbl">모집 중인 방</span><span class="big num" id="s-open">–<small>개</small></span></div>
+    <button type="button" class="s-next" id="s-next"><span class="lbl">곧 출발</span><span class="big num" id="s-next-t">–</span><span class="sn-route" id="s-next-r"></span></button>
+  </section>
 
 
 
   <div class="banner" id="banner" hidden></div>
 
 
-  <section class="todo" id="todo" aria-labelledby="todo-h" hidden>
-    <h2 class="sec-h" id="todo-h">지금 할 일</h2>
-    <div class="list" id="todo-list"></div>
-  </section>
+  <nav class="filters" aria-label="방 걸러 보기">
+    <button class="chip" data-f="all" aria-pressed="true">전체</button>
+    <button class="chip" data-f="from" aria-pressed="false">세명대에서 출발</button>
+    <button class="chip" data-f="to" aria-pressed="false">세명대로 가기</button>
+  </nav>
 
   <section class="qs" id="qs" aria-label="지난 탑승 한 줄 설문" hidden></section>
-
-  <section class="rsec" id="rsec" aria-labelledby="rsec-h">
-    <h2 class="sec-h" id="rsec-h">모집 중인 방 <span class="rcount num" id="rcount"></span></h2>
-    <nav class="filters" aria-label="방 걸러 보기">
-      <button class="chip" data-f="all" aria-pressed="true">전체</button>
-      <button class="chip" data-f="from" aria-pressed="false">세명대에서 출발</button>
-      <button class="chip" data-f="to" aria-pressed="false">세명대로 가기</button>
-    </nav>
-    <main class="list rbox" id="list" aria-live="polite" tabindex="0" aria-label="모집 중인 방 목록 (위아래로 밀어서 보기)"></main>
-    <p class="rbox-hint" id="rbox-hint" hidden>목록 안에서 위아래로 밀어 더 볼 수 있어요</p>
-  </section>
+  <main class="list" id="list" aria-live="polite"></main>
   <button type="button" class="backbtn" id="stats-back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>방 목록으로</button>
   <section class="stats" id="stats" aria-label="이용 통계" hidden></section>
   <section class="admin" id="admin" aria-label="관리자 페이지" hidden></section>
@@ -1284,13 +1259,13 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const chev = h("span", { class: "rc-chev" }); chev.innerHTML = CHEV_SVG;
       return h("article", { class: "ride compact" + (rider ? " mine" : "") + (state.flash === r.key ? " flash" : ""), "data-key": r.key },
         h("button", { type: "button", class: "rc-head", "aria-expanded": "false", onclick: toggle, "aria-label": `${cardDay(r.departAt)} ${hhmm(r.departAt)} ${r.from}에서 ${r.to} 방 펼치기` },
-          h("span", { class: "rc-time" }, h("span", { class: "clock-s num", text: hhmm(r.departAt) }), (ABS_DATE || dayLabel(r.departAt) !== "오늘") ? h("small", { text: cardDay(r.departAt) }) : null),
+          h("span", { class: "rc-time" }, h("span", { class: "clock-s num", text: hhmm(r.departAt) }), h("small", { text: cardDay(r.departAt) })),
           h("span", { class: "rc-route" },
             h("span", { class: "rc-stop from" }, h("i", { "aria-hidden": "true" }), h("b", { text: r.from || "출발지" })),
             h("span", { class: "rc-stop to" }, h("i", { "aria-hidden": "true" }), h("b", { text: r.to || "도착지" }))),
           h("span", { class: "rc-side" },
             h("span", { class: "rc-meta" }, led,
-              h("small", { text: isHost ? "내 방" : rider ? "참여 중" : waitingMe ? "대기 중" : fare ? `만석 시 ${won(perHead(fare, seats))}원` : "" })),
+              h("small", { text: isHost ? "내 방" : rider ? "참여 중" : waitingMe ? "대기 중" : fare ? `1인 ~${won(perHead(fare, seats))}원` : "" })),
             chev)));
     }
 
@@ -1570,6 +1545,26 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           h("div", null, h("span", { text: "방장으로 운행" }), h("b", { class: "num", text: w.hosted + "번" }))));
     } else rec.hidden = true;
 
+    // Summary
+    const active = rides.filter(r => !isPast(r) && Date.now() < r.departAt);
+    const counts = active.map(r => [r, people(r)]);
+    const open = counts.filter(([, p]) => p.riders.length < p.seats).length;
+    setKids($("s-open"), state.mode === "loading" ? "–" : String(open), h("small", { text: "개" }));
+    // 곧 출발: 빈자리가 있는 방 중 가장 먼저 출발하는 방 (누르면 그 방으로)
+    const next = counts.filter(([, p]) => p.riders.length < p.seats).map(([r]) => r).sort((a, b) => a.departAt - b.departAt)[0] || null;
+    state.nextRide = next ? next.key : null;
+    if (state.mode === "loading") { setKids($("s-next-t"), "–"); setKids($("s-next-r")); }
+    else if (next) {
+      const dl = dayLabel(next.departAt);
+      setKids($("s-next-t"), hhmm(next.departAt), dl !== "오늘" ? h("small", { text: " " + dl }) : null);
+      $("s-next-r").className = "sn-route"; $("s-next-r").textContent = `${next.from} → ${next.to}`;
+      $("s-next").setAttribute("aria-label", `곧 출발하는 방: ${dl} ${hhmm(next.departAt)} ${next.from}에서 ${next.to}. 눌러서 보기`);
+    } else {
+      setKids($("s-next-t"), "없음");
+      $("s-next-r").className = "sn-route sn-none"; $("s-next-r").textContent = "첫 방 만들기 ›";
+      $("s-next").setAttribute("aria-label", "열린 방이 없어요. 눌러서 방 만들기");
+    }
+
     document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.f === state.filter)));
     const f = state.filter;
     const pass = r => f === "all" ? true : f === "from" ? onCampus(r, "from") : f === "to" ? onCampus(r, "to")
@@ -1581,11 +1576,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const top = r => needsMe(r) || (mineR(r) && Date.now() >= r.departAt && inCheckinWindow(r) && !(VOTE_ALL && voteOf(r, state.me)));
     const urgent = sorted.filter(top);
     for (const r of urgent) openOnce(r.key);
-    const now = sorted.filter(r => !top(r) && Date.now() < r.departAt && pass(r));   // the scroll box
-    // 지금 할 일 (도착 체크·탑승 확인 등): 목록 박스 위에 펼친 채로
-    $("todo").hidden = !urgent.length || state.mode === "loading";
-    setKids($("todo-list"), ...urgent.map(rideCard));
-    $("rcount").textContent = state.mode === "loading" ? "" : `${now.length}개`;
+    const now = [...urgent, ...sorted.filter(r => !top(r) && Date.now() < r.departAt && pass(r))];
     // Departed rides leave the list after that; only my own show up, folded, under "내 지난 탑승".
     const past = sorted.filter(r => !top(r) && Date.now() >= r.departAt && mineR(r)).reverse().slice(0, 10);
     renderQuickSurvey(sorted);
@@ -1599,34 +1590,6 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         h("p", { text: "제천역 가는 길, 혼자 타지 말고 방을 열어 보세요. 4명이 타면 택시비가 4분의 1이 돼요." }),
         state.canWrite && !isBlocked() ? h("button", { class: "btn primary", type: "button", onclick: openSheet, text: "첫 방 만들기" }) : null));
     } else setKids(list, ...now.map(rideCard));
-    requestAnimationFrame(() => { $("rbox-hint").hidden = !(list.scrollHeight > list.clientHeight + 8); });
-
-    // 맨 위 카드: 내가 약속한 방(참여·대기·내 방 중 가장 먼저 출발) → 없으면 곧 출발하는 방 → 없으면 첫 방 만들기
-    const hero = $("hero");
-    if (state.mode === "loading") hero.hidden = true;
-    else {
-      const upcoming = sorted.filter(r => Date.now() < r.departAt && !top(r));
-      const isMine = r => { const p = people(r); return !!state.me && (p.riders.includes(state.me) || p.waiting.includes(state.me)); };
-      const mineNext = upcoming.find(isMine);
-      const openNext = upcoming.find(r => { const p = people(r); return p.riders.length < p.seats; });
-      const hr = mineNext || openNext || null;
-      state.nextRide = hr ? hr.key : null;
-      hero.hidden = false;
-      hero.className = "hero" + (mineNext ? " mine" : hr ? "" : " none") + (hr && hr.departAt - Date.now() < HOUR ? " soon" : "");
-      if (hr) {
-        const dl = dayLabel(hr.departAt), p = people(hr);
-        const role = mineNext ? (hr.host === state.me ? " · 내 방" : p.waiting.includes(state.me) ? " · 대기 중" : "") : "";
-        $("hero-lbl").textContent = (mineNext ? "내가 약속한 방" : "곧 출발하는 방") + role;
-        $("hero-when").textContent = (dl !== "오늘" ? dl + " · " : "") + relLabel(hr.departAt);
-        $("hero-time").textContent = hhmm(hr.departAt);
-        $("hero-route").textContent = `${hr.from} → ${hr.to}`;
-        hero.setAttribute("aria-label", `${$("hero-lbl").textContent}: ${dl} ${hhmm(hr.departAt)} ${hr.from}에서 ${hr.to}. 눌러서 보기`);
-      } else {
-        $("hero-lbl").textContent = "아직 모집 중인 방이 없어요"; $("hero-when").textContent = "";
-        $("hero-time").textContent = ""; $("hero-route").textContent = "첫 방을 만들어 보세요";
-        hero.setAttribute("aria-label", "모집 중인 방이 없어요. 눌러서 방 만들기");
-      }
-    }
 
     const pastBox = $("past");
     if (past.length) {
@@ -1641,7 +1604,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (state.adminApp && state.isAdmin && !state.adminAppOpened) { state.adminAppOpened = true; state.view = "admin"; }
     if (state.view === "admin" && !state.isAdmin) state.view = "rides";
     const statsView = state.view === "stats", adminView = state.view === "admin", other = statsView || adminView;
-    for (const el of [$("rsec"), $("qs"), $("hero"), $("todo")]) if (other) el.hidden = true; else if (el.id === "rsec") el.hidden = false;
+    for (const el of [document.querySelector(".filters"), $("list"), $("qs")]) if (other) el.hidden = true; else if (el.id !== "qs") el.hidden = false;
     $("stats-back").hidden = !other;
     if (other) $("fab").hidden = true;
     $("stats").hidden = !statsView;
@@ -2507,16 +2470,12 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
   // ?ride=<key> opens that ride once the data is in.
   state.focusRide = (() => { try { return new URLSearchParams(location.search).get("ride"); } catch (_) { return null; } })();
-  $("hero").addEventListener("click", () => {
+  $("s-next").addEventListener("click", () => {
     const key = state.nextRide;
     if (!key) return openSheet();
     state.view = "rides"; state.filter = "all"; state.open.add(key); state.flash = key;
     render();
-    setTimeout(() => {
-      const el = document.querySelector(`#list article.ride[data-key="${CSS.escape(key)}"]`); if (!el) return;
-      const box = $("list"); box.scrollTo({ top: el.offsetTop - box.offsetTop - 8, behavior: "smooth" });   // inside the box
-      $("rsec").scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 60);
+    setTimeout(() => { const el = document.querySelector(`#list article.ride[data-key="${CSS.escape(key)}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
     setTimeout(() => { state.flash = null; }, 3500);
   });
   function applyFocus() {
