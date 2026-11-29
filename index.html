@@ -103,6 +103,18 @@ button { cursor: pointer; }
 .record.blocked { box-shadow: var(--shadow), inset 0 0 0 2px var(--led); }
 
 .rule { font-size: 12px; color: var(--muted); margin-top: -6px; }
+.stepper { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.stepper li { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepper li i { display: block; height: 5px; border-radius: 999px; background: var(--line); }
+.stepper li.done i { background: var(--ok); } .stepper li.done { color: var(--ink); }
+.stepper li.now i { background: var(--accent); } .stepper li.now { color: var(--ink); font-weight: 800; }
+.stepper li.bad i { background: var(--led); } .stepper li.bad { color: var(--led); }
+.rule.ok { color: var(--ok); font-weight: 600; }
+.qsurvey { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.qsurvey .qq { font-size: 13.5px; font-weight: 700; }
+.qbtns { display: flex; gap: 6px; align-items: center; }
+.qbtns button { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.qbtns .qx { padding: 7px 10px; color: var(--muted); }
 .settle { border: 1.5px dashed var(--accent); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
 .settle h3 { margin: 0; font-size: 14.5px; }
 .settle p { margin: 0; font-size: 12.5px; color: var(--muted); }
@@ -434,8 +446,8 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
         <button type="button" role="tab" id="tab-rider" aria-selected="false" aria-controls="pane-rider">같이 타는 사람</button>
       </div>
 
-      <ol class="steps tl" id="pane-host" role="tabpanel" aria-labelledby="tab-host"><li><span class="when">먼저</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><div><b>카톡 오픈채팅방 만들기</b><span>링크를 복사해 두세요</span><details class="mini"><summary>오픈채팅방 만드는 법</summary><p>카카오톡 채팅 탭 → 오른쪽 위 말풍선+ → 오픈채팅 → 그룹 채팅방 만들기 → 방 메뉴에서 공유 → 링크 복사</p></details></div></li><li><span class="when">지금</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><b>'방 만들기' 누르기</b><span>경로·시간·인원 고르고 링크 붙여 넣기</span></div></li><li><span class="when">모이면</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>만날 곳 다시 알리기</b><span>오픈채팅에서 한 번 더</span></div></li><li><span class="when">20분 전</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>'도착했어요' 누르기</b><span>만나는 곳에 도착하면</span></div></li><li><span class="when">출발 후</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l3 10 3-8 2 0 3 8 3-10"/><path d="M3 11h18M3 14h18"/></svg></span><div><b>탑승 확인 + 택시비 받기</b><span>1인분은 앱이 계산해 줘요</span></div></li></ol>
-      <ol class="steps tl" id="pane-rider" role="tabpanel" aria-labelledby="tab-rider" hidden><li><span class="when">지금</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span><div><b>방 고르고 '같이 타기'</b><span>방향·시간이 맞는 방으로</span></div></li><li><span class="when">바로</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><div><b>오픈채팅 들어가서 인사</b><span>버튼은 참여한 사람에게만 보여요</span></div></li><li><span class="when">10분 전까지</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg></span><div><b>못 가면 '나가기'</b><span>10분 전부터는 잠겨요</span></div></li><li><span class="when">20분 전</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>도착하면 '도착했어요'</b><span>안 누르면 노쇼가 될 수 있어요</span></div></li><li><span class="when">출발 후</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span><div><b>탑승 확인 + 1인분 송금</b><span>잘못 찍히면 24시간 안에 이의 제기</span></div></li></ol>
+      <ol class="steps tl" id="pane-host" role="tabpanel" aria-labelledby="tab-host"><li><span class="when">먼저</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><div><b>카톡 오픈채팅방 만들기</b><span>링크를 복사해 두세요</span><details class="mini"><summary>오픈채팅방 만드는 법</summary><p>카카오톡 채팅 탭 → 오른쪽 위 말풍선+ → 오픈채팅 → 그룹 채팅방 만들기 → 방 메뉴에서 공유 → 링크 복사</p></details></div></li><li><span class="when">지금</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><b>'방 만들기' 누르기</b><span>경로·시간·인원 고르고 링크 붙여 넣기</span></div></li><li><span class="when">모이면</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>만날 곳 다시 알리기</b><span>오픈채팅에서 한 번 더</span></div></li><li><span class="when">20분 전</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>'도착했어요' 누르기</b><span>만나는 곳에 도착하면</span></div></li><li><span class="when">출발 후</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l3 10 3-8 2 0 3 8 3-10"/><path d="M3 11h18M3 14h18"/></svg></span><div><b>택시비 받기</b><span>다 같이 도착 체크했으면 끝. 안 온 사람만 '안 왔어요'</span></div></li></ol>
+      <ol class="steps tl" id="pane-rider" role="tabpanel" aria-labelledby="tab-rider" hidden><li><span class="when">지금</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span><div><b>방 고르고 '같이 타기'</b><span>방향·시간이 맞는 방으로</span></div></li><li><span class="when">바로</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><div><b>오픈채팅 들어가서 인사</b><span>버튼은 참여한 사람에게만 보여요</span></div></li><li><span class="when">10분 전까지</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg></span><div><b>못 가면 '나가기'</b><span>10분 전부터는 잠겨요</span></div></li><li><span class="when">20분 전</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>도착하면 '도착했어요'</b><span>안 누르면 노쇼가 될 수 있어요</span></div></li><li><span class="when">출발 후</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span><div><b>1인분 송금하면 끝</b><span>체크 안 한 사람이 있을 때만 '탔어요/안 왔어요'</span></div></li></ol>
       <ul class="rules4" aria-label="같이 탈 때 지켜 주세요"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>늦으면 미리 말하기</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg><span>노쇼 2번이면 정지</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>번호·주소는 비밀</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>밤엔 밝은 곳에서</span></li></ul>
     </div>
   </details>
@@ -718,14 +730,15 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const { riders } = people(r);
     const res = {};
     if (Date.now() < r.departAt) return res;
+    // Checked in = rode. Only people who never checked in are decided by the others' one-tap reports.
     const voters = riders.filter(id => checkinOf(r, id) != null && voteOf(r, id));
     for (const x of riders) {
+      if (checkinOf(r, x) != null) { res[x] = "present"; continue; }
       const others = voters.filter(v => v !== x);
-      const against = others.filter(v => voteOf(r, v).includes(x)).length;
-      const majority = others.length > 0 && against * 2 > others.length;
-      if (checkinOf(r, x) != null) res[x] = majority ? "dispute" : "present";
-      else if (majority) res[x] = objectedOn(r, x) ? "dispute" : "noshow";
-      else res[x] = others.length ? "present" : "unknown";
+      const against = others.filter(v => voteOf(r, v).includes(x)).length, vouch = others.length - against;
+      if (others.length && against * 2 > others.length) res[x] = objectedOn(r, x) ? "dispute" : "noshow";
+      else if (vouch > 0) res[x] = "present";
+      else res[x] = "unknown";
     }
     return res;
   }
@@ -791,7 +804,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const { riders } = people(r);
     if (!state.me || !riders.includes(state.me) || riders.length < 2) return false;
     if (inCheckinWindow(r) && checkinOf(r, state.me) == null) return true;
-    if (inVoteWindow(r) && checkinOf(r, state.me) != null && !voteOf(r, state.me)) return true;
+    if (inVoteWindow(r) && checkinOf(r, state.me) != null && !voteOf(r, state.me) && riders.some(id => id !== state.me && checkinOf(r, id) == null)) return true;
     if (inVoteWindow(r) && verdict(r)[state.me] === "noshow") return true;
     if (needsSurvey(r)) return true;
     return false;
@@ -805,7 +818,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (!riders.includes(me) || riders.length < 2) return false;
     if (Date.now() < r.departAt || Date.now() > r.departAt + SURVEY_UNTIL) return false;
     if (surveyOf(r, me)) return false;
-    return !!voteOf(r, me) || Date.now() > r.departAt + CHECKIN_UNTIL;
+    return checkinOf(r, me) != null || Date.now() > r.departAt + CHECKIN_UNTIL;
   }
   const isPast = r => r.departAt < Date.now() - PAST_MS;
 
@@ -935,9 +948,9 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const canAct = state.canWrite && me && state.mode !== "loading";
 
     let led;
-    if (needsSurvey(r)) led = h("span", { class: "led", text: "한 줄 설문" });
-    else if (rider && inCheckinWindow(r) && myIn == null) led = h("span", { class: "led", text: "도착 체크" });
-    else if (rider && inVoteWindow(r) && myIn != null && !voteOf(r, me)) led = h("span", { class: "led", text: "탑승 확인" });
+    const unchecked = rider && started ? riders.filter(id => id !== me && checkinOf(r, id) == null) : [];
+    if (rider && inCheckinWindow(r) && myIn == null) led = h("span", { class: "led", text: "도착 체크" });
+    else if (rider && n >= 2 && inVoteWindow(r) && myIn != null && unchecked.length && !voteOf(r, me)) led = h("span", { class: "led", text: "탑승 확인" });
     else if (started) led = h("span", { class: "led full", text: past ? "지난 방" : "출발함" });
     else led = left ? h("span", { class: "led", text: `빈자리 ${left}` }) : h("span", { class: "led full", text: "만석" });
 
@@ -975,60 +988,52 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const chatRow = hasChat && (rider || isHost) && Date.now() <= r.departAt + CHECKIN_UNTIL
       ? h("div", { class: "actions" }, chatBtn(r.chat)) : null;
 
-    if (needsSurvey(r)) {
-      const sd = state.sdraft[r.key] || (state.sdraft[r.key] = { again: null, issues: new Set(), note: "" });
-      const AG = [["yes", "네, 또 탈래요"], ["maybe", "글쎄요"], ["no", "아니요"]];
-      const ISS = [["meet", "만나기 어려웠어요"], ["wait", "기다림이 길었어요"], ["pay", "정산이 번거로웠어요"], ["noshow", "안 온 사람이 있었어요"], ["contact", "연락이 잘 안 됐어요"], ["none", "없었어요"]];
-      const note = h("input", { class: "input", id: "note-" + r.rid, maxlength: "80", placeholder: "한 줄 의견 (선택)", "data-keep": "1", "aria-label": "한 줄 의견" });
-      note.value = sd.note;
-      note.addEventListener("input", () => { sd.note = note.value; });
-      note.addEventListener("blur", () => { if (pendingRender) render(); });
-      panel = h("div", { class: "survey" },
-        h("h3", { text: "이번 동승 어땠어요?" }),
-        h("div", null, h("div", { class: "q", text: "다음에도 같이타요로 탈래요?" }),
-          h("div", { class: "choices" }, AG.map(([v, t]) => h("button", { type: "button", "aria-pressed": String(sd.again === v), onclick: () => { sd.again = v; render(); }, text: t })))),
-        h("div", null, h("div", { class: "q", text: "불편했던 점 (여러 개 골라도 돼요)" }),
-          h("div", { class: "choices" }, ISS.map(([v, t]) => h("button", { type: "button", "aria-pressed": String(sd.issues.has(v)), onclick: () => {
-            if (v === "none") { sd.issues = new Set(sd.issues.has("none") ? [] : ["none"]); }
-            else { sd.issues.delete("none"); sd.issues.has(v) ? sd.issues.delete(v) : sd.issues.add(v); }
-            render(); }, text: t })))),
-        note);
-      actions.append(
-        h("button", { class: "btn primary", type: "button", disabled: busy || !canAct || !sd.again, onclick: () => sendSurvey(r, false), text: sd.again ? "보내기" : "또 탈지 먼저 골라 주세요" }),
-        h("button", { class: "btn ghost", type: "button", disabled: busy || !canAct, onclick: () => sendSurvey(r, true), text: "건너뛰기" }));
-      rule = h("p", { class: "rule", text: "답은 이름 없이 이용 통계에만 모여요. 리빙랩 개선에 쓰여요." });
-    } else if (rider && n >= 2 && started && Date.now() <= r.departAt + VOTE_UNTIL) {
-      // Status of everyone, plus my check-in / vote / objection.
-      const draft = state.draft[r.key] || (state.draft[r.key] = new Set(voteOf(r, me) || []));
-      const mayVote = myIn != null;
-      const rows = riders.map(id => {
-        const st = v[id] || "unknown", inn = checkinOf(r, id) != null;
-        const right = id !== me && mayVote
-          ? h("span", { class: "toggle", role: "group", "aria-label": nameOf(id) + " 탑승 여부" },
-              h("button", { type: "button", class: "ok", "aria-pressed": String(!draft.has(id)), onclick: () => { draft.delete(id); render(); }, text: "탔어요" }),
-              h("button", { type: "button", class: "no", "aria-pressed": String(draft.has(id)), onclick: () => { draft.add(id); render(); }, text: "안 왔어요" }))
-          : h("span", { class: "st st-" + st, text: STATUS_TEXT[st] });
-        return h("div", { class: "settle-row" },
-          h("span", { class: "nm" }, seatEl(id), h("span", { class: "nmtx" }, h("span", { text: nameOf(id) }), h("small", { class: inn ? "in" : "out", text: inn ? "도착 체크함" : "도착 체크 안 함" }))),
-          right);
-      });
-      const voted = !!voteOf(r, me);
-      panel = h("div", { class: "settle" },
-        h("h3", { text: mayVote ? (voted ? "내 탑승 확인 (바꿀 수 있어요)" : "다 같이 탔나요?") : "탑승 확인" }),
-        h("p", { text: mayVote
-          ? "도착 체크한 사람들의 과반이 '안 왔어요'를 골라야 노쇼가 돼요. 도착 체크한 사람은 노쇼가 아니라 분쟁으로 남아요."
-          : inCheckinWindow(r) ? "먼저 도착 체크를 해야 다른 사람의 탑승을 확인할 수 있어요." : "도착 체크를 하지 않아 투표할 수 없어요." }),
-        rows);
-      if (inCheckinWindow(r) && myIn == null)
+    // Progress: 참여 → 도착 → 완료 (only for people in the ride)
+    const stepper = rider ? (() => {
+      const done2 = myIn != null, mine = v[me];
+      const allIn = n >= 2 && riders.every(id => checkinOf(r, id) != null);
+      const done3 = mine === "present" || allIn;
+      const st = [["참여", true], ["도착", done2], [mine === "noshow" ? "노쇼" : mine === "dispute" ? "분쟁" : "완료", done3 || mine === "noshow" || mine === "dispute"]];
+      const cur = st.findIndex(x => !x[1]);
+      return h("ol", { class: "stepper", "aria-label": "진행 단계" }, st.map(([t, d], i) =>
+        h("li", { class: (d ? "done" : i === cur ? "now" : "") + (t === "노쇼" ? " bad" : ""), "aria-current": i === cur ? "step" : null }, h("i", { "aria-hidden": "true" }), h("span", { text: t }))));
+    })() : null;
+
+    // One-tap survey once the ride is over
+    const AG = [["yes", "또 탈래요"], ["maybe", "글쎄요"], ["no", "아니요"]];
+    const surveyRow = needsSurvey(r) ? h("div", { class: "qsurvey" },
+      h("span", { class: "qq", text: "다음에도 같이타요로 탈래요?" }),
+      h("div", { class: "qbtns" }, AG.map(([val, t]) => h("button", { type: "button", disabled: busy || !canAct, onclick: () => { state.sdraft[r.key] = { again: val, issues: new Set(), note: "" }; sendSurvey(r, false); }, text: t })),
+        h("button", { type: "button", class: "qx", "aria-label": "설문 건너뛰기", disabled: busy || !canAct, onclick: () => sendSurvey(r, true), text: "×" }))) : null;
+
+    if (rider && n >= 2 && started && Date.now() <= r.departAt + VOTE_UNTIL) {
+      if (myIn == null && inCheckinWindow(r))
         actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => checkIn(r), text: busy ? "처리 중…" : "도착했어요" }));
-      else if (mayVote)
-        actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => submitVote(r),
-          text: busy ? "처리 중…" : (draft.size ? `안 온 사람 ${draft.size}명으로 제출` : "모두 탔어요 · 제출") + (voted ? " (다시)" : "") }));
+      else if (myIn != null && unchecked.length) {
+        // Only people who did not check in need a word from the others. Each tap saves right away.
+        const mineVote = voteOf(r, me);
+        const rows = unchecked.map(id => {
+          const said = mineVote ? (mineVote.includes(id) ? "no" : "ok") : null;
+          const tap = absent => { const set = new Set(mineVote || []); absent ? set.add(id) : set.delete(id); state.draft[r.key] = set; submitVote(r); };
+          return h("div", { class: "settle-row" },
+            h("span", { class: "nm" }, seatEl(id), h("span", { class: "nmtx" }, h("span", { text: nameOf(id) }), h("small", { class: "out", text: "도착 체크 안 함" }))),
+            h("span", { class: "toggle", role: "group", "aria-label": nameOf(id) + " 탑승 여부" },
+              h("button", { type: "button", class: "ok", "aria-pressed": String(said === "ok"), disabled: busy || !canAct, onclick: () => tap(false), text: "탔어요" }),
+              h("button", { type: "button", class: "no", "aria-pressed": String(said === "no"), disabled: busy || !canAct, onclick: () => tap(true), text: "안 왔어요" })));
+        });
+        panel = h("div", { class: "settle" },
+          h("h3", { text: unchecked.length === 1 ? `${nameOf(unchecked[0])}님이 도착 체크를 안 했어요` : `${unchecked.length}명이 도착 체크를 안 했어요` }),
+          h("p", { text: "같이 탔는지만 골라 주세요. 누르면 바로 저장돼요." }), rows);
+      }
       if (v[me] === "noshow" && !objectedOn(r, me)) {
         const cooled = Date.now() - lastObjection(me) > OBJECTION_COOLDOWN;
         actions.append(h("button", { class: "btn ghost", type: "button", disabled: busy || !canAct || !cooled, onclick: () => object(r),
           text: cooled ? "이의 제기" : "이의 제기는 30일에 1번" }));
-        rule = h("p", { class: "rule", text: "다른 사람들이 '안 왔어요'로 골랐어요. 실제로 탔다면 24시간 안에 이의를 내면 노쇼 대신 분쟁으로 남아요." });
+        rule = h("p", { class: "rule", text: "같이 탄 사람들이 '안 왔어요'로 골랐어요. 실제로 탔다면 24시간 안에 이의를 내면 노쇼 대신 분쟁으로 남아요." });
+      } else if (myIn == null && !inCheckinWindow(r)) {
+        rule = h("p", { class: "rule", text: "도착 체크를 하지 않았어요. 같이 탄 사람이 '탔어요'를 눌러 주면 탑승으로 기록돼요." });
+      } else if (myIn != null && !unchecked.length) {
+        rule = h("p", { class: "rule ok", text: "모두 도착 체크했어요. 탑승 완료! 택시비는 1인분씩 방장에게 보내 주세요." });
       }
     } else if (state.confirmDel === r.key) {
       actions.append(
@@ -1060,7 +1065,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
     }
 
     return h("article", { class: "ride" + (rider ? " mine" : "") + (past && !needsMe(r) ? " past" : "") },
-      top, route, meter, meet, ppl, panel, chatRow, actions.childElementCount ? actions : null, rule);
+      top, route, stepper, meter, meet, ppl, panel, chatRow, actions.childElementCount ? actions : null, rule, surveyRow);
   }
 
   let pendingRender = false;
@@ -1331,7 +1336,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const doc = myDoc("checkins"); doc.at = isObj(doc.at) ? doc.at : {}; doc.obj = isObj(doc.obj) ? doc.obj : {};
       doc.at[r.key] = Date.now();
       await writeMine("checkins", doc);
-    }, "도착을 기록했어요. 출발 뒤에 같이 탄 사람을 확인해 주세요.");
+    }, "도착을 기록했어요. 다 같이 체크하면 그걸로 끝이에요.");
   }
   function submitVote(r) {
     if (checkinOf(r, state.me) == null) return toast("도착 체크를 한 사람만 투표할 수 있어요.");
@@ -1342,7 +1347,7 @@ a.stop::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const doc = myDoc("votes"); doc.list = pruneOld(isObj(doc.list) ? doc.list : {}, rideByKey());
       doc.list[r.key] = absent;
       await writeMine("votes", doc);
-    }, absent.length ? `제출했어요. 다른 사람들의 과반도 같다면 ${absent.length}명이 노쇼로 기록돼요.` : "제출했어요. 모두 탄 것으로 기록했어요.");
+    }, absent.length ? "저장했어요. 같이 탄 사람들의 과반도 같다면 노쇼로 기록돼요." : "저장했어요.");
   }
   function object(r) {
     if (!inVoteWindow(r)) return toast("이의 제기는 출발 뒤 24시간 안에만 할 수 있어요.");
