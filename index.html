@@ -408,6 +408,14 @@ details.past-box .list { margin-top: 8px; }
 .rp-reasons input { width: 18px; height: 18px; accent-color: var(--led); }
 .rp-reasons label:has(input:checked) { border-color: var(--led); background: color-mix(in srgb, var(--led) 8%, transparent); }
 .rp-note { font-size: 12.5px !important; color: var(--muted); }
+#report-text { font: inherit; font-size: 15px; resize: vertical; }
+.rp-lab { font-size: 13px; color: var(--muted); } .rp-lab b { color: var(--led); font-weight: 600; }
+.rp-count { font-size: 12px !important; color: var(--muted); text-align: right; margin-top: -6px !important; }
+.rp-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; cursor: pointer; } .rp-check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--led); }
+.rdet { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); font-size: 12.5px; }
+.rdet dt { color: var(--muted); } .rdet dd { margin: 0; font-weight: 600; }
+.rtext { white-space: pre-wrap; padding: 8px 10px; border-left: 3px solid var(--led); background: color-mix(in srgb, var(--led) 6%, transparent); border-radius: 0 8px 8px 0; }
+.rpen { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 12.5px; } .rpen > span { color: var(--muted); margin-right: 2px; }
 .ride.flash { animation: flash 1.6s ease-out 2; }
 @keyframes flash { 0%, 100% { box-shadow: var(--shadow); } 30% { box-shadow: 0 0 0 4px var(--blue), var(--shadow); } }
 .admin { display: flex; flex-direction: column; gap: 12px; }
@@ -783,7 +791,10 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       <label><input type="radio" name="rp" value="safety"><span>안전이 걱정돼요</span></label>
       <label><input type="radio" name="rp" value="etc"><span>기타</span></label>
     </fieldset>
-    <textarea class="input" id="report-text" maxlength="300" rows="3" placeholder="무슨 일이 있었는지 적어 주세요 (선택)"></textarea>
+    <label class="rp-lab" for="report-text">무슨 일이 있었나요? <b>(필수, 10자 이상)</b></label>
+    <textarea class="input" id="report-text" maxlength="500" rows="5" placeholder="언제·어디서·무슨 일이 있었는지 자세히 적어 주세요.&#10;예) 12/1 오후 5시 정문에서 10분 기다렸는데 연락 없이 안 왔어요. 오픈채팅에도 답이 없었어요."></textarea>
+    <p class="rp-count" id="report-count">0 / 500</p>
+    <label class="rp-check"><input type="checkbox" id="report-proof"><span>오픈채팅 대화 캡처 등 증거가 있어요 (운영자가 요청하면 보내 주세요)</span></label>
     <p class="rp-note">신고 내용은 운영자만 봐요. 누가 신고했는지 상대에게 알려지지 않아요. 위급한 상황이면 112에 먼저 연락해 주세요.</p>
     <div class="row"><button type="button" class="btn ghost" id="report-no">취소</button><button type="submit" class="btn danger-fill" id="report-yes">신고하기</button></div>
   </form>
@@ -871,7 +882,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     mode: "loading", me: null, canWrite: true, filter: "all",
     profiles: {}, busy: new Set(), confirmDel: null, draft: {}, revote: new Set(), open: new Set(), peek: null,
     adminApp: /[?&]admin=1/.test(location.search),
-    admin: { bans: {}, hidden: {}, resolved: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
+    admin: { bans: {}, hidden: {}, resolved: {}, penalty: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
     data: { rides: {}, joins: {}, checkins: {}, votes: {}, surveys: {} },
     view: "rides", sdraft: {},
     backend: null, signedIn: false, account: "", browsing: false,
@@ -1013,6 +1024,11 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         if (v[id] === "present") { e.temp += TEMP_RIDE + (id === r.host ? TEMP_HOST : 0); e.rides++; }
         else if (v[id] === "noshow") { e.temp += TEMP_NOSHOW; e.noshow++; }
       }
+    }
+    // 운영자가 신고를 보고 깎은 온도 (admin/state.penalty[신고id] = { u, d, at })
+    for (const p of Object.values(state.admin.penalty || {})) if (isObj(p) && typeof p.u === "string" && Number.isFinite(p.d)) {
+      const e = t[p.u] || (t[p.u] = { temp: TEMP_BASE, rides: 0, noshow: 0 });
+      e.temp += p.d; e.penalty = (e.penalty || 0) + p.d;
     }
     for (const e of Object.values(t)) e.temp = Math.round(Math.min(99, Math.max(0, e.temp)) * 10) / 10;
     return t;
@@ -1199,7 +1215,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const ico = d => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = d; return s; };
     return h("div", { class: "cardfoot" },
       h("button", { type: "button", class: "share", onclick: () => shareRide(r) }, ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'), "공유하기"),
-      isHost ? null : h("button", { type: "button", onclick: () => openReport({ type: "ride", rideKey: r.key, userId: r.host, label: `${dayLabel(r.departAt)} ${hhmm(r.departAt)} ${r.from} → ${r.to}` }) },
+      isHost ? null : h("button", { type: "button", onclick: () => openReport({ type: "ride", rideKey: r.key, userId: r.host, label: `${fmtDT(r.departAt)} ${r.from} → ${r.to}` }) },
         ico('<path d="M5 21V4h11l-1.5 4L16 12H5"/>'), "신고"));
   }
   const CHEV_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -1504,7 +1520,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           return h("div", { class: "temp-row" },
             h("div", { class: "temp-big" }, h("b", { text: tempText(tp.temp) }), h("small", { text: `탑승 온도 · ${tp.rides}번 탔어요` })),
             h("div", { class: "gauge" }, h("div", { class: "bar", role: "img", "aria-label": `탑승 온도 ${tempText(tp.temp)}` }, fill),
-              h("p", { text: "처음은 36.5℃. 같이 타면 +0.5℃, 방장으로 운행하면 +0.2℃ 더, 노쇼는 −5℃예요." })));
+              h("p", { text: "처음은 36.5℃. 같이 타면 +0.5℃, 방장으로 운행하면 +0.2℃ 더, 노쇼는 −5℃예요."
+                + (tp.penalty ? ` 신고 확인으로 운영자가 ${tp.penalty.toFixed(0)}℃ 조정했어요.` : "") })));
         })(),
         h("div", { class: "strikes" }, boxes, h("p", null,
           h("b", { text: `노쇼 ${s.n}회` }),
@@ -2340,10 +2357,27 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     } else if (tab === "rep") {
       body = reps.length ? h("div", { class: "admin" }, reps.map(x => {
         const resolved = !!state.admin.resolved[x.id];
+        // 판단에 쓸 정보: 그 방에서 대상·신고자가 도착 체크/투표를 했는지, 대상의 온도·노쇼·받은 신고 수
+        const r = x.ride ? rideByKey()(x.ride) : null, u = x.user;
+        const vv = r ? verdict(r) : {};
+        const ckTxt = id => !r || !id ? "-" : (checkinOf(r, id) != null ? `도착 체크 ${hhmm(checkinOf(r, id))}` : "도착 체크 안 함");
+        const voteTxt = id => { if (!r || !id) return ""; const vo = voteOf(r, id); return vo ? (vo.includes(u) ? " · 대상을 '안 왔어요'로 투표" : " · 투표함") : ""; };
+        const tu = u ? tempOf(u) : null, gotReports = u ? reps.filter(y => y.user === u).length : 0;
+        const pen = state.admin.penalty[x.id];
+        const det = h("dl", { class: "rdet" },
+          h("dt", { text: "방" }), h("dd", { text: r ? `${fmtDT(r.departAt)} · ${r.from} → ${r.to} · ${people(r).riders.length}명 (방장 ${nm(r.host)})` : (x.label || "(지워진 방)") }),
+          u ? [h("dt", { text: "대상" }), h("dd", { text: `${nm(u)} · ${tempText(tu.temp)} · 탑승 ${tu.rides} · 노쇼 ${tu.noshow} · 받은 신고 ${gotReports}건` })] : null,
+          r && u ? [h("dt", { text: "대상 기록" }), h("dd", { text: ckTxt(u) + voteTxt(u) + (vv[u] ? ` · 판정 ${STATUS_TEXT[vv[u]] || vv[u]}` : "") })] : null,
+          r ? [h("dt", { text: "신고자 기록" }), h("dd", { text: ckTxt(x.by) + voteTxt(x.by) })] : null,
+          h("dt", { text: "증거" }), h("dd", { text: x.proof ? "있다고 함 (오픈채팅 캡처 등 — 신고자에게 요청)" : "없음" }));
+        const penRow = u ? h("div", { class: "rpen" }, h("span", { text: "온도 깎기" }),
+          pen ? [h("b", { text: `${pen.d}℃ 깎음` }), h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["penalty", x.id]), "깎은 온도를 되돌렸어요."), text: "되돌리기" })]
+              : [-1, -3, -5].map(d => h("button", { type: "button", class: "abtn red", onclick: adminAct(() => adminSet(["penalty", x.id], { u, d, at: Date.now() }), `${nm(u)}님 온도를 ${-d}℃ 깎았어요.`), text: `${d}℃` }))) : null;
         return h("div", { class: "rcard" + (resolved ? " done" : "") },
           h("div", { class: "rh" }, h("span", { text: `${fmtDT(x.at)} · 신고자 ${nm(x.by)}${state.priv[x.by] ? " (" + state.priv[x.by].email + ")" : ""}` }), h("span", { text: resolved ? "처리됨" : "미처리" })),
           h("div", null, h("span", { class: "why", text: REPORT_REASONS[x.reason] || "기타" }), ` · ${x.type === "ride" ? "방" : "사람"}: ${x.label || ""}`, x.user ? ` (대상 ${nm(x.user)})` : ""),
-          x.text ? h("div", { text: x.text }) : null,
+          x.text ? h("div", { class: "rtext", text: x.text }) : h("div", { class: "fineprint", text: "(내용 없음)" }),
+          det, penRow,
           h("div", null, hideBtn(x.ride), banBtn(x.user),
             h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["resolved", x.id], resolved ? undefined : Date.now())), text: resolved ? "미처리로 되돌리기" : "처리 완료" })));
       })) : h("p", { class: "empty-s", text: "들어온 신고가 없어요." });
@@ -2431,16 +2465,20 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (state.mode !== "live") return toast("체험 모드에서는 신고가 저장되지 않아요. 로그인하면 신고할 수 있어요.");
     reportCtx = ctx;
     $("report-target").textContent = ctx.type === "ride" ? `신고할 방: ${ctx.label}` : `신고할 사람: ${ctx.label}`;
-    $("report-text").value = ""; document.querySelector('input[name="rp"][value="fake"]').checked = true;
+    $("report-text").value = ""; $("report-count").textContent = "0 / 500"; $("report-proof").checked = false;
+    document.querySelector('input[name="rp"][value="' + (ctx.type === "user" ? "noshow" : "fake") + '"]').checked = true;
     $("report").hidden = false; setTimeout(() => $("report-text").focus(), 30);
   }
   $("report-no").addEventListener("click", () => { $("report").hidden = true; reportCtx = null; });
+  $("report-text").addEventListener("input", () => { $("report-count").textContent = `${$("report-text").value.length} / 500`; });
   $("report-form").addEventListener("submit", async ev => {
     ev.preventDefault(); if (!reportCtx || !fb || !fb.auth.currentUser) return;
     const reason = (document.querySelector('input[name="rp"]:checked') || {}).value || "etc";
+    const text = $("report-text").value.trim();
+    if (text.length < 10) { toast("판단할 수 있게 무슨 일이 있었는지 10자 이상 적어 주세요."); $("report-text").focus(); return; }
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const item = { type: reportCtx.type, ride: reportCtx.rideKey || null, user: reportCtx.userId || null, label: String(reportCtx.label || "").slice(0, 80),
-      reason, text: $("report-text").value.trim().slice(0, 300), at: Date.now() };
+      reason, text: text.slice(0, 500), proof: $("report-proof").checked, at: Date.now() };
     $("report-yes").disabled = true;
     try {
       await fb.F.setDoc(fb.F.doc(fb.fs, "reports", state.me), { list: { [id]: item } }, { merge: true });
@@ -2549,7 +2587,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         .then(() => { if (agreedNow) return saveConsent().then(() => { state.agreedLocal = true; render(); }).catch(() => {}); });
       unsubs.push(F.onSnapshot(F.doc(fb.fs, "admin", "state"), d => {
         const a = d.exists() ? d.data() : {};
-        state.admin = { bans: isObj(a.bans) ? a.bans : {}, hidden: isObj(a.hidden) ? a.hidden : {}, resolved: isObj(a.resolved) ? a.resolved : {} };
+        state.admin = { bans: isObj(a.bans) ? a.bans : {}, hidden: isObj(a.hidden) ? a.hidden : {}, resolved: isObj(a.resolved) ? a.resolved : {}, penalty: isObj(a.penalty) ? a.penalty : {} };
         render();
       }, () => {}));
       // Admin-only data (emails, reports) follows the live admin status.
