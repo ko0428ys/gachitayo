@@ -63,8 +63,8 @@ button { cursor: pointer; }
 .menu-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .d-close svg, .d-link svg, .backbtn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dscrim { position: fixed; inset: 0; background: rgba(10,11,14,.45); z-index: 25; }
-.drawer { position: fixed; top: 0; bottom: 0; right: 0; width: min(88vw, 380px); z-index: 26; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: max(14px, env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; box-shadow: -8px 0 30px rgba(0,0,0,.2); animation: d-in .22s ease-out; }
-@keyframes d-in { from { transform: translateX(100%); } }
+.drawer { position: fixed; top: 0; bottom: 0; left: 0; width: min(88vw, 380px); z-index: 26; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: max(14px, env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; box-shadow: 8px 0 30px rgba(0,0,0,.2); animation: d-in .22s ease-out; }
+@keyframes d-in { from { transform: translateX(-100%); } }
 @media (prefers-reduced-motion: reduce) { .drawer { animation: none; } }
 .d-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 0; }
 .d-head b { font-family: var(--f-display); font-weight: 400; font-size: 24px; }
