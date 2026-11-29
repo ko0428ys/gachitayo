@@ -590,7 +590,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <div id="past"></div>
   </section>
   <button type="button" class="d-link d-admin" id="d-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>관리자 페이지</span><i aria-hidden="true">›</i></button>
-  <button type="button" class="d-link" id="d-stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>이용 통계</span><i aria-hidden="true">›</i></button>
+  <button type="button" class="d-link" id="d-stats" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>이용 통계</span><i aria-hidden="true">›</i></button>
   <details class="guide" id="guide">
     <summary>이용 안내</summary>
     <div class="guide-body">
@@ -1492,7 +1492,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         h("div", { class: "bar-track", "aria-hidden": "true" }, fill));
     }));
   }
-  function renderStats() {
+  function renderStats(target) {
     const rides = allRides();
     const done = rides.filter(r => r.departAt < Date.now() && people(r).riders.length >= 2);
     let trips = 0, saved = 0, noshow = 0, seatsUsed = 0;
@@ -1590,7 +1590,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     out.push(sv);
 
     out.push(h("p", { class: "fineprint", text: "발표 자료에 쓸 때는 기간과 응답 수를 같이 적어 주세요. 아낀 택시비는 예상 택시비 기준이에요." }));
-    setKids($("stats"), ...out);
+    setKids(target || $("stats"), ...out);
   }
 
   // ---------- Actions (each writes only my own documents) ----------
@@ -1667,7 +1667,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       doc.list[r.key] = entry;
       await writeMine("surveys", doc);
       delete state.sdraft[r.key];
-    }, skipped ? "다음에 또 물어볼게요." : "고마워요! 이용 통계에 반영됐어요.");
+    }, skipped ? "다음에 또 물어볼게요." : "고마워요! 서비스를 고치는 데 쓸게요.");
   }
   function removeRide(r) {
     state.confirmDel = null;
@@ -2153,7 +2153,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const box = $("admin"), tab = state.adminTab || "sum";
     const reps = allReports(), open = reps.filter(x => !state.admin.resolved[x.id]);
     const users = userRows(), rides = rideRows();
-    const T = [["sum", "요약"], ["rep", `신고 ${open.length}`], ["users", `사용자 ${users.length}`], ["rides", `이용내역 ${rides.length}`], ["surv", "설문"], ["data", "데이터"]];
+    const T = [["sum", "요약"], ["stats", "이용 통계"], ["rep", `신고 ${open.length}`], ["users", `사용자 ${users.length}`], ["rides", `이용내역 ${rides.length}`], ["surv", "설문"], ["data", "데이터"]];
     const tabs = h("div", { class: "atabs", role: "tablist" }, T.map(([k, t]) => h("button", { type: "button", role: "tab", "aria-selected": String(tab === k), onclick: () => { state.adminTab = k; render(); }, text: t })));
     const nm = id => (state.profiles[id] && state.profiles[id].name) || "(탈퇴/이름 없음)";
     const banBtn = id => id ? (adminBanned(id)
@@ -2170,6 +2170,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         ["만든 방", rides.length], ["모집 중", rides.filter(x => x.status === "모집 중").length], ["탑승 완료", done], ["노쇼 있었던 방", rides.filter(x => x.status === "노쇼 있음").length],
         ["처리 안 한 신고", open.length], ["아낀 택시비 합", won(saved) + "원"]];
       body = h("div", { class: "atiles" }, t.map(([k, v]) => h("div", null, h("span", { text: k }), h("b", { text: String(v) }))));
+    } else if (tab === "stats") {
+      body = h("section", { class: "stats", "aria-label": "이용 통계" }); renderStats(body);
     } else if (tab === "rep") {
       body = reps.length ? h("div", { class: "admin" }, reps.map(x => {
         const resolved = !!state.admin.resolved[x.id];
