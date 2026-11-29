@@ -146,6 +146,7 @@ button { cursor: pointer; }
 .qbtns .qx { padding: 7px 10px; color: var(--muted); }
 .settle { border: 1.5px dashed var(--accent); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
 .settle h3 { margin: 0; font-size: 14.5px; }
+.settle-done { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ok) 10%, transparent); font-size: 13px; font-weight: 600; color: var(--ok); }
 .settle p { margin: 0; font-size: 12.5px; color: var(--muted); }
 .settle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .settle-row .nm { display: flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
@@ -836,7 +837,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   //   surveys/<me>  { list: { rideKey: { again, issues: [], note, at, skipped } } }
   const state = {
     mode: "loading", me: null, canWrite: true, filter: "all",
-    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, open: new Set(), peek: null,
+    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, revote: new Set(), open: new Set(), peek: null,
     adminApp: /[?&]admin=1/.test(location.search),
     admin: { bans: {}, hidden: {}, resolved: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
     data: { rides: {}, joins: {}, checkins: {}, votes: {}, surveys: {} },
@@ -1289,6 +1290,13 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         // Everyone in the ride, with my 탔어요/안 왔어요 picks; submit once (can resubmit within 24 h).
         const draft = state.draft[r.key] || (state.draft[r.key] = new Set(voteOf(r, me) || []));
         const mayVote = myIn != null, voted = !!voteOf(r, me);
+        if (voted && !state.revote.has(r.key)) {
+          // Already submitted: just a short line (with a way to change it), not the whole voting panel.
+          const mine = voteOf(r, me).filter(id => riders.includes(id));
+          panel = h("div", { class: "settle-done" },
+            h("span", { text: mine.length ? `탑승 확인 제출함 · 안 온 사람 ${mine.length}명` : "탑승 확인 제출함 · 모두 탔어요" }),
+            h("button", { type: "button", class: "linkbtn", onclick: () => { state.draft[r.key] = new Set(mine); state.revote.add(r.key); render(); }, text: "고치기" }));
+        } else {
         const rows = riders.map(id => {
           const st = v[id] || "unknown", inn = checkinOf(r, id) != null;
           const right = id !== me && mayVote
@@ -1309,8 +1317,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         if (inCheckinWindow(r) && myIn == null)
           actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => checkIn(r), text: busy ? "처리 중…" : "도착했어요" }));
         else if (mayVote)
-          actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => submitVote(r),
+          actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => { state.revote.delete(r.key); submitVote(r); },
             text: busy ? "처리 중…" : (draft.size ? `안 온 사람 ${draft.size}명으로 제출` : "모두 탔어요 · 제출") + (voted ? " (다시)" : "") }));
+        }
       } else if (myIn == null && inCheckinWindow(r))
         actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => checkIn(r), text: busy ? "처리 중…" : "도착했어요" }));
       else if (myIn != null && unchecked.length) {
@@ -1491,7 +1500,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const sorted = rides.sort((a, b) => a.departAt - b.departAt);
     const mineR = r => people(r).riders.includes(state.me);
     // My ride stays on top (open) until the arrival-check window ends, so the meeting spot / 로드뷰 stays at hand.
-    const top = r => needsMe(r) || (mineR(r) && Date.now() >= r.departAt && inCheckinWindow(r));
+    const top = r => needsMe(r) || (mineR(r) && Date.now() >= r.departAt && inCheckinWindow(r) && !(VOTE_ALL && voteOf(r, state.me)));
     const urgent = sorted.filter(top);
     for (const r of urgent) openOnce(r.key);
     const now = [...urgent, ...sorted.filter(r => !top(r) && Date.now() < r.departAt && pass(r))];
