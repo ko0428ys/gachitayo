@@ -102,6 +102,11 @@ button { cursor: pointer; }
 .summary > div + div { border-left: 1px dashed var(--line); }
 .summary .lbl { font-size: 12px; color: var(--muted); }
 .summary .big { font-family: var(--f-display); font-size: 28px; line-height: 1.1; }
+.s-next { border: 0; border-left: 1px dashed var(--line); background: transparent; color: inherit; font: inherit; text-align: left; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
+.s-next:hover { background: var(--surface-2); }
+.s-next .big small { font-size: 12.5px; }
+.sn-route { font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-route.sn-none { color: var(--muted); font-weight: 500; }
 .summary .big small { font-family: var(--f-body); font-size: 13px; color: var(--muted); margin-left: 2px; }
 
 /* My record: no-shows and deposit */
@@ -581,7 +586,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
   <section class="summary" aria-label="요약">
     <div><span class="lbl">모집 중인 방</span><span class="big num" id="s-open">–<small>개</small></span></div>
-    <div><span class="lbl">같이 타서 아끼는 택시비</span><span class="big num" id="s-save">–<small>원</small></span></div>
+    <button type="button" class="s-next" id="s-next"><span class="lbl">곧 출발</span><span class="big num" id="s-next-t">–</span><span class="sn-route" id="s-next-r"></span></button>
   </section>
 
 
@@ -1537,9 +1542,21 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const active = rides.filter(r => !isPast(r) && Date.now() < r.departAt);
     const counts = active.map(r => [r, people(r)]);
     const open = counts.filter(([, p]) => p.riders.length < p.seats).length;
-    const saved = counts.reduce((s, [r, p]) => s + (Number(r.fare) || 0) * Math.max(0, p.riders.length - 1), 0);
     setKids($("s-open"), state.mode === "loading" ? "–" : String(open), h("small", { text: "개" }));
-    setKids($("s-save"), state.mode === "loading" ? "–" : won(saved), h("small", { text: "원" }));
+    // 곧 출발: 빈자리가 있는 방 중 가장 먼저 출발하는 방 (누르면 그 방으로)
+    const next = counts.filter(([, p]) => p.riders.length < p.seats).map(([r]) => r).sort((a, b) => a.departAt - b.departAt)[0] || null;
+    state.nextRide = next ? next.key : null;
+    if (state.mode === "loading") { setKids($("s-next-t"), "–"); setKids($("s-next-r")); }
+    else if (next) {
+      const dl = dayLabel(next.departAt);
+      setKids($("s-next-t"), hhmm(next.departAt), dl !== "오늘" ? h("small", { text: " " + dl }) : null);
+      $("s-next-r").className = "sn-route"; $("s-next-r").textContent = `${next.from} → ${next.to}`;
+      $("s-next").setAttribute("aria-label", `곧 출발하는 방: ${dl} ${hhmm(next.departAt)} ${next.from}에서 ${next.to}. 눌러서 보기`);
+    } else {
+      setKids($("s-next-t"), "없음");
+      $("s-next-r").className = "sn-route sn-none"; $("s-next-r").textContent = "첫 방 만들기 ›";
+      $("s-next").setAttribute("aria-label", "열린 방이 없어요. 눌러서 방 만들기");
+    }
 
     document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.f === state.filter)));
     const f = state.filter;
@@ -2445,6 +2462,14 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
   // ?ride=<key> opens that ride once the data is in.
   state.focusRide = (() => { try { return new URLSearchParams(location.search).get("ride"); } catch (_) { return null; } })();
+  $("s-next").addEventListener("click", () => {
+    const key = state.nextRide;
+    if (!key) return openSheet();
+    state.view = "rides"; state.filter = "all"; state.open.add(key); state.flash = key;
+    render();
+    setTimeout(() => { const el = document.querySelector(`#list article.ride[data-key="${CSS.escape(key)}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
+    setTimeout(() => { state.flash = null; }, 3500);
+  });
   function applyFocus() {
     const key = state.focusRide; if (!key || state.mode !== "live" || !state.ridesLoaded) return;
     state.focusRide = null;
