@@ -614,7 +614,6 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <div class="field">
       <label for="f-note">방장 한마디 <span class="opt">(선택)</span></label>
       <input class="input" id="f-note" maxlength="60" placeholder="예: 캐리어 있어요, 편의점 앞에서 기다릴게요">
-      <label class="check"><input type="checkbox" id="f-school"><span><b>세명대 인증한 사람만</b> 참여할 수 있게 하기</span></label>
     </div>
 
     <div class="field">
@@ -1078,7 +1077,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
             h("span", { class: "rc-stop to" }, h("i", { "aria-hidden": "true" }), h("b", { text: r.to || "도착지" }))),
           h("span", { class: "rc-side" },
             h("span", { class: "rc-meta" }, led,
-              h("small", { text: isHost ? "내 방" : rider ? "참여 중" : waitingMe ? "대기 중" : [r.schoolOnly === true ? "세명대만" : null, fare ? `1인 ~${won(perHead(fare, seats))}원` : null].filter(Boolean).join(" · ") })),
+              h("small", { text: isHost ? "내 방" : rider ? "참여 중" : waitingMe ? "대기 중" : fare ? `1인 ~${won(perHead(fare, seats))}원` : "" })),
             chev)));
     }
 
@@ -1091,7 +1090,6 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         myIn != null ? h("span", { class: "tag ok", text: "도착 확인됨" }) : null,
         ns ? h("span", { class: "tag noshow", text: `노쇼 ${ns}명` }) : null,
         ds ? h("span", { class: "tag", text: `분쟁 ${ds}명` }) : null,
-        r.schoolOnly === true ? h("span", { class: "tag school", text: "세명대 인증만" }) : null,
         r.example ? h("span", { class: "tag", text: "예시" }) : null,
         !needsMe(r) ? (() => { const b = h("button", { type: "button", class: "rc-fold", "aria-expanded": "true", "aria-label": "방 접기", onclick: toggle }); b.innerHTML = CHEV_SVG; return b; })() : null));
 
@@ -1107,7 +1105,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
     const meet = r.meet ? h("div", { class: "meet" }, PIN(), h("span", { text: "만나는 곳 · " + r.meet })) : null;
     const note = typeof r.note === "string" && r.note.trim() ? h("p", { class: "hostnote" }, h("b", { text: "방장 한마디" }), r.note.trim().slice(0, 60)) : null;
-    const schoolOnly = r.schoolOnly === true, schoolLocked = schoolOnly && !isSchool(me);
+
 
     // Every seat shows its rider's 탑승 온도; tap a seat for name, rides and no-shows.
     const peekId = state.peek && state.peek.key === r.key ? state.peek.id : null;
@@ -1207,10 +1205,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         ? (inCheckinWindow(r) ? "만나는 곳에 도착하면 '도착했어요'를 눌러요. 안 누르면 노쇼로 찍힐 수 있어요." : `출발 20분 전(${hhmm(r.departAt - CHECKIN_FROM)})부터 '도착했어요' 버튼이 생겨요. 출발 10분 전부터는 나갈 수 없어요.`)
         : "인원이 다 차서 대기 중이에요. 누가 나가면 자동으로 자리가 생겨요." });
     } else if (!started && !rider) {
-      actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct || blocked || schoolLocked, onclick: () => join(r),
-        text: busy ? "처리 중…" : blocked ? "노쇼 2회로 이용이 막혔어요" : schoolLocked ? "세명대 인증한 사람만 참여할 수 있어요" : left ? "같이 타기" : "대기하기" }));
-      if (schoolLocked) rule = h("p", { class: "rule", text: state.mode === "live" ? "방장이 세명대 인증한 사람만 받기로 했어요. 로그아웃하고 세명대 메일(@semyung.ac.kr) 계정으로 로그인하면 참여할 수 있어요." : "방장이 세명대 인증한 사람만 받기로 했어요. 로그인할 때 세명대 메일 계정을 고르면 인증돼요." });
-      else if (!blocked) rule = h("p", { class: "rule", text: (left ? "같이 타면 출발 10분 전부터는 나갈 수 없어요. 탑승이 확인되면 탑승 온도가 올라가요." : "만석이에요. 대기하면 누가 나갈 때 자리가 생겨요.") + (hasChat ? " 같이 타면 방장의 오픈채팅방 링크가 열려요." : "") });
+      actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct || blocked, onclick: () => join(r),
+        text: busy ? "처리 중…" : blocked ? "노쇼 2회로 이용이 막혔어요" : left ? "같이 타기" : "대기하기" }));
+      if (!blocked) rule = h("p", { class: "rule", text: (left ? "같이 타면 출발 10분 전부터는 나갈 수 없어요. 탑승이 확인되면 탑승 온도가 올라가요." : "만석이에요. 대기하면 누가 나갈 때 자리가 생겨요.") + (hasChat ? " 같이 타면 방장의 오픈채팅방 링크가 열려요." : "") });
     }
 
     return h("article", { class: "ride" + (rider ? " mine" : "") + (past && !needsMe(r) ? " past" : "") },
@@ -1496,7 +1493,6 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   function join(r) {
     if (isBlocked()) return toast("노쇼 2회로 이용이 막혔어요.");
     if (Date.now() >= r.departAt) return toast("이미 출발한 방이에요.");
-    if (r.schoolOnly === true && !isSchool(state.me)) return toast("세명대 인증한 사람만 참여할 수 있는 방이에요.");
     const full = people(r).riders.length >= people(r).seats;
     return run(r.key, async () => {
       const doc = myDoc("joins"); doc.list = pruneOld(isObj(doc.list) ? doc.list : {}, rideByKey());
@@ -1811,7 +1807,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     cal.picked = startOfDay(t.getTime());
     cal.month = new Date(cal.picked.getFullYear(), cal.picked.getMonth(), 1);
     renderCal();
-    $("f-seats-4").checked = true; $("f-meet").value = ""; $("f-note").value = ""; $("f-school").checked = false; $("f-chat").value = ""; $("f-err").textContent = "";
+    $("f-seats-4").checked = true; $("f-meet").value = ""; $("f-note").value = ""; $("f-chat").value = ""; $("f-err").textContent = "";
     updatePreview(); $("scrim").hidden = false;
     setTimeout(() => $("f-time").focus(), 50);
   }
@@ -1835,7 +1831,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const seats = Number(document.querySelector('input[name="seats"]:checked').value);
     const ride = { chat: chat || null, fromKey: a.key, toKey: b.key, from: a.name.slice(0, 30), to: b.name.slice(0, 30), departAt, seats, fare,
       km: distKm(a.place, b.place) || null, meet: $("f-meet").value.trim().slice(0, 40), createdAt: Date.now(),
-      note: $("f-note").value.trim().slice(0, 60), schoolOnly: $("f-school").checked,
+      note: $("f-note").value.trim().slice(0, 60),
       fromAddr: a.addr ? String(a.addr).slice(0, 60) : null, toAddr: b.addr ? String(b.addr).slice(0, 60) : null,
       fromPos: a.place ? { lat: r5(a.place.lat), lon: r5(a.place.lon) } : null, toPos: b.place ? { lat: r5(b.place.lat), lon: r5(b.place.lon) } : null };
     err.textContent = ""; $("submit").disabled = true;
