@@ -937,7 +937,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const d = new Date(ts), y = d.getFullYear() !== new Date().getFullYear() ? `${d.getFullYear()}년 ` : "";
     return `${y}${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})`;
   }
-  const cardDay = ts => ABS_DATE ? absDay(ts) : dayLabel(ts);
+  // 방 카드 날짜는 항상 정확한 날짜로 (2026-11-30: "오늘/내일" 대신). 접힌 카드는 짧게 "11/30 (월)".
+  const shortDay = ts => { const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()} (${"일월화수목금토"[d.getDay()]})`; };
+  const cardDay = ts => absDay(ts);
   const absCard = r => { ABS_DATE = true; try { return rideCard(r); } finally { ABS_DATE = false; } };
   function dayLabel(ts) {
     const d = new Date(ts), n = new Date();
@@ -1267,7 +1269,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const chev = h("span", { class: "rc-chev" }); chev.innerHTML = CHEV_SVG;
       return h("article", { class: "ride compact" + (rider ? " mine" : "") + (state.flash === r.key ? " flash" : ""), "data-key": r.key },
         h("button", { type: "button", class: "rc-head", "aria-expanded": "false", onclick: toggle, "aria-label": `${cardDay(r.departAt)} ${hhmm(r.departAt)} ${r.from}에서 ${r.to} 방 펼치기` },
-          h("span", { class: "rc-time" }, h("span", { class: "clock-s num", text: hhmm(r.departAt) }), h("small", { text: cardDay(r.departAt) })),
+          h("span", { class: "rc-time" }, h("span", { class: "clock-s num", text: hhmm(r.departAt) }), h("small", { text: shortDay(r.departAt) })),
           h("span", { class: "rc-route" },
             h("span", { class: "rc-stop from" }, h("i", { "aria-hidden": "true" }), h("b", { text: r.from || "출발지" })),
             h("span", { class: "rc-stop to" }, h("i", { "aria-hidden": "true" }), h("b", { text: r.to || "도착지" }))),
@@ -1564,7 +1566,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (state.mode === "loading") { setKids($("s-next-t"), "–"); setKids($("s-next-r")); }
     else if (next) {
       const dl = dayLabel(next.departAt);
-      setKids($("s-next-t"), hhmm(next.departAt), dl !== "오늘" ? h("small", { text: " " + dl }) : null);
+      setKids($("s-next-t"), hhmm(next.departAt), h("small", { text: " " + shortDay(next.departAt) }));
       $("s-next-r").className = "sn-route"; $("s-next-r").textContent = `${next.from} → ${next.to}`;
       $("s-next").setAttribute("aria-label", `곧 출발하는 방: ${dl} ${hhmm(next.departAt)} ${next.from}에서 ${next.to}. 눌러서 보기`);
     } else {
