@@ -3,9 +3,15 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
-    function isAdmin() {
+    // 주인(고정) + admin/roles.emails 목록에 있는 관리자. 목록은 주인만 고칠 수 있다.
+    function isOwner() {
       return signedIn() && request.auth.token.email_verified == true
-        && request.auth.token.email in ['ko0428ys@gmail.com', 'kjwxg7518@gmail.com', 'ppak68062@gmail.com'];
+        && request.auth.token.email == 'ko0428ys@gmail.com';
+    }
+    function isAdmin() {
+      return isOwner() || (signedIn() && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admin/roles)
+        && request.auth.token.email in get(/databases/$(database)/documents/admin/roles).data.get('emails', []));
     }
     function isSchoolLogin() {
       return request.auth.token.email_verified == true
@@ -47,8 +53,17 @@ service cloud.firestore {
 
     // 운영자 설정(정지, 숨긴 방, 처리한 신고): 모두 읽고, 운영자만 쓴다.
     match /admin/{doc} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
+      allow read: if signedIn() && doc != 'roles';
+      allow write: if isAdmin() && doc != 'roles';
+    }
+
+    // 관리자 목록: 주인과 목록에 있는 본인만 읽고, 주인만 쓴다.
+    match /admin/roles {
+      allow read: if isOwner() || (signedIn() && request.auth.token.email in resource.data.get('emails', []));
+      allow write: if isOwner()
+        && request.resource.data.keys().hasOnly(['emails'])
+        && request.resource.data.emails is list
+        && request.resource.data.emails.size() <= 20;
     }
 
     // 방·참여·도착·투표·설문: 사람마다 문서 1개. 모두 읽고, 자기 문서만 쓴다. 정지된 사람은 방 만들기·참여 불가.

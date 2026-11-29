@@ -35,7 +35,7 @@
   - `checkins/<uid>` `{at:{key: ts}, obj:{key: ts}}` (도착 체크 / 이의 제기)
   - `votes/<uid>` `{list:{key: [노쇼라고 표시한 uid]}}`
   - `surveys/<uid>` `{list:{key:{again, issues, note, at, skipped}}}`
-- 규칙(`firestore.rules`): 로그인한 사람은 모두 읽기, 쓰기는 자기 문서만. 운영자 = `ko0428ys@gmail.com`, `kjwxg7518@gmail.com`, `ppak68062@gmail.com`(토큰 이메일로 확인, index.html `ADMIN_EMAILS` + rules `isAdmin()` 두 곳을 같이 고쳐야 함). 운영자는 모든 문서 삭제·admin/state 쓰기·private/reports 읽기 가능. admin/state.bans에 있는 사람은 rides/joins 쓰기 불가.
+- 규칙(`firestore.rules`): 로그인한 사람은 모두 읽기, 쓰기는 자기 문서만. 주인 = `ko0428ys@gmail.com`(고정, index.html `OWNER_EMAIL` + rules `isOwner()`). 관리자 = 주인 + `admin/roles.emails` 목록(처음 주인이 로그인하면 kjwxg7518@gmail.com, ppak68062@gmail.com으로 자동 생성). 목록은 주인만 관리자 페이지 "관리자" 탭에서 추가·삭제, 목록에 있는 본인과 주인만 읽음. 관리자 권한은 실시간으로 따라감(삭제되면 바로 꺼짐). 운영자는 모든 문서 삭제·admin/state 쓰기·private/reports 읽기 가능. admin/state.bans에 있는 사람은 rides/joins 쓰기 불가.
 - **⚠ 무료 한도**: 읽기 하루 5만. 앱을 열 때마다 모든 문서를 읽음(≈ 누적 가입자 × 3). 누적 50명까지는 넉넉, 100명 넘으면 빠듯. 초과 시 한국시간 다음 날 오후 4~5시에 풀림. 대책 후보: Blaze 전환+예산 알림, persistent cache, 데이터 구조 바꾸기(최근 방만 쿼리).
 
 ## 기능 목록

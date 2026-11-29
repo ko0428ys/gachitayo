@@ -431,6 +431,9 @@ details.past-box .list { margin-top: 8px; }
 .aalert b { font-size: 18px; } .aalert span { font-size: 13px; font-weight: 700; }
 .adanger { border: 1.5px solid var(--led); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
 .adanger p { margin: 0; font-size: 13.5px; }
+.acard { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); }
+.rrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; word-break: break-all; }
+.rrow .input { flex: 1; min-width: 0; }
 .cardfoot { display: flex; justify-content: flex-end; gap: 16px; border-top: 1px dashed var(--line); padding-top: 10px; }
 .cardfoot button { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 13px; color: var(--muted); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 .cardfoot button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1439,7 +1442,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       setKids(acct, h("button", { class: "linkbtn", type: "button", onclick: () => { closeDrawer(); IN_APP ? toast("크롬이나 사파리로 열어서 로그인해 주세요.") : login(); }, text: "Google로 로그인하기" }));
     } else acct.hidden = true;
     renderConsent();
-    if (state.adminApp && state.signedIn && !state.isAdmin) {
+    if (state.adminApp && state.signedIn && state.rolesLoaded && !state.isAdmin) {
       banner.hidden = false;
       setKids(banner, h("b", { text: "관리자 계정이 아니에요" }), ` · 지금 ${state.email || "이 계정"}으로 로그인했어요. 관리자 앱은 운영자 계정에서만 열려요.`,
         h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", onclick: logout, text: "로그아웃" })));
@@ -2142,7 +2145,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (state.adminApp) {
       const ico = h("span", { class: "g-ico" }); ico.innerHTML = G_ICON;
       go.dataset.built = "admin";
-      setKids(go, h("p", { class: "note", style: "font-size:14px;color:var(--ink);font-weight:700", text: "같이타요 관리자 앱이에요. 운영자 계정으로 로그인해 주세요." }),
+      setKids(go, h("p", { class: "note", style: "font-size:14px;color:var(--ink);font-weight:700", text: "같이타요 관리자 앱이에요. 관리자 계정으로 로그인해 주세요." }),
         h("button", { class: "btn primary", type: "button", onclick: login }, ico, "운영자 계정으로 로그인"));
       return;
     }
@@ -2217,7 +2220,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const box = $("admin"), tab = state.adminTab || "sum";
     const reps = allReports(), open = reps.filter(x => !state.admin.resolved[x.id]);
     const users = userRows(), rides = rideRows();
-    const T = [["sum", "요약"], ["stats", "이용 통계"], ["rep", `신고 ${open.length}`], ["users", `사용자 ${users.length}`], ["rides", `이용내역 ${rides.length}`], ["surv", "설문"], ["data", "데이터"]];
+    const T = [["sum", "요약"], ["stats", "이용 통계"], ["rep", `신고 ${open.length}`], ["users", `사용자 ${users.length}`], ["rides", `이용내역 ${rides.length}`], ["surv", "설문"], ["data", "데이터"], ...(state.isOwner ? [["roles", "관리자"]] : [])];
     const tabs = h("div", { class: "atabs", role: "tablist" }, T.map(([k, t]) => h("button", { type: "button", role: "tab", "aria-selected": String(tab === k), onclick: () => { state.adminTab = k; render(); }, text: t })));
     const nm = id => (state.profiles[id] && state.profiles[id].name) || "(탈퇴/이름 없음)";
     const banBtn = id => id ? (adminBanned(id)
@@ -2234,6 +2237,26 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         ["만든 방", rides.length], ["모집 중", rides.filter(x => x.status === "모집 중").length], ["탑승 완료", done], ["노쇼 있었던 방", rides.filter(x => x.status === "노쇼 있음").length],
         ["처리 안 한 신고", open.length], ["아낀 택시비 합", won(saved) + "원"]];
       body = h("div", { class: "atiles" }, t.map(([k, v]) => h("div", null, h("span", { text: k }), h("b", { text: String(v) }))));
+    } else if (tab === "roles" && state.isOwner) {
+      const save = list => fb.F.setDoc(fb.F.doc(fb.fs, "admin", "roles"), { emails: list });
+      const inp = h("input", { class: "input", type: "email", placeholder: "추가할 구글 이메일", "aria-label": "추가할 관리자 이메일", "data-keep": "1" });
+      const add = () => {
+        const v = inp.value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return toast("이메일 주소를 확인해 주세요.");
+        if (v === OWNER_EMAIL || state.admins.includes(v)) return toast("이미 관리자예요.");
+        return adminAct(async () => { await save([...state.admins, v]); inp.value = ""; }, "관리자를 추가했어요.")();
+      };
+      body = h("div", { class: "acard" },
+        h("p", { class: "fineprint", style: "text-align:left;margin:0", text: "관리자는 이메일·신고를 보고 정지·숨기기·데이터 삭제를 할 수 있어요. 추가·삭제는 주인 계정만 할 수 있고, 삭제하면 그 사람은 바로 관리자 권한을 잃어요." }),
+        h("div", { class: "rrow" }, h("b", { text: OWNER_EMAIL }), h("span", { class: "fineprint", text: "주인 · 삭제 불가" })),
+        ...state.admins.map(e => h("div", { class: "rrow" }, h("span", { text: e }),
+          state.confirmRole === e
+            ? h("span", null,
+                h("button", { type: "button", class: "abtn", onclick: () => { state.confirmRole = null; render(); }, text: "취소" }),
+                h("button", { type: "button", class: "abtn red", onclick: adminAct(async () => { state.confirmRole = null; await save(state.admins.filter(x => x !== e)); }, "관리자에서 뺐어요."), text: "정말 삭제" }))
+            : h("button", { type: "button", class: "abtn red", onclick: () => { state.confirmRole = e; render(); }, text: "삭제" }))),
+        state.admins.length ? null : h("p", { class: "fineprint", text: "다른 관리자가 없어요." }),
+        h("div", { class: "rrow" }, inp, h("button", { type: "button", class: "abtn", onclick: add, text: "추가" })));
     } else if (tab === "stats") {
       body = h("section", { class: "stats", "aria-label": "이용 통계" }); renderStats(body);
     } else if (tab === "rep") {
@@ -2348,8 +2371,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   });
 
   // ---------- 개인정보 동의 · 탈퇴 ----------
-  // 운영자 계정. 바꾸면 firestore.rules의 isAdmin() 목록도 똑같이 바꿔서 콘솔에 붙여넣기.
-  const ADMIN_EMAILS = ["ko0428ys@gmail.com", "kjwxg7518@gmail.com", "ppak68062@gmail.com"], AGREE_VER = "2026-11-29b";
+  // 운영자(주인)는 고정. 다른 관리자는 Firestore admin/roles.emails 목록 — 주인만 관리자 페이지 "관리자" 탭에서 추가·삭제.
+  // OWNER_EMAIL을 바꾸면 firestore.rules의 isOwner()도 똑같이 바꿔서 콘솔에 붙여넣기.
+  const OWNER_EMAIL = "ko0428ys@gmail.com", DEFAULT_ADMINS = ["kjwxg7518@gmail.com", "ppak68062@gmail.com"], AGREE_VER = "2026-11-29b";
   async function saveConsent() {
     if (!fb || !fb.auth.currentUser) return;
     const u = fb.auth.currentUser, now = Date.now();
@@ -2406,7 +2430,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       if (!u) { state.signedIn = false; state.profiles = {}; state.account = ""; return startLocal(); }
       state.signedIn = true; state.mode = "live"; state.me = u.uid; state.canWrite = true;
       state.account = u.displayName || u.email || "";
-      state.email = u.email || ""; state.isAdmin = !!(u.emailVerified && ADMIN_EMAILS.includes(state.email.toLowerCase()));
+      state.email = u.email || "";
+      const verified = !!u.emailVerified, em = state.email.toLowerCase();
+      state.isOwner = verified && em === OWNER_EMAIL; state.isAdmin = state.isOwner; state.admins = []; state.rolesLoaded = state.isOwner;
       state.profilesLoaded = false; state.ridesLoaded = false; state.agreedLocal = false; state.reports = {}; state.priv = {};
       state.data = Object.fromEntries(COLLS.map(c => [c, {}]));
       render();
@@ -2422,13 +2448,30 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         state.admin = { bans: isObj(a.bans) ? a.bans : {}, hidden: isObj(a.hidden) ? a.hidden : {}, resolved: isObj(a.resolved) ? a.resolved : {} };
         render();
       }, () => {}));
-      if (state.isAdmin) for (const coll of ["reports", "private"]) {
-        unsubs.push(F.onSnapshot(F.collection(fb.fs, coll), snap => {
-          const m = {}; snap.forEach(d => { m[d.id] = d.data(); });
-          if (coll === "reports") state.reports = m; else state.priv = m;
-          render();
-        }, () => toast("관리자 데이터를 못 읽었어요. Firebase 규칙을 새로 붙여 넣었는지 확인해 주세요.")));
-      }
+      // Admin-only data (emails, reports) follows the live admin status.
+      let adminUnsubs = [];
+      const setAdminSubs = on => {
+        if (on && !adminUnsubs.length) {
+          for (const coll of ["reports", "private"]) adminUnsubs.push(F.onSnapshot(F.collection(fb.fs, coll), snap => {
+            const m = {}; snap.forEach(d => { m[d.id] = d.data(); });
+            if (coll === "reports") state.reports = m; else state.priv = m;
+            render();
+          }, () => toast("관리자 데이터를 못 읽었어요. Firebase 규칙을 새로 붙여 넣었는지 확인해 주세요.")));
+        } else if (!on && adminUnsubs.length) { adminUnsubs.forEach(f => f()); adminUnsubs = []; state.reports = {}; state.priv = {}; }
+      };
+      unsubs.push(() => setAdminSubs(false));
+      setAdminSubs(state.isAdmin);
+      const rolesRef = F.doc(fb.fs, "admin", "roles");
+      unsubs.push(F.onSnapshot(rolesRef, d => {
+        const raw = d.exists() && Array.isArray(d.data().emails) ? d.data().emails : [];
+        state.admins = raw.filter(x => typeof x === "string").map(x => x.toLowerCase());
+        state.isAdmin = state.isOwner || (verified && state.admins.includes(em)); state.rolesLoaded = true;
+        setAdminSubs(state.isAdmin); render();
+        if (!d.exists() && state.isOwner) F.setDoc(rolesRef, { emails: DEFAULT_ADMINS }).catch(() => {});   // first time: seed the list
+      }, () => {   // not on the list (or just removed): no admin rights
+        if (state.isOwner) return;
+        state.admins = []; state.isAdmin = false; state.rolesLoaded = true; setAdminSubs(false); render();
+      }));
       for (const coll of [...COLLS, "profiles"]) {
         unsubs.push(F.onSnapshot(F.collection(fb.fs, coll),
           snap => {
