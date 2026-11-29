@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "같이타요 · 세명대 택시 동승",
+  "short_name": "같이타요",
+  "description": "세명대생 택시 동승 예약 (리빙랩 프로토타입)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F3F5",
+  "theme_color": "#1D4ED8",
+  "lang": "ko",
+  "icons": [
+    { "src": "app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

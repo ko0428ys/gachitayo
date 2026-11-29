@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1D4ED8"><meta name="description" content="세명대생 택시 동승 예약. 같은 시간 같은 방향이면 택시 한 대로, 4명이면 1인 2,000원대."><meta property="og:type" content="website"><meta property="og:site_name" content="같이타요"><meta property="og:title" content="같이타요 · 세명대 택시 동승"><meta property="og:description" content="같은 시간 같은 방향이면 택시 한 대로. 방에 들어와서 같이 타요!"><meta property="og:image" content="https://ko0428ys.github.io/gachitayo/icon-512.png"><meta property="og:url" content="https://ko0428ys.github.io/gachitayo/"><meta name="twitter:card" content="summary"></head><body><title>같이타요 제천</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1D4ED8"><link rel="manifest" id="manifest" href="manifest.webmanifest"><script>if(/[?&]admin=1/.test(location.search)){document.getElementById("manifest").href="admin.webmanifest";document.querySelector("meta[name=theme-color]").content="#15171C";}</script><meta name="description" content="세명대생 택시 동승 예약. 같은 시간 같은 방향이면 택시 한 대로, 4명이면 1인 2,000원대."><meta property="og:type" content="website"><meta property="og:site_name" content="같이타요"><meta property="og:title" content="같이타요 · 세명대 택시 동승"><meta property="og:description" content="같은 시간 같은 방향이면 택시 한 대로. 방에 들어와서 같이 타요!"><meta property="og:image" content="https://ko0428ys.github.io/gachitayo/icon-512.png"><meta property="og:url" content="https://ko0428ys.github.io/gachitayo/"><meta name="twitter:card" content="summary"></head><body><title>같이타요 제천</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#F2F3F5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -426,6 +426,8 @@ details.past-box .list { margin-top: 8px; }
 .rcard.done { opacity: .6; }
 .rcard .rh { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
 .rcard .why { font-weight: 800; color: var(--led); }
+.aalert { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 14px; background: var(--led); color: #fff; padding: 14px 16px; font: inherit; cursor: pointer; text-align: left; }
+.aalert b { font-size: 18px; } .aalert span { font-size: 13px; font-weight: 700; }
 .adanger { border: 1.5px solid var(--led); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
 .adanger p { margin: 0; font-size: 13.5px; }
 .cardfoot { display: flex; justify-content: flex-end; gap: 16px; border-top: 1px dashed var(--line); padding-top: 10px; }
@@ -832,6 +834,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const state = {
     mode: "loading", me: null, canWrite: true, filter: "all",
     profiles: {}, busy: new Set(), confirmDel: null, draft: {}, open: new Set(), peek: null,
+    adminApp: /[?&]admin=1/.test(location.search),
     admin: { bans: {}, hidden: {}, resolved: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
     data: { rides: {}, joins: {}, checkins: {}, votes: {}, surveys: {} },
     view: "rides", sdraft: {},
@@ -1372,6 +1375,11 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       acct.replaceChildren(h("button", { class: "linkbtn", type: "button", onclick: () => { closeDrawer(); IN_APP ? toast("크롬이나 사파리로 열어서 로그인해 주세요.") : login(); }, text: "Google로 로그인하기" }));
     } else acct.hidden = true;
     renderConsent();
+    if (state.adminApp && state.signedIn && !state.isAdmin) {
+      banner.hidden = false;
+      banner.replaceChildren(h("b", { text: "관리자 계정이 아니에요" }), ` · 지금 ${state.email || "이 계정"}으로 로그인했어요. 관리자 앱은 운영자 계정에서만 열려요.`,
+        h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", onclick: logout, text: "로그아웃" })));
+    }
     $("d-quit").hidden = !(state.backend === "firebase" && state.signedIn);
     if (!$("drawer").hidden) {
       const prof = $("d-prof"), pr = state.profiles[state.me] || {};
@@ -1453,6 +1461,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     $("fab").hidden = !state.canWrite || state.mode === "loading" || isBlocked();
 
     // Views: rides list or stats
+    if (state.adminApp && state.isAdmin && !state.adminAppOpened) { state.adminAppOpened = true; state.view = "admin"; }
     if (state.view === "admin" && !state.isAdmin) state.view = "rides";
     const statsView = state.view === "stats", adminView = state.view === "admin", other = statsView || adminView;
     for (const el of [document.querySelector(".filters"), $("list"), $("qs")]) if (other) el.hidden = true; else if (el.id !== "qs") el.hidden = false;
@@ -2059,8 +2068,15 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     document.body.style.overflow = show ? "hidden" : "";
     if (!show) return;
     const go = $("gate-go");
-    if (go.dataset.built === (IN_APP ? "inapp" : "web")) return;
+    if (go.dataset.built === (state.adminApp ? "admin" : IN_APP ? "inapp" : "web")) return;
     go.dataset.built = IN_APP ? "inapp" : "web";
+    if (state.adminApp) {
+      const ico = h("span", { class: "g-ico" }); ico.innerHTML = G_ICON;
+      go.dataset.built = "admin";
+      go.replaceChildren(h("p", { class: "note", style: "font-size:14px;color:var(--ink);font-weight:700", text: "같이타요 관리자 앱이에요. 운영자 계정(ko0428ys@gmail.com)으로 로그인해 주세요." }),
+        h("button", { class: "btn primary", type: "button", onclick: login }, ico, "운영자 계정으로 로그인"));
+      return;
+    }
     const browse = h("button", { class: "ghost", type: "button", text: "로그인 없이 먼저 둘러보기", onclick: () => { state.browsing = true; try { sessionStorage.setItem("gachitayo-browse", "1"); } catch (_) {} render(); } });
     if (IN_APP) {
       const ext = externalUrl();
@@ -2199,7 +2215,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
             ev.target.disabled = true; const n = await wipeAll(); toast(`${n}개 문서를 지웠어요.`); ev.target.disabled = false;
           } })));
     }
-    box.replaceChildren(h("h2", { text: "관리자 페이지" }), tabs, body);
+    try { if (navigator.setAppBadge) open.length ? navigator.setAppBadge(open.length) : navigator.clearAppBadge(); } catch (_) {}
+    const alert = open.length ? h("button", { type: "button", class: "aalert", onclick: () => { state.adminTab = "rep"; render(); } }, h("b", { text: `처리 안 한 신고 ${open.length}건` }), h("span", { text: "눌러서 확인하기 ›" })) : null;
+    box.replaceChildren(h("h2", { text: "관리자 페이지" }), alert, tabs, body);
   }
 
   // ---------- 공유 ----------
@@ -2349,7 +2367,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     });
   }
 
+  if ("serviceWorker" in navigator && location.protocol === "https:") { navigator.serviceWorker.register("sw.js").catch(() => {}); }
   async function boot() {
+    if (state.adminApp) document.title = "같이타요 관리자";
     render();
     if (location.protocol === "file:") return startLocal();
     const c = window.claude;
