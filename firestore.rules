@@ -2,15 +2,22 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // 이름·사진: 로그인한 사람은 모두 읽고, 자기 것만 쓴다.
+    // 세명대 메일(@semyung.ac.kr)로 로그인했는지 서버가 직접 확인
+    function isSchoolLogin() {
+      return request.auth.token.email_verified == true
+        && request.auth.token.email.matches('.*@semyung[.]ac[.]kr$');
+    }
+
+    // 이름·사진·세명대 인증: 로그인한 사람은 모두 읽고, 자기 것만 쓴다. school 값은 위조 불가.
     match /profiles/{uid} {
       allow read: if request.auth != null;
       allow write: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'avatarUrl', 'at'])
+        && request.resource.data.keys().hasOnly(['name', 'avatarUrl', 'at', 'school'])
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 20
         && request.resource.data.avatarUrl is string
-        && (request.resource.data.avatarUrl == '' || request.resource.data.avatarUrl.matches('https://.*'));
+        && (request.resource.data.avatarUrl == '' || request.resource.data.avatarUrl.matches('https://.*'))
+        && (!('school' in request.resource.data) || request.resource.data.school == isSchoolLogin());
     }
 
     // 방·참여·도착·투표·설문: 사람마다 문서 1개. 모두 읽고, 자기 uid 문서만 쓴다.

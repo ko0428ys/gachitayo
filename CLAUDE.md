@@ -26,7 +26,7 @@
 - 프로젝트 ID `gachitayo-24dde`, Firestore 위치 asia-northeast3(서울), Auth는 Google 로그인만, 승인된 도메인에 `ko0428ys.github.io`.
 - `FB_CONFIG`는 index.html에 그대로 있음(공개돼도 되는 값, 보안은 규칙이 담당).
 - 데이터: 사람마다 문서 1개(남의 문서는 못 씀 → 위조 방지)
-  - `profiles/<uid>` `{name, avatarUrl, at}` (구글 이름·사진)
+  - `profiles/<uid>` `{name, avatarUrl, at, school}` (구글 이름·사진·세명대 인증)
   - `rides/<uid>` `{list:{rid: ride}}` — ride: from,to,(fromLabel,toLabel),departAt,seats,meet,chat,fare,createdAt
   - `joins/<uid>` `{list:{rideKey: ts}}` (rideKey = host + "~" + rid)
   - `checkins/<uid>` `{at:{key: ts}, obj:{key: ts}}` (도착 체크 / 이의 제기)
@@ -43,6 +43,7 @@
 - **예상 요금**: 충북 택시 기본 4,000원/2km, 이후 132m당 100원(비공식 출처). 거리 = 직선(haversine) × 1.35. 1인당 = 100원 단위 올림. 세명대→제천역 ≈ 7,800원 / 4명 1인 2,000원.
 - **접는 카드**: 방 카드는 기본으로 접힘(시간·요일 / 출발지·도착지 두 줄 / 빈자리 LED + 1인 금액 or 참여 상태 / ⌄). 누르면 펼침, 펼친 카드 오른쪽 위 ⌃로 다시 접기. 내가 지금 할 일이 있는 카드(`needsMe`)는 항상 펼침. 열린 상태는 `state.open`(새로고침하면 초기화).
 - **목록**: 출발한 방은 바로 목록에서 빠짐. 내가 할 일(도착 체크 ~+30분, 체크 안 한 사람 확인·이의 제기 ~+3시간)이 있을 때만 맨 위에 남고, 내가 탄 방은 "내 지난 탑승"(접힘)으로. 설문은 목록 위 한 줄 카드(`#qs`, `renderQuickSurvey`).
+- **세명대 인증 + 방장 한마디**: `@semyung.ac.kr` 구글 계정으로 로그인하면 profiles.school=true(규칙이 토큰 이메일로 검증 → 위조 불가), 이름 옆 파란 "세명대" 배지(`schBadge`, `isSchool`). 방 만들 때 "방장 한마디"(ride.note, 60자) + "세명대 인증한 사람만"(ride.schoolOnly) 체크. 인증 안 된 사람은 그 방 참여 버튼 막힘(클라이언트에서만 막음 — 규칙으로는 아직 안 막음).
 - **참여/나가기/대기**, 참여자에게 "오픈채팅 들어가기" 버튼.
 - **필터**: 전체 / 세명대에서 출발 / 세명대로 가기.
 - **마이페이지(☰ 드로어, `#drawer`)**: 프로필(이름·사진·온도), 내 기록(`#record`), 내 탑승 내역(참여 중 `#d-mine` + 지난 탑승 `#past`), 이용 통계(본문을 통계 화면으로 바꾸고 "방 목록으로" 버튼), 이용 안내(`#guide`), 문의하기(전화·문자·메일), 로그인/로그아웃(`#acct`). 첫 화면은 요약·필터·방 목록만.
