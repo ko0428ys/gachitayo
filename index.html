@@ -647,6 +647,10 @@ details.past-box .list { margin-top: 8px; }
 .schcall .mail { font-size: 12.5px; color: var(--ink); }
 .sch.big { flex: none; margin: 1px 0 0; font-size: 13px; padding: 5px 10px; }
 .guide-body .schcall { margin-bottom: 12px; }
+.ckcall { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.ckcall b { color: var(--ink); }
+.ck-ico { flex: none; width: 34px; height: 34px; border-radius: 999px; background: var(--accent); display: flex; align-items: center; justify-content: center; }
+.ck-ico svg { width: 20px; height: 20px; fill: none; stroke: #15171C; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sch { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px; vertical-align: 1px; margin-left: 4px; }
 .prow { display: flex; gap: 8px; min-width: 0; }
 .prow select { flex: 1; min-width: 0; }
@@ -731,14 +735,15 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <details class="guide" id="guide">
     <summary>이용 안내</summary>
     <div class="guide-body">
+      <div class="schcall ckcall"><span class="ck-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><path d="M9 10l2 2 4-4"/></svg></span><div><b>'도착했어요'를 눌러야 탑승으로 인정돼요</b><span>출발 20분 전~30분 후, 만나는 곳에서 한 번만 누르면 끝. 누른 사람만 같이 탄 기록이 남고 탑승 온도가 올라가요. 안 온 사람이 있으면 '신고'로 알려 주세요. 운영자가 확인해서 노쇼로 처리해요.</span></div></div>
       <div class="schcall"><span class="sch big">세명대</span><div><b>세명대 메일로 로그인하면 인증 마크!</b><span>@semyung.ac.kr 구글 계정으로 들어오면 이름 옆에 파란 '세명대' 마크가 붙어요. 같이 타는 사람이 학생인 걸 바로 알 수 있어요.</span></div></div>
       <div class="guide-tabs" role="tablist" aria-label="안내 대상">
         <button type="button" role="tab" id="tab-host" aria-selected="true" aria-controls="pane-host">방장</button>
         <button type="button" role="tab" id="tab-rider" aria-selected="false" aria-controls="pane-rider">같이 타는 사람</button>
       </div>
 
-      <ol class="steps tl" id="pane-host" role="tabpanel" aria-labelledby="tab-host"><li><span class="when">먼저</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><div><b>카톡 오픈채팅방 만들기</b><span>링크를 복사해 두세요</span><details class="mini"><summary>오픈채팅방 만드는 법</summary><p>카카오톡 채팅 탭 → 오른쪽 위 말풍선+ → 오픈채팅 → 그룹 채팅방 만들기 → 방 메뉴에서 공유 → 링크 복사</p></details></div></li><li><span class="when">지금</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><b>'방 만들기' 누르기</b><span>경로·시간·인원 고르고 링크 붙여 넣기</span></div></li><li><span class="when">모이면</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>만날 곳 다시 알리기</b><span>오픈채팅에서 한 번 더</span></div></li><li><span class="when">20분 전</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>'도착했어요' 누르기</b><span>만나는 곳에 도착하면</span></div></li><li><span class="when">출발 후</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l3 10 3-8 2 0 3 8 3-10"/><path d="M3 11h18M3 14h18"/></svg></span><div><b>탑승 확인 + 택시비 받기</b><span>같이 탄 사람 골라서 제출, 1인분은 앱이 계산해 줘요</span></div></li></ol>
-      <ol class="steps tl" id="pane-rider" role="tabpanel" aria-labelledby="tab-rider" hidden><li><span class="when">지금</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span><div><b>방 고르고 '같이 타기'</b><span>방향·시간이 맞는 방으로</span></div></li><li><span class="when">바로</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><div><b>오픈채팅 들어가서 인사</b><span>버튼은 참여한 사람에게만 보여요</span></div></li><li><span class="when">10분 전까지</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg></span><div><b>못 가면 '나가기'</b><span>10분 전부터는 잠겨요</span></div></li><li><span class="when">20분 전</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>도착하면 '도착했어요'</b><span>안 누르면 노쇼가 될 수 있어요</span></div></li><li><span class="when">출발 후</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span><div><b>탑승 확인 + 1인분 송금</b><span>잘못 찍히면 24시간 안에 이의 제기</span></div></li></ol>
+      <ol class="steps tl" id="pane-host" role="tabpanel" aria-labelledby="tab-host"><li><span class="when">먼저</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><div><b>카톡 오픈채팅방 만들기</b><span>링크를 복사해 두세요</span><details class="mini"><summary>오픈채팅방 만드는 법</summary><p>카카오톡 채팅 탭 → 오른쪽 위 말풍선+ → 오픈채팅 → 그룹 채팅방 만들기 → 방 메뉴에서 공유 → 링크 복사</p></details></div></li><li><span class="when">지금</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><b>'방 만들기' 누르기</b><span>경로·시간·인원 고르고 링크 붙여 넣기</span></div></li><li><span class="when">모이면</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>만날 곳 다시 알리기</b><span>오픈채팅에서 한 번 더</span></div></li><li><span class="when">20분 전</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>'도착했어요' 누르기</b><span>만나는 곳에 도착하면</span></div></li><li><span class="when">출발 후</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l3 10 3-8 2 0 3 8 3-10"/><path d="M3 11h18M3 14h18"/></svg></span><div><b>택시비 받기</b><span>1인분은 앱이 계산해 줘요. 안 온 사람이 있으면 '신고'</span></div></li></ol>
+      <ol class="steps tl" id="pane-rider" role="tabpanel" aria-labelledby="tab-rider" hidden><li><span class="when">지금</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span><div><b>방 고르고 '같이 타기'</b><span>방향·시간이 맞는 방으로</span></div></li><li><span class="when">바로</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><div><b>오픈채팅 들어가서 인사</b><span>버튼은 참여한 사람에게만 보여요</span></div></li><li><span class="when">10분 전까지</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg></span><div><b>못 가면 '나가기'</b><span>10분 전부터는 잠겨요</span></div></li><li><span class="when">20분 전</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>도착하면 '도착했어요'</b><span>눌러야 탑승으로 인정되고 온도가 올라가요</span></div></li><li><span class="when">출발 후</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span><div><b>1인분 송금</b><span>노쇼로 잘못 처리되면 7일 안에 이의 제기</span></div></li></ol>
       <ul class="rules4" aria-label="같이 탈 때 지켜 주세요"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>늦으면 미리 말하기</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg><span>노쇼 2번이면 정지</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>번호·주소는 비밀</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>밤엔 밝은 곳에서</span></li></ul>
     </div>
   </details>
@@ -1011,7 +1016,12 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const VOTE_UNTIL = DAY;              // votes and objections within 24 h
   // 탑승 확인 방식. true = 출발 뒤 도착 체크한 사람 모두가 다른 사람을 탔어요/안 왔어요로 골라 제출(투표).
   // false = 도착 체크=탑승, 체크 안 한 사람만 한 번 탭(2026-11-29 단순화 버전). 바꾸면 이용 안내 문구(pane-host/pane-rider "출발 후")도 같이 바꾸기.
-  const VOTE_ALL = true;
+  const VOTE_ALL = false;
+  // 2026-12-02: 노쇼는 투표 대신 신고로. 도착 체크 = 탑승, 체크 안 하면 '미확인'(온도 변화 없음).
+  // 노쇼는 신고를 본 관리자가 "노쇼로 처리" → admin/state.noshow[rideKey][uid] = { at, by, report, final? }.
+  // 당사자는 7일 안에 이의 제기(사유 글 + 캡처) → 관리자가 다시 보고 확정(final) 또는 취소할 때까지 '분쟁'(벌점 없음).
+  const NOSHOW_BY_REPORT = true;
+  const OBJ_WINDOW = 7 * DAY;          // 노쇼 처리 뒤 이의 제기 기한
   const OBJECTION_COOLDOWN = 30 * DAY; // one objection per 30 days
   const PAST_MS = 20 * MIN;
 
@@ -1027,7 +1037,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     mode: "loading", me: null, canWrite: true, filter: "all",
     profiles: {}, busy: new Set(), confirmDel: null, draft: {}, day: null, histTab: null, histOpen: null, histDel: null, myReports: {}, open: new Set(), peek: null, notice: null,
     adminApp: /[?&]admin=1/.test(location.search),
-    admin: { bans: {}, hidden: {}, resolved: {}, penalty: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
+    admin: { bans: {}, hidden: {}, resolved: {}, penalty: {}, noshow: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
     data: { rides: {}, joins: {}, checkins: {}, votes: {}, surveys: {} },
     view: "rides", sdraft: {},
     backend: null, signedIn: false, account: "", browsing: false,
@@ -1134,10 +1144,20 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
   // Who showed up. Only riders who checked in may vote; a majority of the other
   // voters is needed; a rider who checked in, or objected in time, is "dispute", never a no-show.
+  const noshowMark = (key, id) => { const m = isObj(state.admin.noshow) && isObj(state.admin.noshow[key]) ? state.admin.noshow[key][id] : null; return isObj(m) ? m : null; };
   function verdict(r) {
     const { riders } = people(r);
     const res = {};
     if (Date.now() < r.departAt) return res;
+    if (NOSHOW_BY_REPORT) {
+      // 관리자가 노쇼로 처리했으면 노쇼(이의를 냈고 아직 확정 전이면 분쟁), 아니면 도착 체크 = 탑승, 체크 안 함 = 미확인.
+      for (const x of riders) {
+        const m = noshowMark(r.key, x);
+        if (m) res[x] = objectedOn(r, x) && !m.final ? "dispute" : "noshow";
+        else res[x] = checkinOf(r, x) != null ? "present" : "unknown";
+      }
+      return res;
+    }
     const voters = riders.filter(id => checkinOf(r, id) != null && voteOf(r, id));
     if (VOTE_ALL) {
       // Everyone who checked in votes on everyone else; a majority "안 왔어요" makes a no-show
@@ -1235,6 +1255,10 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const { riders } = people(r);
     if (!state.me || !riders.includes(state.me) || riders.length < 2) return false;
     if (inCheckinWindow(r) && checkinOf(r, state.me) == null) return true;
+    if (NOSHOW_BY_REPORT) {
+      const m = noshowMark(r.key, state.me);
+      return !!(m && !m.final && !objectedOn(r, state.me) && Date.now() <= (m.at || 0) + OBJ_WINDOW);
+    }
     // Stay on top only briefly after departure; afterwards the card lives in "내 지난 탑승".
     const fresh = Date.now() <= r.departAt + 3 * HOUR;
     if (fresh && inVoteWindow(r) && checkinOf(r, state.me) != null && !voteOf(r, state.me) && (VOTE_ALL || riders.some(id => id !== state.me && checkinOf(r, id) == null))) return true;
@@ -1372,7 +1396,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     return s;
   }
   const PIN = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6.5" r="1.8" fill="currentColor"/>'; return s; };
-  const STATUS_TEXT = { present: "탔어요", noshow: "노쇼", dispute: "분쟁", unknown: "확인 전" };
+  const STATUS_TEXT = { present: "탔어요", noshow: "노쇼", dispute: "분쟁", unknown: NOSHOW_BY_REPORT ? "미확인" : "확인 전" };
 
   function cardFoot(r, isHost) {
     const ico = d => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = d; return s; };
@@ -1401,7 +1425,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     let led;
     const unchecked = rider && started ? riders.filter(id => id !== me && checkinOf(r, id) == null) : [];
     if (rider && inCheckinWindow(r) && myIn == null) led = h("span", { class: "led", text: "도착 체크" });
-    else if (rider && n >= 2 && inVoteWindow(r) && myIn != null && (VOTE_ALL || unchecked.length) && !voteOf(r, me)) led = h("span", { class: "led", text: "탑승 확인" });
+    else if (!NOSHOW_BY_REPORT && rider && n >= 2 && inVoteWindow(r) && myIn != null && (VOTE_ALL || unchecked.length) && !voteOf(r, me)) led = h("span", { class: "led", text: "탑승 확인" });
     else if (started) led = h("span", { class: "led full", text: past ? "지난 방" : "출발함" });
     else led = left ? h("span", { class: "led", text: `빈자리 ${left}` }) : h("span", { class: "led full", text: "만석" });
 
@@ -1501,7 +1525,33 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       h("div", { class: "qbtns" }, AG.map(([val, t]) => h("button", { type: "button", disabled: busy || !canAct, onclick: () => { state.sdraft[r.key] = { again: val, issues: new Set(), note: "" }; sendSurvey(r, false); }, text: t })),
         h("button", { type: "button", class: "qx", "aria-label": "설문 건너뛰기", disabled: busy || !canAct, onclick: () => sendSurvey(r, true), text: "×" }))) : null;
 
-    if (rider && n >= 2 && started && Date.now() <= r.departAt + VOTE_UNTIL) {
+    if (rider && n >= 2 && started && (Date.now() <= r.departAt + VOTE_UNTIL || (NOSHOW_BY_REPORT && (v[me] === "noshow" || v[me] === "dispute")))) {
+      if (NOSHOW_BY_REPORT) {
+        const mk = noshowMark(r.key, me);
+        if (myIn == null && inCheckinWindow(r) && !mk)
+          actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => checkIn(r), text: busy ? "처리 중…" : "도착했어요" }));
+        if (v[me] === "noshow" && mk && !mk.final && !objectedOn(r, me)) {
+          const okWin = Date.now() <= (mk.at || 0) + OBJ_WINDOW;
+          if (okWin) actions.append(h("button", { class: "btn ghost", type: "button", disabled: busy || !canAct, onclick: () => openObjection(r), text: "이의 제기" }));
+          rule = h("p", { class: "rule warn", text: okWin
+            ? `신고를 확인한 운영자가 이 방을 노쇼로 처리했어요(노쇼 1회 · −5℃). 실제로 탔다면 ${fmtDT((mk.at || 0) + OBJ_WINDOW)}까지 이의를 내 주세요. 운영자가 다시 확인할 때까지 벌점 없이 분쟁으로 남아요.`
+            : "운영자가 이 방을 노쇼로 처리했어요. 이의 제기 기간(7일)이 지났어요. 궁금한 점은 문의하기로 연락해 주세요." });
+        } else if (v[me] === "noshow") {
+          rule = h("p", { class: "rule warn", text: "운영자가 이의 내용을 다시 확인하고 노쇼로 확정했어요. 궁금한 점은 문의하기로 연락해 주세요." });
+        } else if (v[me] === "dispute") {
+          rule = h("p", { class: "rule", text: "이의를 냈어요. 운영자가 다시 확인할 때까지 벌점 없이 분쟁으로 남아요." });
+        } else if (myIn != null) {
+          rule = h("p", { class: "rule ok", text: "도착 체크로 탑승이 확인됐어요! 택시비는 1인분씩 방장에게 보내 주세요." });
+        } else if (!inCheckinWindow(r)) {
+          rule = h("p", { class: "rule", text: "도착 체크를 하지 않아 탑승이 확인되지 않았어요. 탑승 온도는 그대로예요." });
+        } else {
+          rule = h("p", { class: "rule", text: "'도착했어요'를 눌러야 탑승으로 인정되고 탑승 온도가 올라가요." });
+        }
+        // 같이 타기로 한 사람이 안 왔으면: 투표 대신 신고 (운영자가 확인해서 노쇼 처리)
+        const absent = riders.filter(id => id !== me && checkinOf(r, id) == null);
+        if (myIn != null && absent.length && Date.now() <= r.departAt + REPORT_DAYS * DAY)
+          actions.append(h("button", { class: "btn ghost", type: "button", disabled: busy || !canAct, onclick: () => openPastReport(r), text: "안 온 사람 신고" }));
+      } else {
       if (VOTE_ALL) {
         // Everyone in the ride, with my 탔어요/안 왔어요 picks; submit once (can resubmit within 24 h).
         const draft = state.draft[r.key] || (state.draft[r.key] = new Set(voteOf(r, me) || []));
@@ -1565,6 +1615,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       } else if (myIn != null && !unchecked.length) {
         rule = h("p", { class: "rule ok", text: "모두 도착 체크했어요. 탑승 완료! 택시비는 1인분씩 방장에게 보내 주세요." });
       }
+      }
     } else if (state.confirmDel === r.key) {
       actions.append(
         h("button", { class: "btn ghost", type: "button", onclick: () => { state.confirmDel = null; render(); }, text: "취소" }),
@@ -1573,7 +1624,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       if (!started) {
         if (inCheckinWindow(r) && myIn == null) actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct, onclick: () => checkIn(r), text: busy ? "처리 중…" : "도착했어요" }));
         else actions.append(h("button", { class: "btn ghost", type: "button", disabled: true, text: n > 1 ? `${n}명 모였어요` : "같이 탈 사람을 기다리는 중" }));
-        if (!inCheckinWindow(r)) rule = h("p", { class: "rule", text: `출발 20분 전(${hhmm(r.departAt - CHECKIN_FROM)})부터 '도착했어요' 버튼이 생겨요.` });
+        if (!inCheckinWindow(r)) rule = h("p", { class: "rule", text: `출발 20분 전(${hhmm(r.departAt - CHECKIN_FROM)})부터 '도착했어요' 버튼이 생겨요. 방장도 눌러야 탑승으로 인정되고 온도가 올라가요.` });
       }
       const locked = Date.now() >= r.departAt - LOCK_BEFORE;
       if (n <= 1 || !locked) actions.append(h("button", { class: "btn danger", type: "button", disabled: busy || !canAct, onclick: () => { state.confirmDel = r.key; render(); }, text: "삭제" }));
@@ -1586,7 +1637,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       actions.append(h("button", { class: "btn ghost", type: "button", disabled: busy || !canAct || (locked && rider), onclick: () => leave(r),
         text: busy ? "처리 중…" : locked && rider ? "10분 전이라 못 나가요" : "나가기" }));
       rule = h("p", { class: "rule", text: rider
-        ? (inCheckinWindow(r) ? "만나는 곳에 도착하면 '도착했어요'를 눌러요. 안 누르면 노쇼로 찍힐 수 있어요." : `출발 20분 전(${hhmm(r.departAt - CHECKIN_FROM)})부터 '도착했어요' 버튼이 생겨요. 출발 10분 전부터는 나갈 수 없어요.`)
+        ? (inCheckinWindow(r) ? "만나는 곳에 도착하면 꼭 '도착했어요'를 눌러요. 눌러야 탑승으로 인정되고 탑승 온도가 올라가요." : `출발 20분 전(${hhmm(r.departAt - CHECKIN_FROM)})부터 '도착했어요' 버튼이 생겨요. 눌러야 탑승으로 인정되고 온도가 올라가요. 출발 10분 전부터는 나갈 수 없어요.`)
         : "인원이 다 차서 대기 중이에요. 누가 나가면 자동으로 자리가 생겨요." });
     } else if (!started && !rider && kickedOf(r)[me]) {
       const why = KICK_REASONS[kickedOf(r)[me].reason] || "기타";
@@ -1607,7 +1658,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const FORM_URL = "https://forms.gle/JCxNYVzDmvjByJDKA", FORM_OFF = "gachitayo-form-off";
   const formOff = () => { try { return localStorage.getItem(FORM_OFF) === "1"; } catch (_) { return false; } };
   const setFormOff = () => { try { localStorage.setItem(FORM_OFF, "1"); } catch (_) {} };
-  const rodeOnce = id => allRides().some(r => { const { riders } = people(r); return riders.includes(id) && riders.length >= 2 && Date.now() > r.departAt + 30 * MIN && verdict(r)[id] !== "noshow"; });
+  const rodeOnce = id => allRides().some(r => { const { riders } = people(r); return riders.includes(id) && riders.length >= 2 && Date.now() > r.departAt + 30 * MIN && (NOSHOW_BY_REPORT ? verdict(r)[id] === "present" : verdict(r)[id] !== "noshow"); });
   function renderQuickSurvey(sorted) {
     const box = $("qs"); if (!box) return;
     const r = [...sorted].reverse().find(x => needsSurvey(x) && !needsMe(x));
@@ -1733,7 +1784,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const members = state.mode === "live" ? Object.values(state.profiles).filter(p => isObj(p) && p.agreed).length : 0;
       box.hidden = members < USERS_SHOW;
       if (!box.hidden) {
-        const trips = rides.filter(r => Date.now() > r.departAt + 30 * MIN && (() => { const { riders } = people(r), v = verdict(r); return riders.filter(x => v[x] !== "noshow").length >= 2; })()).length;
+        const trips = rides.filter(r => Date.now() > r.departAt + 30 * MIN && (() => { const { riders } = people(r), v = verdict(r); return riders.filter(x => NOSHOW_BY_REPORT ? v[x] === "present" : v[x] !== "noshow").length >= 2; })()).length;
         setKids($("s-users-t"), "함께하는 사람 ", h("b", { text: `${members}명` }), ...(trips ? [" · 지금까지 ", h("b", { text: `${trips}번` }), " 같이 탔어요"] : []));
       }
     }
@@ -1968,7 +2019,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const doc = myDoc("checkins"); doc.at = isObj(doc.at) ? doc.at : {}; doc.obj = isObj(doc.obj) ? doc.obj : {};
       doc.at[r.key] = Date.now();
       await writeMine("checkins", doc);
-    }, VOTE_ALL ? "도착을 기록했어요. 출발 뒤에 같이 탄 사람을 확인해 주세요." : "도착을 기록했어요. 다 같이 체크하면 그걸로 끝이에요.");
+    }, VOTE_ALL ? "도착을 기록했어요. 출발 뒤에 같이 탄 사람을 확인해 주세요." : NOSHOW_BY_REPORT ? "도착을 기록했어요. 이걸로 탑승 확인 끝! 같이 타면 온도가 올라가요." : "도착을 기록했어요. 다 같이 체크하면 그걸로 끝이에요.");
   }
   function submitVote(r) {
     if (checkinOf(r, state.me) == null) return toast("도착 체크를 한 사람만 투표할 수 있어요.");
@@ -2740,25 +2791,39 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         const vv = r ? verdict(r) : {};
         const ckTxt = id => !r || !id ? "-" : (checkinOf(r, id) != null ? `도착 체크 ${hhmm(checkinOf(r, id))}` : "도착 체크 안 함");
         const voteTxt = id => { if (!r || !id) return ""; const vo = voteOf(r, id); return vo ? (vo.includes(u) ? " · 대상을 '안 왔어요'로 투표" : " · 투표함") : ""; };
-        const tu = u ? tempOf(u) : null, gotReports = u ? reps.filter(y => y.user === u).length : 0;
+        const tu = u ? tempOf(u) : null, gotReports = u ? reps.filter(y => y.user === u && y.type !== "objection").length : 0;
         const pen = state.admin.penalty[x.id];
         const det = h("dl", { class: "rdet" },
           h("dt", { text: "방" }), h("dd", { text: r ? `${fmtDT(r.departAt)} · ${r.from} → ${r.to} · ${people(r).riders.length}명 (방장 ${nm(r.host)})` : (x.label || "(지워진 방)") }),
           u ? [h("dt", { text: "대상" }), h("dd", { text: `${nm(u)} · ${tempText(tu.temp)} · 탑승 ${tu.rides} · 노쇼 ${tu.noshow} · 받은 신고 ${gotReports}건` })] : null,
           r && u ? [h("dt", { text: "대상 기록" }), h("dd", { text: ckTxt(u) + voteTxt(u) + (vv[u] ? ` · 판정 ${STATUS_TEXT[vv[u]] || vv[u]}` : "") })] : null,
           r ? [h("dt", { text: "신고자 기록" }), h("dd", { text: ckTxt(x.by) + voteTxt(x.by) })] : null,
-          h("dt", { text: "증거" }), h("dd", null, !x.proof ? "없음"
+          h("dt", { text: "증거" }), h("dd", null, !x.proof && !x.photos ? "없음"
             : x.photos ? h("button", { type: "button", class: "abtn", onclick: () => openProofs(x), text: `증거 사진 보기 (${x.photos}장)` })
             : "있다고 함 · 사진은 안 올림 (신고자에게 요청)"));
-        const penRow = u ? h("div", { class: "rpen" }, h("span", { text: "온도 깎기" }),
+        // 노쇼 처리(신고로만): admin/state.noshow[방][사람] = { at, by, report, final? }. 이의 제기 카드에서는 확정/취소.
+        const isObjR = x.type === "objection", mk = r && u ? noshowMark(r.key, u) : null;
+        const canMark = r && u && Date.now() >= r.departAt && people(r).riders.includes(u);
+        const nsRow = NOSHOW_BY_REPORT && u && x.ride ? h("div", { class: "rpen" }, h("span", { text: "노쇼" }),
+          isObjR
+            ? (mk ? (mk.final
+                ? [h("b", { text: "노쇼 확정함" }), h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["noshow", x.ride, u]), "노쇼를 취소했어요."), text: "노쇼 취소" })]
+                : [h("button", { type: "button", class: "abtn red", onclick: adminAct(async () => { await adminSet(["noshow", x.ride, u, "final"], Date.now()); await adminSet(["resolved", x.id], Date.now()); }, "이의를 받아들이지 않고 노쇼로 확정했어요."), text: "노쇼 확정 (이의 기각)" }),
+                   h("button", { type: "button", class: "abtn", onclick: adminAct(async () => { await adminSet(["noshow", x.ride, u]); await adminSet(["resolved", x.id], Date.now()); }, "이의를 받아들여 노쇼를 취소했어요."), text: "노쇼 취소 (이의 인정)" })])
+              : h("b", { text: "노쇼 처리가 취소된 상태예요" }))
+            : (mk ? [h("b", { text: `노쇼로 처리함 · ${fmtDT(mk.at)}${objectedOn(r, u) ? (mk.final ? " · 이의 기각" : " · 이의 제기됨") : ""}` }),
+                     h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["noshow", x.ride, u]), "노쇼 처리를 취소했어요."), text: "취소" })]
+              : canMark ? h("button", { type: "button", class: "abtn red", onclick: adminAct(() => adminSet(["noshow", x.ride, u], { at: Date.now(), by: state.me, report: x.id }), `${nm(u)}님을 이 방 노쇼로 처리했어요. 7일 안에 이의를 낼 수 있어요.`), text: "노쇼로 처리 (노쇼 1회 · −5℃)" })
+              : h("span", { text: "같이 탄 사람이 아니거나 출발 전이라 노쇼 처리 불가" }))) : null;
+        const penRow = u && !isObjR ? h("div", { class: "rpen" }, h("span", { text: "온도 깎기" }),
           pen ? [h("b", { text: `${pen.d}℃ 깎음` }), h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["penalty", x.id]), "깎은 온도를 되돌렸어요."), text: "되돌리기" })]
               : [-1, -3, -5].map(d => h("button", { type: "button", class: "abtn red", onclick: adminAct(() => adminSet(["penalty", x.id], { u, d, at: Date.now() }), `${nm(u)}님 온도를 ${-d}℃ 깎았어요.`), text: `${d}℃` }))) : null;
         return h("div", { class: "rcard" + (resolved ? " done" : "") },
           h("div", { class: "rh" }, h("span", { text: `${fmtDT(x.at)} · 신고자 ${nm(x.by)}${state.priv[x.by] ? " (" + state.priv[x.by].email + ")" : ""}` }), h("span", { text: resolved ? "처리됨" : "미처리" })),
-          h("div", null, h("span", { class: "why", text: REPORT_REASONS[x.reason] || "기타" }), ` · ${x.type === "ride" ? "방" : "사람"}: ${x.label || ""}`, x.user ? ` (대상 ${nm(x.user)})` : ""),
+          h("div", null, h("span", { class: "why", text: REPORT_REASONS[x.reason] || "기타" }), x.type === "objection" ? ` · ${nm(x.by)}님이 이의를 냄 · ${x.label || ""}` : ` · ${x.type === "ride" ? "방" : "사람"}: ${x.label || ""}`, x.user && x.type !== "objection" ? ` (대상 ${nm(x.user)})` : ""),
           x.text ? h("div", { class: "rtext", text: x.text }) : h("div", { class: "fineprint", text: "(내용 없음)" }),
-          det, penRow,
-          h("div", null, hideBtn(x.ride), banBtn(x.user),
+          det, nsRow, penRow,
+          h("div", null, x.type === "objection" ? null : hideBtn(x.ride), x.type === "objection" ? null : banBtn(x.user),
             h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["resolved", x.id], resolved ? undefined : Date.now())), text: resolved ? "미처리로 되돌리기" : "처리 완료" })));
       })) : h("p", { class: "empty-s", text: "들어온 신고가 없어요." });
     } else if (tab === "bug") {
@@ -2873,6 +2938,12 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     setTimeout(() => { const el = document.querySelector(`#todo-list article.ride[data-key="${CSS.escape(key)}"], #list article.ride[data-key="${CSS.escape(key)}"]`); if (el) revealCard(el); }, 60);
     setTimeout(() => { state.flash = null; }, 3500);
   }
+  function openObjection(r) {
+    const m = noshowMark(r.key, state.me);
+    if (!m) return;
+    if (Date.now() > (m.at || 0) + OBJ_WINDOW) return toast("이의 제기는 노쇼 처리 뒤 7일 안에만 할 수 있어요. 문의하기로 연락해 주세요.");
+    openReport({ type: "objection", rideKey: r.key, label: `${fmtDT(r.departAt)} ${r.from} → ${r.to}` });
+  }
   function openPastReport(r) {
     if (Date.now() > r.departAt + REPORT_DAYS * DAY) return toast(`신고는 출발 후 ${REPORT_DAYS}일 안에만 할 수 있어요. 급한 일은 문의하기로 연락해 주세요.`);
     const co = people(r).riders.filter(id => id !== state.me);
@@ -2889,7 +2960,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const tabs = h("div", { class: "atabs", role: "tablist" },
       [["up", `예정 ${up.length}`], ["past", `지난 탑승 ${past.length}`]].map(([k, t]) => h("button", { type: "button", role: "tab", "aria-selected": String(tab === k), onclick: () => { state.histTab = k; state.histOpen = null; render(); }, text: t })));
     const list = tab === "up" ? up : past;
-    const RES = { present: "탑승", noshow: "노쇼", dispute: "분쟁", unknown: "확인 전" };
+    const RES = { present: "탑승", noshow: "노쇼", dispute: "분쟁", unknown: NOSHOW_BY_REPORT ? "미확인" : "확인 전" };
     const out = [];
     let month = "";
     for (const r of list) {
@@ -2919,7 +2990,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           ["만나는 곳", r.meet || "-"],
           ["택시비", fare ? `예상 ${won(fare)}원 · ${started ? p.riders.length + "명이 나눠" : "지금 " + p.riders.length + "명"} 1인 ${won(perHead(fare, Math.max(1, p.riders.length)))}원` : "-"],
           started ? ["내 도착 체크", myIn != null ? hhmm(myIn) : "안 함"] : null,
-          started ? ["내 탑승 확인", myVote ? (myVote.length ? `안 온 사람 ${myVote.length}명으로 제출` : "모두 탔어요로 제출") : "안 함"] : null,
+          started && !NOSHOW_BY_REPORT ? ["내 탑승 확인", myVote ? (myVote.length ? `안 온 사람 ${myVote.length}명으로 제출` : "모두 탔어요로 제출") : "안 함"] : null,
         ].filter(Boolean);
         const acts = h("div", { class: "actions" });
         if (!started || needsMe(r)) acts.append(h("button", { type: "button", class: "btn primary", onclick: () => goToRide(r.key), text: needsMe(r) ? "할 일 하러 가기" : "방 보기" }));
@@ -3014,7 +3085,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
 
   // ---------- 신고 ----------
-  const REPORT_REASONS = { fake: "장난·거짓 방", noshow: "노쇼·약속 위반", rude: "불쾌한 말·행동", safety: "안전 걱정", etc: "기타" };
+  const REPORT_REASONS = { fake: "장난·거짓 방", noshow: "노쇼·약속 위반", rude: "불쾌한 말·행동", safety: "안전 걱정", etc: "기타", objection: "노쇼 이의 제기" };
   let reportCtx = null;
   // 버그 신고에 같이 남기는 정보: 폰·브라우저(UA), 화면 크기, 앱 버전(배포 시각), 보던 화면, 홈 화면 앱/앱 안 브라우저 여부
   function envInfo() {
@@ -3033,20 +3104,24 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   function openReport(ctx) {
     if (state.mode !== "live") return toast("체험 모드에서는 신고가 저장되지 않아요. 로그인하면 신고할 수 있어요.");
     reportCtx = ctx;
-    const bug = ctx.type === "bug";
-    $("report-t").textContent = bug ? "버그 신고" : "신고하기";
-    $("report-target").hidden = bug; $("report-reasons").hidden = bug; $("report-proof-row").hidden = bug;
-    $("report-lab").textContent = bug ? "어떤 문제가 있었나요?" : "무슨 일이 있었나요?";
+    const bug = ctx.type === "bug", obj = ctx.type === "objection", sp = bug || obj;
+    $("report-t").textContent = bug ? "버그 신고" : obj ? "노쇼 이의 제기" : "신고하기";
+    $("report-target").hidden = bug; $("report-reasons").hidden = sp; $("report-proof-row").hidden = sp;
+    $("report-lab").textContent = bug ? "어떤 문제가 있었나요?" : obj ? "실제로 탔다면 어떻게 탔는지 적어 주세요" : "무슨 일이 있었나요?";
     $("report-min").textContent = bug ? "(필수, 5자 이상)" : "(필수, 10자 이상)";
     $("report-text").placeholder = bug ? "어느 화면에서 무엇을 눌렀더니 어떻게 됐는지 적어 주세요.\n예) 마이페이지 → 내 탑승 내역을 누르면 화면에 null이라고 떠요."
+      : obj ? "예) 5시 정문에서 같이 탔고 택시비도 방장에게 보냈어요. '도착했어요'를 깜빡하고 못 눌렀어요. 송금 내역 캡처 첨부해요."
       : "언제·어디서·무슨 일이 있었는지 자세히 적어 주세요.\n예) 12/1 오후 5시 정문에서 10분 기다렸는데 연락 없이 안 왔어요. 오픈채팅에도 답이 없었어요.";
-    $("report-add-t").textContent = bug ? "화면 캡처 첨부 (선택, 최대 3장)" : "캡처 사진 올리기 (최대 3장)";
-    $("report-photo-note").textContent = bug ? "캡처는 운영자만 봐요. 다른 사람 정보가 보이면 가리고 올려 주세요." : "사진은 운영자만 봐요. 전화번호·계좌번호처럼 다른 사람 정보는 가리고 올려 주세요.";
+    $("report-add-t").textContent = bug ? "화면 캡처 첨부 (선택, 최대 3장)" : obj ? "같이 탄 증거 캡처 (선택, 최대 3장)" : "캡처 사진 올리기 (최대 3장)";
+    $("report-photo-note").textContent = sp ? "캡처는 운영자만 봐요. 다른 사람 정보가 보이면 가리고 올려 주세요." : "사진은 운영자만 봐요. 전화번호·계좌번호처럼 다른 사람 정보는 가리고 올려 주세요.";
     $("report-foot").textContent = bug ? "원인을 찾을 수 있게 폰·브라우저 종류, 화면 크기, 앱 버전, 보고 있던 화면이 같이 저장돼요. 버그 신고는 운영자만 봐요."
+      : obj ? "이의 내용은 운영자만 봐요. 내면 바로 노쇼 대신 분쟁(벌점 없음)으로 바뀌고, 운영자가 다시 확인해서 노쇼를 취소하거나 확정해요. 오픈채팅 대화나 송금 내역 캡처가 있으면 판단이 빨라요."
       : "신고 내용은 운영자만 봐요. 누가 신고했는지 상대에게 알려지지 않아요. 위급한 상황이면 112에 먼저 연락해 주세요.";
-    $("report-yes").textContent = bug ? "보내기" : "신고하기";
-    $("report-yes").className = "btn " + (bug ? "primary" : "danger-fill");
-    if (bug) {
+    $("report-yes").textContent = bug ? "보내기" : obj ? "이의 내기" : "신고하기";
+    $("report-yes").className = "btn " + (sp ? "primary" : "danger-fill");
+    if (sp) {
+      if (obj) $("report-target").textContent = `이의 제기할 방: ${ctx.label}`;
+      $("report-who").hidden = true;
       $("report-text").value = ""; $("report-count").textContent = "0 / 500"; $("report-proof").checked = false;
       reportPhotos = []; renderReportPhotos(); $("report-photos").hidden = false;
       $("report").hidden = false; setTimeout(() => $("report-text").focus(), 30);
@@ -3099,11 +3174,12 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   $("report-text").addEventListener("input", () => { $("report-count").textContent = `${$("report-text").value.length} / 500`; });
   $("report-form").addEventListener("submit", async ev => {
     ev.preventDefault(); if (!reportCtx || !fb || !fb.auth.currentUser) return;
-    const bug = reportCtx.type === "bug";
-    const reason = bug ? "bug" : (document.querySelector('input[name="rp"]:checked') || {}).value || "etc";
+    const bug = reportCtx.type === "bug", obj = reportCtx.type === "objection";
+    const reason = bug ? "bug" : obj ? "objection" : (document.querySelector('input[name="rp"]:checked') || {}).value || "etc";
     const text = $("report-text").value.trim();
     if (bug && text.length < 5) { toast("어떤 문제였는지 5자 이상 적어 주세요."); $("report-text").focus(); return; }
-    if (!bug && text.length < 10) { toast("판단할 수 있게 무슨 일이 있었는지 10자 이상 적어 주세요."); $("report-text").focus(); return; }
+    if (obj && text.length < 10) { toast("운영자가 판단할 수 있게 10자 이상 적어 주세요."); $("report-text").focus(); return; }
+    if (!bug && !obj && text.length < 10) { toast("판단할 수 있게 무슨 일이 있었는지 10자 이상 적어 주세요."); $("report-text").focus(); return; }
     let pk = null;
     if (reportCtx.pick) {
       const w = document.querySelector('input[name="rpw"]:checked');
@@ -3112,9 +3188,10 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       pk = { userId: w.value, label: `${nameOf(w.value)} · ${reportCtx.label}` };
     }
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const item = bug ? { type: "bug", reason: "bug", label: "버그", text: text.slice(0, 500), env: envInfo(), at: Date.now() } : { type: reportCtx.type, ride: reportCtx.rideKey || null, user: (pk ? pk.userId : reportCtx.userId) || null, label: String((pk ? pk.label : reportCtx.label) || "").slice(0, 80),
+    const item = bug ? { type: "bug", reason: "bug", label: "버그", text: text.slice(0, 500), env: envInfo(), at: Date.now() }
+      : obj ? { type: "objection", reason: "objection", ride: reportCtx.rideKey, user: state.me, label: String(reportCtx.label || "").slice(0, 80), text: text.slice(0, 500), at: Date.now() } : { type: reportCtx.type, ride: reportCtx.rideKey || null, user: (pk ? pk.userId : reportCtx.userId) || null, label: String((pk ? pk.label : reportCtx.label) || "").slice(0, 80),
       reason, text: text.slice(0, 500), proof: $("report-proof").checked, at: Date.now() };
-    const photos = (bug || item.proof) ? reportPhotos.slice(0, PHOTO_MAX) : [];
+    const photos = (bug || obj || item.proof) ? reportPhotos.slice(0, PHOTO_MAX) : [];
     $("report-yes").disabled = true;
     try {
       // 사진을 먼저 올리고(실패해도 신고는 접수), 올라간 장수만 신고에 적어 둠
@@ -3125,7 +3202,11 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       if (up) item.photos = up;
       if (photos.length && up < photos.length) toast("사진 일부를 올리지 못했어요. 신고는 접수돼요.");
       await fb.F.setDoc(fb.F.doc(fb.fs, "reports", state.me), { list: { [id]: item } }, { merge: true });
-      $("report").hidden = true; reportCtx = null; toast(bug ? "버그 신고를 보냈어요. 고맙습니다! 확인해서 고칠게요." : "신고를 접수했어요. 운영자가 확인할게요.");
+      if (obj) {   // 이의 표시: 이게 있으면 확정 전까지 노쇼 대신 분쟁
+        const doc = myDoc("checkins"); doc.at = isObj(doc.at) ? doc.at : {}; doc.obj = isObj(doc.obj) ? doc.obj : {};
+        doc.obj[item.ride] = Date.now(); await writeMine("checkins", doc);
+      }
+      $("report").hidden = true; reportCtx = null; toast(obj ? "이의를 냈어요. 운영자가 다시 확인할 때까지 벌점 없이 분쟁으로 남아요." : bug ? "버그 신고를 보냈어요. 고맙습니다! 확인해서 고칠게요." : "신고를 접수했어요. 운영자가 확인할게요.");
     } catch (e) { toast(failMsg(e)); }
     finally { $("report-yes").disabled = false; }
   });
@@ -3245,7 +3326,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       unsubs.push(F.onSnapshot(F.doc(fb.fs, "reports", u.uid), d => { const l = d.exists() ? d.data().list : null; state.myReports = isObj(l) ? l : {}; }, () => {}));
       unsubs.push(F.onSnapshot(F.doc(fb.fs, "admin", "state"), d => {
         const a = d.exists() ? d.data() : {};
-        state.admin = { bans: isObj(a.bans) ? a.bans : {}, hidden: isObj(a.hidden) ? a.hidden : {}, resolved: isObj(a.resolved) ? a.resolved : {}, penalty: isObj(a.penalty) ? a.penalty : {} };
+        state.admin = { bans: isObj(a.bans) ? a.bans : {}, hidden: isObj(a.hidden) ? a.hidden : {}, resolved: isObj(a.resolved) ? a.resolved : {}, penalty: isObj(a.penalty) ? a.penalty : {}, noshow: isObj(a.noshow) ? a.noshow : {} };
         render();
       }, () => {}));
       // 관리자 공지 (admin/notice): 로그인한 모두가 읽고, 관리자가 올리고 내린다.
