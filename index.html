@@ -511,6 +511,8 @@ details.past-box .list { margin-top: 8px; }
 .cardfoot button { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 13px; color: var(--muted); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 .cardfoot button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .cardfoot .share { color: var(--ink); }
+.peek .rp.kick { margin-left: 0; color: var(--led); }
+.rule.warn { color: var(--led); font-weight: 600; }
 .peek .rp { margin-left: auto; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
 .d-quit { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; padding: 6px; align-self: center; }
 .gate .note { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.5; }
@@ -844,6 +846,19 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <div class="row"><button type="button" class="btn primary" id="proofview-close">닫기</button></div>
   </div>
 </div>
+<div class="modal" id="kick" role="dialog" aria-modal="true" aria-labelledby="kick-t" hidden>
+  <div class="modal-in">
+    <h2 id="kick-t">내보내기</h2>
+    <p class="rp-note" id="kick-sub"></p>
+    <fieldset class="rp-reasons"><legend>왜 내보내나요? (필수)</legend>
+      <label><input type="radio" name="kr" value="nocontact"><span>연락이 안 돼요</span></label>
+      <label><input type="radio" name="kr" value="rude"><span>불쾌한 말이나 행동</span></label>
+      <label><input type="radio" name="kr" value="other"><span>기타</span></label>
+    </fieldset>
+    <p class="rp-note">내보낸 사람은 이 방에 다시 들어올 수 없고, 사유가 그 사람에게 보여요. 온도는 바뀌지 않아요. 내보낸 기록은 운영자가 볼 수 있어요.</p>
+    <div class="row"><button type="button" class="btn ghost" id="kick-no">취소</button><button type="button" class="btn danger" id="kick-yes">내보내기</button></div>
+  </div>
+</div>
 <div class="modal" id="quit" role="dialog" aria-modal="true" aria-labelledby="quit-t" hidden>
   <div class="modal-in">
     <h2 id="quit-t">정말 탈퇴할까요?</h2>
@@ -937,6 +952,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   // ---------- Rules ----------
   const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
   const NOSHOW_LIMIT = 2;
+  const KICK_MAX = 2, KICK_BEFORE = 30 * MIN;   // 방장 강퇴: 방마다 2번, 출발 30분 전까지
+  const KICK_REASONS = { nocontact: "연락이 안 돼요", rude: "불쾌한 말이나 행동", other: "기타" };
   const LOCK_BEFORE = 10 * MIN;        // can't leave 10 min before departure
   const CHECKIN_FROM = 20 * MIN;       // check-in opens 20 min before
   const CHECKIN_UNTIL = 30 * MIN;      // and closes 30 min after
@@ -1038,10 +1055,18 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     return out;
   }
   // Host first, then joiners by the time they joined; seats beyond capacity wait.
+  // 방장이 내보낸 사람: ride.kicked = {uid: {at, reason}}. 출발 30분 전까지 한 것 중 먼저 한 2개만 인정.
+  function kickedOf(r) {
+    const k = isObj(r.kicked) ? r.kicked : {};
+    const ok = Object.entries(k).filter(([id, x]) => id !== r.host && isObj(x) && typeof x.at === "number" && x.at <= r.departAt - KICK_BEFORE)
+      .sort((a, b) => a[1].at - b[1].at).slice(0, KICK_MAX);
+    return Object.fromEntries(ok);
+  }
   function people(r) {
     const list = [{ id: r.host, at: r.createdAt || 0 }];
+    const kicked = kickedOf(r);
     for (const uid of Object.keys(state.data.joins)) {
-      if (uid === r.host) continue;
+      if (uid === r.host || kicked[uid]) continue;
       const at = mapOf("joins", uid)[r.key];
       if (typeof at === "number") list.push({ id: uid, at });
     }
@@ -1389,7 +1414,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       return h("div", { class: "peek", role: "status" },
         h("b", null, nameOf(peekId) + (peekId === r.host ? " · 방장" : ""), schBadge(peekId)),
         h("span", null, tchip(peekId), ` · ${st.rides}번 탔어요 · 노쇼 ${tp.noshow}번`),
-        peekId !== me ? h("button", { type: "button", class: "rp", onclick: () => openReport({ type: "user", userId: peekId, rideKey: r.key, label: nameOf(peekId) }), text: "신고" }) : null);
+        peekId !== me ? h("button", { type: "button", class: "rp", onclick: () => openReport({ type: "user", userId: peekId, rideKey: r.key, label: nameOf(peekId) }), text: "신고" }) : null,
+        isHost && peekId !== me && Date.now() < r.departAt - KICK_BEFORE
+          ? h("button", { type: "button", class: "rp kick", onclick: () => openKick(r, peekId), text: `내보내기 (${KICK_MAX - Object.keys(kickedOf(r)).length}번 남음)` }) : null);
     })() : null;
     const ppl = h("div", { class: "seats-wrap" }, h("div", { class: "seats-row" },
       h("div", { class: "seats", "aria-label": `${seats}자리 중 ${n}명 참여` }, seatEls),
@@ -1510,6 +1537,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       rule = h("p", { class: "rule", text: rider
         ? (inCheckinWindow(r) ? "만나는 곳에 도착하면 '도착했어요'를 눌러요. 안 누르면 노쇼로 찍힐 수 있어요." : `출발 20분 전(${hhmm(r.departAt - CHECKIN_FROM)})부터 '도착했어요' 버튼이 생겨요. 출발 10분 전부터는 나갈 수 없어요.`)
         : "인원이 다 차서 대기 중이에요. 누가 나가면 자동으로 자리가 생겨요." });
+    } else if (!started && !rider && kickedOf(r)[me]) {
+      const why = KICK_REASONS[kickedOf(r)[me].reason] || "기타";
+      rule = h("p", { class: "rule warn", text: `방장이 이 방에서 내보냈어요 (사유: ${why}). 이 방에는 다시 들어갈 수 없어요. 다른 방을 찾아보세요.` });
     } else if (!started && !rider) {
       actions.append(h("button", { class: "btn primary", type: "button", disabled: busy || !canAct || blocked, onclick: () => join(r),
         text: busy ? "처리 중…" : blocked ? blockMsg() : left ? "같이 타기" : "대기하기" }));
@@ -1836,6 +1866,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   function join(r) {
     if (isBlocked()) return toast(blockMsg() + ".");
     if (Date.now() >= r.departAt) return toast("이미 출발한 방이에요.");
+    if (kickedOf(r)[state.me]) return toast("방장이 이 방에서 내보내서 다시 들어갈 수 없어요.");
     const full = people(r).riders.length >= people(r).seats;
     return run(r.key, async () => {
       const doc = myDoc("joins"); doc.list = pruneOld(isObj(doc.list) ? doc.list : {}, rideByKey());
@@ -1892,6 +1923,36 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       delete state.sdraft[r.key];
     }, skipped ? "다음에 또 물어볼게요." : "고마워요! 서비스를 고치는 데 쓸게요.");
   }
+  // ---------- 방장 강퇴 ----------
+  let kickCtx = null;
+  function openKick(r, uid) {
+    if (r.host !== state.me) return;
+    if (Date.now() >= r.departAt - KICK_BEFORE) return toast("출발 30분 전부터는 내보낼 수 없어요. 문제가 있으면 신고해 주세요.");
+    if (Object.keys(kickedOf(r)).length >= KICK_MAX) return toast(`이 방에서는 이미 ${KICK_MAX}번 내보냈어요.`);
+    kickCtx = { r, uid };
+    $("kick-t").textContent = `${nameOf(uid)}님 내보내기`;
+    $("kick-sub").textContent = `이 방에서 내보낼 수 있는 횟수: ${KICK_MAX - Object.keys(kickedOf(r)).length}번 남음 · 출발 30분 전까지만`;
+    document.querySelectorAll('input[name="kr"]').forEach(x => { x.checked = false; });
+    $("kick").hidden = false;
+  }
+  $("kick-no").addEventListener("click", () => { $("kick").hidden = true; kickCtx = null; });
+  $("kick-yes").addEventListener("click", () => {
+    if (!kickCtx) return;
+    const reason = (document.querySelector('input[name="kr"]:checked') || {}).value;
+    if (!reason) return toast("내보내는 이유를 골라 주세요.");
+    const { r, uid } = kickCtx; kickCtx = null; $("kick").hidden = true;
+    if (Date.now() >= r.departAt - KICK_BEFORE) return toast("출발 30분 전부터는 내보낼 수 없어요.");
+    if (Object.keys(kickedOf(r)).length >= KICK_MAX) return toast(`이 방에서는 이미 ${KICK_MAX}번 내보냈어요.`);
+    state.peek = null;
+    return run(r.key, async () => {
+      const doc = myDoc("rides"); const rr = isObj(doc.list) ? doc.list[r.rid] : null;
+      if (!isObj(rr)) throw new Error("gone");
+      rr.kicked = isObj(rr.kicked) ? rr.kicked : {};
+      rr.kicked[uid] = { at: Date.now(), reason };
+      await writeMine("rides", doc);
+    }, `${nameOf(uid)}님을 내보냈어요.`);
+  });
+
   function removeRide(r) {
     state.confirmDel = null;
     return run(r.key, async () => {
@@ -2522,7 +2583,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         h("thead", null, h("tr", null, ["출발", "경로", "방장", "인원", "탄 사람 (결과)", "요금", "상태", ""].map(t => h("th", { text: t })))),
         h("tbody", null, rides.map(({ r, riders, seats, v, status }) => h("tr", { class: r.hiddenByAdmin ? "dim" : "" },
           h("td", { text: fmtDT(r.departAt) }), h("td", { text: `${r.from} → ${r.to}` }), h("td", { text: nm(r.host) }), h("td", { class: "num", text: `${riders.length}/${seats}` }),
-          h("td", { text: riders.map(x => `${nm(x)}${v[x] ? "(" + (STATUS_TEXT[v[x]] || v[x]) + ")" : ""}`).join(", ") }),
+          h("td", { text: riders.map(x => `${nm(x)}${v[x] ? "(" + (STATUS_TEXT[v[x]] || v[x]) + ")" : ""}`).join(", ")
+            + Object.entries(kickedOf(r)).map(([id, k]) => ` · 내보냄: ${nm(id)}(${KICK_REASONS[k.reason] || "기타"})`).join("") }),
           h("td", { class: "num", text: r.fare ? won(r.fare) : "" }), h("td", { text: status }), h("td", null, hideBtn(r.key)))))));
     } else if (tab === "surv") {
       const list = [];
