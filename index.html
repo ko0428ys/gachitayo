@@ -608,6 +608,14 @@ details.past-box .list { margin-top: 8px; }
 .hostnote { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 14px; line-height: 1.45; border-left: 3px solid var(--accent); overflow-wrap: anywhere; }
 .hostnote b { font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px; }
 .tag.school, .sch { color: #fff; background: var(--blue); border-color: var(--blue); }
+/* 세명대 인증 마크 안내 (로그인 창·이용 안내) */
+.schcall { display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--blue) 45%, transparent); background: color-mix(in srgb, var(--blue) 9%, var(--surface)); }
+.schcall > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.schcall b { font-size: 14px; color: var(--blue); }
+.schcall > div > span { font-size: 12.5px; line-height: 1.5; color: var(--ink); }
+.schcall .mail { font-size: 12.5px; color: var(--ink); }
+.sch.big { flex: none; margin: 1px 0 0; font-size: 13px; padding: 5px 10px; }
+.guide-body .schcall { margin-bottom: 12px; }
 .sch { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px; vertical-align: 1px; margin-left: 4px; }
 .prow { display: flex; gap: 8px; min-width: 0; }
 .prow select { flex: 1; min-width: 0; }
@@ -687,6 +695,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <details class="guide" id="guide">
     <summary>이용 안내</summary>
     <div class="guide-body">
+      <div class="schcall"><span class="sch big">세명대</span><div><b>세명대 메일로 로그인하면 인증 마크!</b><span>@semyung.ac.kr 구글 계정으로 들어오면 이름 옆에 파란 '세명대' 마크가 붙어요. 같이 타는 사람이 학생인 걸 바로 알 수 있어요.</span></div></div>
       <div class="guide-tabs" role="tablist" aria-label="안내 대상">
         <button type="button" role="tab" id="tab-host" aria-selected="true" aria-controls="pane-host">방장</button>
         <button type="button" role="tab" id="tab-rider" aria-selected="false" aria-controls="pane-rider">같이 타는 사람</button>
@@ -2437,9 +2446,12 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         h("label", { class: "agree" }, box, h("span", null, h("b", { text: "[필수] " }), "개인정보 수집·이용에 동의합니다. ", h("a", { href: "privacy.html", target: "_blank", rel: "noopener", text: "자세히 보기" }))),
         state.focusRide ? h("p", { class: "agree-sum", style: "color:var(--ink);font-weight:700", text: "공유받은 방은 로그인하면 바로 보여요." }) : null,
         h("p", { class: "agree-sum", text: "구글 이름·사진·이메일, 방·탑승 기록을 택시 동승과 노쇼 방지에 써요. 탈퇴할 때까지 보관하고, 탈퇴하면 바로 삭제돼요." }),
+        h("div", { class: "schcall" }, h("span", { class: "sch big", text: "세명대" }),
+          h("div", null, h("b", { text: "세명대 메일로 로그인하면 인증 마크!" }),
+            h("span", null, h("b", { class: "mail", text: "@semyung.ac.kr" }), " 구글 계정으로 들어오면 이름 옆에 파란 '세명대' 마크가 붙어요. 같이 타는 사람이 학생인 걸 바로 알 수 있어요."))),
         gbtn,
         browse,
-        h("p", { class: "note", text: "세명대 메일(@semyung.ac.kr) 계정으로 로그인하면 '세명대' 인증 배지가 붙어요. 구글 계정 이름과 사진은 같이 타는 사람에게 보여요." }));
+        h("p", { class: "note", text: "구글 계정 이름과 사진은 같이 타는 사람에게 보여요." }));
     }
   }
   async function logout() { if (fb) { try { await fb.Au.signOut(fb.auth); } catch (_) {} } }
