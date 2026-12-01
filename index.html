@@ -159,6 +159,7 @@ button { cursor: pointer; }
 .anotice .npre { font-size: 12.5px; color: var(--muted); margin: 0; }
 .qs { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border: 1.5px solid var(--accent); }
 .qs-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qform { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13.5px; font-weight: 700; text-decoration: none; }
 .qs-t b { font-size: 14.5px; } .qs-t span { font-size: 12.5px; color: var(--muted); }
 .qsurvey { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px dashed var(--line); padding-top: 10px; }
 .qsurvey .qq { font-size: 13.5px; font-weight: 700; }
@@ -715,6 +716,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <section class="record" id="record" aria-label="내 탑승 기록" hidden></section>
   <button type="button" class="d-link" id="d-hist"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>내 탑승 내역</span><small class="d-hist-n" id="d-hist-n"></small><i aria-hidden="true">›</i></button>
   <button type="button" class="d-link d-admin" id="d-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>관리자 페이지</span><i aria-hidden="true">›</i></button>
+  <a class="d-link" id="d-form" href="https://forms.gle/JCxNYVzDmvjByJDKA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10l1.5 1.5L13 9M9 16h6"/></svg><span>이용 후기 설문 <small class="d-hist-n">선택 · 1~2분</small></span><i aria-hidden="true">›</i></a>
   <button type="button" class="d-link" id="d-stats" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>이용 통계</span><i aria-hidden="true">›</i></button>
   <details class="guide" id="guide">
     <summary>이용 안내</summary>
@@ -1590,10 +1592,26 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
 
   // One small "어땠어요?" prompt for my latest finished ride, instead of keeping that card on the list.
+  // 사후 설문(구글 폼, 선택): 한 번이라도 같이 탄 사람에게 목록 위 한 줄로. 누르거나 ×면 그 기기에선 다시 안 뜸
+  const FORM_URL = "https://forms.gle/JCxNYVzDmvjByJDKA", FORM_OFF = "gachitayo-form-off";
+  const formOff = () => { try { return localStorage.getItem(FORM_OFF) === "1"; } catch (_) { return false; } };
+  const setFormOff = () => { try { localStorage.setItem(FORM_OFF, "1"); } catch (_) {} };
+  const rodeOnce = id => allRides().some(r => { const { riders } = people(r); return riders.includes(id) && riders.length >= 2 && Date.now() > r.departAt + 30 * MIN && verdict(r)[id] !== "noshow"; });
   function renderQuickSurvey(sorted) {
     const box = $("qs"); if (!box) return;
     const r = [...sorted].reverse().find(x => needsSurvey(x) && !needsMe(x));
-    if (!r) { box.hidden = true; setKids(box); return; }
+    if (!r) {
+      if (state.mode === "live" && state.me && !formOff() && rodeOnce(state.me)) {
+        box.hidden = false;
+        setKids(box,
+          h("div", { class: "qs-t" }, h("b", { text: "같이타요 설문에 참여해 주실래요?" }), h("span", { text: "선택이에요 · 1~2분 · 서비스를 고치는 데 써요" })),
+          h("div", { class: "qbtns" },
+            h("a", { class: "qform", href: FORM_URL, target: "_blank", rel: "noopener", onclick: () => { setFormOff(); setTimeout(render, 300); }, text: "설문하기" }),
+            h("button", { type: "button", class: "qx", "aria-label": "설문 안내 닫기", onclick: () => { setFormOff(); render(); }, text: "×" })));
+        return;
+      }
+      box.hidden = true; setKids(box); return;
+    }
     const busy = state.busy.has(r.key), canAct = state.canWrite && state.me;
     const AG = [["yes", "또 탈래요"], ["maybe", "글쎄요"], ["no", "아니요"]];
     box.hidden = false;
