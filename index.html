@@ -476,7 +476,8 @@ details.past-box .list { margin-top: 8px; }
 .pv-imgs img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
 .rp-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; cursor: pointer; } .rp-check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--led); }
 .rdet { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); font-size: 12.5px; }
-.rdet dt { color: var(--muted); } .rdet dd { margin: 0; font-weight: 600; }
+.rdet dt { color: var(--muted); } .rdet dd.ua { font-size: 11px; color: var(--muted); word-break: break-all; }
+.rdet dd { margin: 0; font-weight: 600; }
 .rtext { white-space: pre-wrap; padding: 8px 10px; border-left: 3px solid var(--led); background: color-mix(in srgb, var(--led) 6%, transparent); border-radius: 0 8px 8px 0; }
 .rpen { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 12.5px; } .rpen > span { color: var(--muted); margin-right: 2px; }
 .ride.flash { animation: flash 1.6s ease-out 2; }
@@ -721,6 +722,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <section class="record" id="record" aria-label="내 탑승 기록" hidden></section>
   <button type="button" class="d-link" id="d-hist"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>내 탑승 내역</span><small class="d-hist-n" id="d-hist-n"></small><i aria-hidden="true">›</i></button>
   <button type="button" class="d-link d-admin" id="d-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>관리자 페이지</span><i aria-hidden="true">›</i></button>
+  <button type="button" class="d-link" id="d-bug"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 11v9M9 7.5 7.5 5M15 7.5 16.5 5M7 12H3.5M20.5 12H17M7 16.5l-3 1.5M17 16.5l3 1.5"/></svg><span>버그 신고 <small class="d-hist-n">이상한 점 알려 주기</small></span><i aria-hidden="true">›</i></button>
   <a class="d-link" id="d-form" href="https://forms.gle/JCxNYVzDmvjByJDKA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10l1.5 1.5L13 9M9 16h6"/></svg><span>이용 후기 설문 <small class="d-hist-n">선택 · 1~2분</small></span><i aria-hidden="true">›</i></a>
   <button type="button" class="d-link" id="d-stats" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>이용 통계</span><i aria-hidden="true">›</i></button>
   <details class="guide" id="guide">
@@ -916,23 +918,23 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <h2 id="report-t">신고하기</h2>
     <p id="report-target" class="rp-target"></p>
     <fieldset class="rp-reasons rp-who" id="report-who" hidden><legend>누구를 신고할까요?</legend><div id="report-who-list"></div></fieldset>
-    <fieldset class="rp-reasons"><legend>무슨 문제인가요?</legend>
+    <fieldset class="rp-reasons" id="report-reasons"><legend>무슨 문제인가요?</legend>
       <label><input type="radio" name="rp" value="fake" checked><span>장난이나 거짓 방</span></label>
       <label><input type="radio" name="rp" value="noshow"><span>노쇼, 약속을 안 지켰어요</span></label>
       <label><input type="radio" name="rp" value="rude"><span>불쾌한 말이나 행동</span></label>
       <label><input type="radio" name="rp" value="safety"><span>안전이 걱정돼요</span></label>
       <label><input type="radio" name="rp" value="etc"><span>기타</span></label>
     </fieldset>
-    <label class="rp-lab" for="report-text">무슨 일이 있었나요? <b>(필수, 10자 이상)</b></label>
+    <label class="rp-lab" for="report-text"><span id="report-lab">무슨 일이 있었나요?</span> <b id="report-min">(필수, 10자 이상)</b></label>
     <textarea class="input" id="report-text" maxlength="500" rows="5" placeholder="언제·어디서·무슨 일이 있었는지 자세히 적어 주세요.&#10;예) 12/1 오후 5시 정문에서 10분 기다렸는데 연락 없이 안 왔어요. 오픈채팅에도 답이 없었어요."></textarea>
     <p class="rp-count" id="report-count">0 / 500</p>
-    <label class="rp-check"><input type="checkbox" id="report-proof"><span>오픈채팅 대화 캡처 같은 증거가 있어요</span></label>
+    <label class="rp-check" id="report-proof-row"><input type="checkbox" id="report-proof"><span>오픈채팅 대화 캡처 같은 증거가 있어요</span></label>
     <div class="rp-photos" id="report-photos" hidden>
       <div class="rp-thumbs" id="report-thumbs"></div>
-      <label class="btn ghost rp-add" id="report-add">캡처 사진 올리기 (최대 3장)<input type="file" id="report-file" accept="image/*" multiple hidden></label>
-      <p class="rp-note">사진은 운영자만 봐요. 전화번호·계좌번호처럼 다른 사람 정보는 가리고 올려 주세요.</p>
+      <label class="btn ghost rp-add" id="report-add"><span id="report-add-t">캡처 사진 올리기 (최대 3장)</span><input type="file" id="report-file" accept="image/*" multiple hidden></label>
+      <p class="rp-note" id="report-photo-note">사진은 운영자만 봐요. 전화번호·계좌번호처럼 다른 사람 정보는 가리고 올려 주세요.</p>
     </div>
-    <p class="rp-note">신고 내용은 운영자만 봐요. 누가 신고했는지 상대에게 알려지지 않아요. 위급한 상황이면 112에 먼저 연락해 주세요.</p>
+    <p class="rp-note" id="report-foot">신고 내용은 운영자만 봐요. 누가 신고했는지 상대에게 알려지지 않아요. 위급한 상황이면 112에 먼저 연락해 주세요.</p>
     <div class="row"><button type="button" class="btn ghost" id="report-no">취소</button><button type="submit" class="btn danger-fill" id="report-yes">신고하기</button></div>
   </form>
 </div>
@@ -2420,6 +2422,10 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   $("d-hist").addEventListener("click", () => { closeDrawer(); state.view = "history"; state.histOpen = null; render(); window.scrollTo({ top: 0 }); });
   $("d-admin").addEventListener("click", () => { closeDrawer(); state.view = "admin"; render(); window.scrollTo({ top: 0 }); });
   $("stats-back").addEventListener("click", () => { state.view = "rides"; render(); window.scrollTo({ top: 0 }); });
+  $("d-bug").addEventListener("click", () => {
+    if (state.mode !== "live") return toast("로그인하면 버그 신고를 보낼 수 있어요. 급하면 문의하기로 알려 주세요.");
+    closeDrawer(); openReport({ type: "bug", label: "버그" });
+  });
   // 왼쪽 위 로고·이름을 누르면 첫 화면(방 목록, 전체 날짜·전체 필터, 맨 위)으로
   $("home-link").addEventListener("click", e => {
     e.preventDefault();
@@ -2642,9 +2648,10 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   function renderAdmin() {
     const box = $("admin"), tab = state.adminTab || "sum";
     const prevTabs = box.querySelector(".atabs"), tabsLeft = prevTabs ? prevTabs.scrollLeft : 0;
-    const reps = allReports(), open = reps.filter(x => !state.admin.resolved[x.id]);
+    const allR = allReports(), reps = allR.filter(x => x.type !== "bug"), bugs = allR.filter(x => x.type === "bug");
+    const open = reps.filter(x => !state.admin.resolved[x.id]), openBugs = bugs.filter(x => !state.admin.resolved[x.id]);
     const users = userRows(), rides = rideRows();
-    const T = [["sum", "요약"], ["notice", noticeLive(state.notice) ? "공지 ●" : "공지"], ["stats", "이용 통계"], ["rep", `신고 ${open.length}`], ["users", `사용자 ${users.length}`], ["rides", `이용내역 ${rides.length}`], ["surv", "설문"], ["data", "데이터"], ...(state.isOwner ? [["roles", "관리자"]] : [])];
+    const T = [["sum", "요약"], ["notice", noticeLive(state.notice) ? "공지 ●" : "공지"], ["stats", "이용 통계"], ["rep", `신고 ${open.length}`], ["bug", `버그 ${openBugs.length}`], ["users", `사용자 ${users.length}`], ["rides", `이용내역 ${rides.length}`], ["surv", "설문"], ["data", "데이터"], ...(state.isOwner ? [["roles", "관리자"]] : [])];
     const tabs = h("div", { class: "atabs", role: "tablist" }, T.map(([k, t]) => h("button", { type: "button", role: "tab", "aria-selected": String(tab === k), onclick: () => { state.adminTab = k; render(); }, text: t })));
     const nm = id => (state.profiles[id] && state.profiles[id].name) || "(탈퇴/이름 없음)";
     const banBtn = id => id ? (adminBanned(id)
@@ -2659,7 +2666,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const saved = users.reduce((s, u) => s + myStats(u.id).saved, 0);
       const t = [["가입자", users.length], ["개인정보 동의", users.filter(u => u.agreed).length], ["세명대 인증", users.filter(u => u.school).length], ["정지된 사람", users.filter(u => u.banned).length],
         ["만든 방", rides.length], ["모집 중", rides.filter(x => x.status === "모집 중").length], ["탑승 완료", done], ["노쇼 있었던 방", rides.filter(x => x.status === "노쇼 있음").length],
-        ["처리 안 한 신고", open.length], ["아낀 택시비 합", won(saved) + "원"]];
+        ["처리 안 한 신고", open.length], ["처리 안 한 버그", openBugs.length], ["아낀 택시비 합", won(saved) + "원"]];
       body = h("div", { class: "atiles" }, t.map(([k, v]) => h("div", null, h("span", { text: k }), h("b", { text: String(v) }))));
     } else if (tab === "roles" && state.isOwner) {
       const save = list => fb.F.setDoc(fb.F.doc(fb.fs, "admin", "roles"), { emails: list });
@@ -2738,6 +2745,21 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           h("div", null, hideBtn(x.ride), banBtn(x.user),
             h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["resolved", x.id], resolved ? undefined : Date.now())), text: resolved ? "미처리로 되돌리기" : "처리 완료" })));
       })) : h("p", { class: "empty-s", text: "들어온 신고가 없어요." });
+    } else if (tab === "bug") {
+      body = bugs.length ? h("div", { class: "admin" }, bugs.map(x => {
+        const resolved = !!state.admin.resolved[x.id], e = isObj(x.env) ? x.env : {};
+        const det = h("dl", { class: "rdet" },
+          h("dt", { text: "기기" }), h("dd", { text: uaShort(e.ua) + (e.pwa ? " · 홈 화면 앱" : "") + (e.inapp ? " · 앱 안 브라우저" : "") + (e.dark ? " · 다크 모드" : "") }),
+          h("dt", { text: "화면" }), h("dd", { text: `${e.scr || "-"} · 보던 화면: ${({ rides: "첫 화면", history: "탑승 내역", stats: "이용 통계" })[String(e.view || "").split(":")[0]] || (String(e.view || "").startsWith("admin") ? "관리자 페이지(" + String(e.view).split(":")[1] + ")" : e.view || "-")}` }),
+          h("dt", { text: "앱 버전" }), h("dd", { text: (e.ver || "-") + (e.path && e.path !== "/gachitayo/" ? ` · ${e.path}` : "") }),
+          h("dt", { text: "브라우저" }), h("dd", { class: "ua", text: e.ua || "-" }),
+          h("dt", { text: "첨부" }), h("dd", null, x.photos ? h("button", { type: "button", class: "abtn", onclick: () => openProofs(x), text: `화면 캡처 보기 (${x.photos}장)` }) : "없음"));
+        return h("div", { class: "rcard" + (resolved ? " done" : "") },
+          h("div", { class: "rh" }, h("span", { text: `${fmtDT(x.at)} · ${nm(x.by)}${state.priv[x.by] ? " (" + state.priv[x.by].email + ")" : ""}` }), h("span", { text: resolved ? "고침" : "확인 전" })),
+          x.text ? h("div", { class: "rtext", text: x.text }) : h("div", { class: "fineprint", text: "(내용 없음)" }),
+          det,
+          h("div", null, h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["resolved", x.id], resolved ? undefined : Date.now())), text: resolved ? "확인 전으로 되돌리기" : "고침 · 처리 완료" })));
+      })) : h("p", { class: "empty-s", text: "들어온 버그 신고가 없어요. 사용자는 마이페이지 → 버그 신고에서 보낼 수 있어요." });
     } else if (tab === "users") {
       // 가입자 검색: 이름(주인은 이메일도), "정지"·"세명대"로도. 칠 때마다 다시 그리지 않고 줄만 숨김(한글 입력이 안 끊기게)
       const search = keepEl("user-q", () => {
@@ -2778,7 +2800,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         h("div", { class: "rcard" }, h("b", { text: "엑셀(CSV)로 내려받기" }), h("div", null,
           h("button", { type: "button", class: "abtn", text: "사용자", onclick: () => csvDownload("같이타요_사용자.csv", [["이름", ...(state.isOwner ? ["이메일"] : []), "세명대", "동의시각", "탑승온도", "탑승", "방장", "노쇼", "정지"], ...users.map(u => [u.name, ...(state.isOwner ? [u.email] : []), u.school ? "O" : "", u.agreed ? new Date(u.agreed).toLocaleString("ko-KR") : "", u.temp, u.rides, u.hosted, u.noshow, u.banned ? "O" : ""])]) }),
           h("button", { type: "button", class: "abtn", text: "이용내역", onclick: () => csvDownload("같이타요_이용내역.csv", [["출발시각", "출발", "도착", "방장", "인원", "좌석", "탄 사람(결과)", "예상요금", "상태", "만난 곳"], ...rides.map(({ r, riders, seats, v, status }) => [new Date(r.departAt).toLocaleString("ko-KR"), r.from, r.to, nm(r.host), riders.length, seats, riders.map(x => `${nm(x)}${v[x] ? "(" + (STATUS_TEXT[v[x]] || v[x]) + ")" : ""}`).join(" / "), r.fare || "", status, r.meet || ""])]) }),
-          h("button", { type: "button", class: "abtn", text: "신고", onclick: () => csvDownload("같이타요_신고.csv", [["시각", "신고자", "사유", "종류", "대상", "내용", "처리"], ...reps.map(x => [new Date(x.at).toLocaleString("ko-KR"), nm(x.by), REPORT_REASONS[x.reason] || "", x.type, x.label, x.text, state.admin.resolved[x.id] ? "처리됨" : ""])]) }))),
+          h("button", { type: "button", class: "abtn", text: "신고", onclick: () => csvDownload("같이타요_신고.csv", [["시각", "신고자", "사유", "종류", "대상", "내용", "처리"], ...reps.map(x => [new Date(x.at).toLocaleString("ko-KR"), nm(x.by), REPORT_REASONS[x.reason] || "", x.type, x.label, x.text, state.admin.resolved[x.id] ? "처리됨" : ""])]) }),
+          h("button", { type: "button", class: "abtn", text: "버그", onclick: () => csvDownload("같이타요_버그.csv", [["시각", "보낸 사람", "내용", "기기", "화면 크기", "보던 화면", "앱 버전", "첨부", "처리"], ...bugs.map(x => { const e = isObj(x.env) ? x.env : {}; return [new Date(x.at).toLocaleString("ko-KR"), nm(x.by), x.text, uaShort(e.ua), e.scr || "", e.view || "", e.ver || "", x.photos || 0, state.admin.resolved[x.id] ? "처리됨" : ""]; })]) }))),
         !state.isOwner ? h("p", { class: "fineprint", text: "전체 데이터 삭제는 주인 계정만 할 수 있어요." }) :
         h("div", { class: "adanger" }, h("b", { text: "서비스 종료 · 전체 삭제" }),
           h("p", { text: "서비스를 끝낼 때는 모든 방·이용·설문·신고·사용자 정보를 지워야 해요. 지운 뒤 Firebase 콘솔 → Authentication → 사용자에서 계정도 지워 주세요. 되돌릴 수 없어요." }),
@@ -2965,9 +2988,42 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   // ---------- 신고 ----------
   const REPORT_REASONS = { fake: "장난·거짓 방", noshow: "노쇼·약속 위반", rude: "불쾌한 말·행동", safety: "안전 걱정", etc: "기타" };
   let reportCtx = null;
+  // 버그 신고에 같이 남기는 정보: 폰·브라우저(UA), 화면 크기, 앱 버전(배포 시각), 보던 화면, 홈 화면 앱/앱 안 브라우저 여부
+  function envInfo() {
+    let pwa = false; try { pwa = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (_) {}
+    return { ua: String(navigator.userAgent || "").slice(0, 300), scr: `${innerWidth}×${innerHeight} @${Math.round((devicePixelRatio || 1) * 10) / 10}x`,
+      ver: String(document.lastModified || "").slice(0, 40), view: state.view + (state.view === "admin" ? ":" + (state.adminTab || "sum") : ""),
+      pwa, inapp: IN_APP, path: (location.pathname + location.search).slice(0, 120), dark: matchMedia("(prefers-color-scheme: dark)").matches };
+  }
+  function uaShort(ua) {
+    ua = String(ua || "");
+    const os = /iPhone|iPad/.test(ua) ? "아이폰" : /Android/.test(ua) ? "안드로이드" + ((ua.match(/Android ([\d.]+)/) || [])[1] ? " " + ua.match(/Android ([\d.]+)/)[1] : "") : /Windows/.test(ua) ? "윈도우" : /Mac OS X/.test(ua) ? "맥" : "기타";
+    const br = /KAKAOTALK/i.test(ua) ? "카톡 안 브라우저" : /everytime/i.test(ua) ? "에타 안 브라우저" : /Instagram/.test(ua) ? "인스타 안 브라우저" : /NAVER/.test(ua) ? "네이버 앱"
+      : /SamsungBrowser/.test(ua) ? "삼성 인터넷" : /EdgA?\//.test(ua) ? "엣지" : /CriOS|Chrome\//.test(ua) ? "크롬" : /Safari\//.test(ua) ? "사파리" : /; wv\)/.test(ua) ? "앱 안 브라우저" : "기타";
+    return `${os} · ${br}`;
+  }
   function openReport(ctx) {
     if (state.mode !== "live") return toast("체험 모드에서는 신고가 저장되지 않아요. 로그인하면 신고할 수 있어요.");
     reportCtx = ctx;
+    const bug = ctx.type === "bug";
+    $("report-t").textContent = bug ? "버그 신고" : "신고하기";
+    $("report-target").hidden = bug; $("report-reasons").hidden = bug; $("report-proof-row").hidden = bug;
+    $("report-lab").textContent = bug ? "어떤 문제가 있었나요?" : "무슨 일이 있었나요?";
+    $("report-min").textContent = bug ? "(필수, 5자 이상)" : "(필수, 10자 이상)";
+    $("report-text").placeholder = bug ? "어느 화면에서 무엇을 눌렀더니 어떻게 됐는지 적어 주세요.\n예) 마이페이지 → 내 탑승 내역을 누르면 화면에 null이라고 떠요."
+      : "언제·어디서·무슨 일이 있었는지 자세히 적어 주세요.\n예) 12/1 오후 5시 정문에서 10분 기다렸는데 연락 없이 안 왔어요. 오픈채팅에도 답이 없었어요.";
+    $("report-add-t").textContent = bug ? "화면 캡처 첨부 (선택, 최대 3장)" : "캡처 사진 올리기 (최대 3장)";
+    $("report-photo-note").textContent = bug ? "캡처는 운영자만 봐요. 다른 사람 정보가 보이면 가리고 올려 주세요." : "사진은 운영자만 봐요. 전화번호·계좌번호처럼 다른 사람 정보는 가리고 올려 주세요.";
+    $("report-foot").textContent = bug ? "원인을 찾을 수 있게 폰·브라우저 종류, 화면 크기, 앱 버전, 보고 있던 화면이 같이 저장돼요. 버그 신고는 운영자만 봐요."
+      : "신고 내용은 운영자만 봐요. 누가 신고했는지 상대에게 알려지지 않아요. 위급한 상황이면 112에 먼저 연락해 주세요.";
+    $("report-yes").textContent = bug ? "보내기" : "신고하기";
+    $("report-yes").className = "btn " + (bug ? "primary" : "danger-fill");
+    if (bug) {
+      $("report-text").value = ""; $("report-count").textContent = "0 / 500"; $("report-proof").checked = false;
+      reportPhotos = []; renderReportPhotos(); $("report-photos").hidden = false;
+      $("report").hidden = false; setTimeout(() => $("report-text").focus(), 30);
+      return;
+    }
     $("report-target").textContent = ctx.type === "ride" || ctx.pick ? `신고할 방: ${ctx.label}` : `신고할 사람: ${ctx.label}`;
     // 끝난 방: 같이 탄 사람 중에서 고르기 (같은 방·같은 사람은 한 번만), "장난·거짓 방" 사유는 숨김
     const who = $("report-who"), fake = document.querySelector('input[name="rp"][value="fake"]').closest("label");
@@ -3015,9 +3071,11 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   $("report-text").addEventListener("input", () => { $("report-count").textContent = `${$("report-text").value.length} / 500`; });
   $("report-form").addEventListener("submit", async ev => {
     ev.preventDefault(); if (!reportCtx || !fb || !fb.auth.currentUser) return;
-    const reason = (document.querySelector('input[name="rp"]:checked') || {}).value || "etc";
+    const bug = reportCtx.type === "bug";
+    const reason = bug ? "bug" : (document.querySelector('input[name="rp"]:checked') || {}).value || "etc";
     const text = $("report-text").value.trim();
-    if (text.length < 10) { toast("판단할 수 있게 무슨 일이 있었는지 10자 이상 적어 주세요."); $("report-text").focus(); return; }
+    if (bug && text.length < 5) { toast("어떤 문제였는지 5자 이상 적어 주세요."); $("report-text").focus(); return; }
+    if (!bug && text.length < 10) { toast("판단할 수 있게 무슨 일이 있었는지 10자 이상 적어 주세요."); $("report-text").focus(); return; }
     let pk = null;
     if (reportCtx.pick) {
       const w = document.querySelector('input[name="rpw"]:checked');
@@ -3026,9 +3084,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       pk = { userId: w.value, label: `${nameOf(w.value)} · ${reportCtx.label}` };
     }
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const item = { type: reportCtx.type, ride: reportCtx.rideKey || null, user: (pk ? pk.userId : reportCtx.userId) || null, label: String((pk ? pk.label : reportCtx.label) || "").slice(0, 80),
+    const item = bug ? { type: "bug", reason: "bug", label: "버그", text: text.slice(0, 500), env: envInfo(), at: Date.now() } : { type: reportCtx.type, ride: reportCtx.rideKey || null, user: (pk ? pk.userId : reportCtx.userId) || null, label: String((pk ? pk.label : reportCtx.label) || "").slice(0, 80),
       reason, text: text.slice(0, 500), proof: $("report-proof").checked, at: Date.now() };
-    const photos = item.proof ? reportPhotos.slice(0, PHOTO_MAX) : [];
+    const photos = (bug || item.proof) ? reportPhotos.slice(0, PHOTO_MAX) : [];
     $("report-yes").disabled = true;
     try {
       // 사진을 먼저 올리고(실패해도 신고는 접수), 올라간 장수만 신고에 적어 둠
@@ -3039,7 +3097,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       if (up) item.photos = up;
       if (photos.length && up < photos.length) toast("사진 일부를 올리지 못했어요. 신고는 접수돼요.");
       await fb.F.setDoc(fb.F.doc(fb.fs, "reports", state.me), { list: { [id]: item } }, { merge: true });
-      $("report").hidden = true; reportCtx = null; toast("신고를 접수했어요. 운영자가 확인할게요.");
+      $("report").hidden = true; reportCtx = null; toast(bug ? "버그 신고를 보냈어요. 고맙습니다! 확인해서 고칠게요." : "신고를 접수했어요. 운영자가 확인할게요.");
     } catch (e) { toast(failMsg(e)); }
     finally { $("report-yes").disabled = false; }
   });
