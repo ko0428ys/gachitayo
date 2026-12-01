@@ -482,7 +482,8 @@ details.past-box .list { margin-top: 8px; }
 .h-det .actions { display: flex; gap: 8px; flex-wrap: wrap; } .h-det .actions .btn { flex: 1; }
 .h-empty { background: var(--surface); border-radius: 16px; padding: 22px; text-align: center; color: var(--muted); box-shadow: var(--shadow); }
 .d-hist-n { color: var(--muted); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.atabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.asearch-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .asearch-row .input { flex: 1; min-width: 0; } .asearch-row .fineprint { margin: 0; white-space: nowrap; }
+.atabs { position: relative; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
 .atabs button { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 13px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .atabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .atiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -1567,6 +1568,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
 
   let pendingRender = false;
+  // 입력 중이라 미뤄 둔 화면 갱신은 칸에서 나오면 바로 반영
+  document.addEventListener("focusout", () => { if (pendingRender) setTimeout(() => { if (pendingRender) render(); }, 0); });
   function render() {
     const ae = document.activeElement;
     if (ae && ae.dataset && ae.dataset.keep) { pendingRender = true; return; }
@@ -2502,8 +2505,19 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     setKids(box, ...(imgs.length ? imgs : [h("p", { class: "rp-note", text: "사진을 불러오지 못했어요. 신고자가 탈퇴했거나 Firebase 규칙을 새로 붙여 넣어야 할 수 있어요." })]));
   }
   $("proofview-close").addEventListener("click", () => { $("proofview").hidden = true; setKids($("proofview-imgs")); });
+  // 다시 그려도 같은 입력칸을 그대로 씀 (실시간 데이터가 들어와도 치던 글자·커서가 안 날아가게)
+  const keepEls = {};
+  const keepEl = (id, make) => keepEls[id] || (keepEls[id] = make());
+  function filterUsers() {
+    const q = (state.userQ || "").trim().toLowerCase(), rows = [...document.querySelectorAll("#admin .ausers tbody tr")];
+    let n = 0; for (const tr of rows) { const ok = !q || (tr.dataset.q || "").includes(q); tr.hidden = !ok; if (ok) n++; }
+    const c = document.getElementById("user-count"); if (c) c.textContent = q ? `${n}명 / ${rows.length}명` : `${rows.length}명`;
+    const none = document.getElementById("user-none"); if (none) none.hidden = n > 0;
+    const tb = document.querySelector("#admin .ausers .abox"); if (tb) tb.hidden = n === 0;
+  }
   function renderAdmin() {
     const box = $("admin"), tab = state.adminTab || "sum";
+    const prevTabs = box.querySelector(".atabs"), tabsLeft = prevTabs ? prevTabs.scrollLeft : 0;
     const reps = allReports(), open = reps.filter(x => !state.admin.resolved[x.id]);
     const users = userRows(), rides = rideRows();
     const T = [["sum", "요약"], ["stats", "이용 통계"], ["rep", `신고 ${open.length}`], ["users", `사용자 ${users.length}`], ["rides", `이용내역 ${rides.length}`], ["surv", "설문"], ["data", "데이터"], ...(state.isOwner ? [["roles", "관리자"]] : [])];
@@ -2525,7 +2539,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       body = h("div", { class: "atiles" }, t.map(([k, v]) => h("div", null, h("span", { text: k }), h("b", { text: String(v) }))));
     } else if (tab === "roles" && state.isOwner) {
       const save = list => fb.F.setDoc(fb.F.doc(fb.fs, "admin", "roles"), { emails: list });
-      const inp = h("input", { class: "input", type: "email", placeholder: "추가할 구글 이메일", "aria-label": "추가할 관리자 이메일", "data-keep": "1" });
+      const inp = keepEl("role-add", () => h("input", { class: "input", type: "email", placeholder: "추가할 구글 이메일", "aria-label": "추가할 관리자 이메일", "data-keep": "1" }));
       const add = () => {
         const v = inp.value.trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return toast("이메일 주소를 확인해 주세요.");
@@ -2575,12 +2589,20 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
             h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["resolved", x.id], resolved ? undefined : Date.now())), text: resolved ? "미처리로 되돌리기" : "처리 완료" })));
       })) : h("p", { class: "empty-s", text: "들어온 신고가 없어요." });
     } else if (tab === "users") {
-      body = h("div", { class: "abox" }, h("table", { class: "atable" },
+      // 가입자 검색: 이름(주인은 이메일도), "정지"·"세명대"로도. 칠 때마다 다시 그리지 않고 줄만 숨김(한글 입력이 안 끊기게)
+      const search = keepEl("user-q", () => {
+        const el = h("input", { class: "input asearch", type: "search", placeholder: state.isOwner ? "이름이나 이메일로 찾기" : "이름으로 찾기", "aria-label": "가입자 검색", "data-keep": "1" });
+        el.addEventListener("input", () => { state.userQ = el.value; filterUsers(); });
+        return el;
+      });
+      body = h("div", { class: "ausers" }, h("div", { class: "asearch-row" }, search, h("span", { class: "fineprint", id: "user-count" })),
+        h("div", { class: "abox" }, h("table", { class: "atable" },
         h("thead", null, h("tr", null, ["이름", ...(state.isOwner ? ["이메일"] : []), "세명대", "동의", "온도", "탑승", "방장", "노쇼", ""].map(t => h("th", { text: t })))),
-        h("tbody", null, users.map(u => h("tr", { class: u.banned ? "dim" : "" },
+        h("tbody", null, users.map(u => h("tr", { class: u.banned ? "dim" : "", "data-q": [u.name, state.isOwner ? u.email : "", u.banned ? "정지" : "", u.school ? "세명대" : ""].join(" ").toLowerCase() },
           h("td", { text: u.name }), state.isOwner ? h("td", { text: u.email }) : null, h("td", { text: u.school ? "O" : "" }), h("td", { text: u.agreed ? fmtDT(u.agreed) : "미동의" }),
           h("td", { class: "num", text: u.temp.toFixed(1) }), h("td", { class: "num", text: u.rides }), h("td", { class: "num", text: u.hosted }), h("td", { class: "num", text: u.noshow }),
-          h("td", null, u.id === state.me ? null : banBtn(u.id)))))));
+          h("td", null, u.id === state.me ? null : banBtn(u.id))))))),
+        h("p", { class: "fineprint", id: "user-none", text: "찾는 사람이 없어요.", hidden: true }));
     } else if (tab === "rides") {
       body = h("div", { class: "abox" }, h("table", { class: "atable" },
         h("thead", null, h("tr", null, ["출발", "경로", "방장", "인원", "탄 사람 (결과)", "요금", "상태", ""].map(t => h("th", { text: t })))),
@@ -2618,7 +2640,14 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     }
     try { if (navigator.setAppBadge) open.length ? navigator.setAppBadge(open.length) : navigator.clearAppBadge(); } catch (_) {}
     const alert = open.length ? h("button", { type: "button", class: "aalert", onclick: () => { state.adminTab = "rep"; render(); } }, h("b", { text: `처리 안 한 신고 ${open.length}건` }), h("span", { text: "눌러서 확인하기 ›" })) : null;
+    const act = document.activeElement, keepFocus = Object.values(keepEls).includes(act) ? act : null;
     setKids(box, h("h2", { text: "관리자 페이지" }), alert, tabs, body);
+    if (keepFocus && keepFocus.isConnected) keepFocus.focus({ preventScroll: true });
+    if (tab === "users") filterUsers();
+    // 탭 줄이 다시 그려져도 옆으로 밀어 둔 위치 그대로, 고른 탭이 보이게
+    tabs.scrollLeft = tabsLeft;
+    const sel = tabs.querySelector('[aria-selected="true"]');
+    if (sel && (sel.offsetLeft < tabs.scrollLeft || sel.offsetLeft + sel.offsetWidth > tabs.scrollLeft + tabs.clientWidth)) tabs.scrollLeft = sel.offsetLeft - 8;
   }
 
   // ---------- 공유 ----------
