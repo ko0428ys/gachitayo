@@ -103,6 +103,10 @@ button { cursor: pointer; }
 .summary > div { padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .summary > div + div { border-left: 1px dashed var(--line); }
 .summary .lbl { font-size: 12px; color: var(--muted); }
+.s-users { grid-column: 1 / -1; margin: 0; border-top: 1px dashed var(--line); padding: 10px 16px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); min-width: 0; }
+.s-users b { color: var(--ink); font-weight: 700; }
+.s-users span { word-break: keep-all; line-height: 1.45; }
+.s-users svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--blue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .summary .big { font-family: var(--f-display); font-size: 28px; line-height: 1.1; }
 .s-next { border: 0; border-left: 1px dashed var(--line); background: transparent; color: inherit; font: inherit; text-align: left; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
 .s-next:hover { background: var(--surface-2); }
@@ -680,6 +684,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <section class="summary" aria-label="요약">
     <div><span class="lbl">모집 중인 방</span><span class="big num" id="s-open">–<small>개</small></span></div>
     <button type="button" class="s-next" id="s-next"><span class="lbl">곧 출발</span><span class="big num" id="s-next-t">–</span><span class="sn-route" id="s-next-r"></span></button>
+    <p class="s-users" id="s-users" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.5c3 0 6 1.8 6 5.5"/></svg><span id="s-users-t"></span></p>
   </section>
 
 
@@ -991,6 +996,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
   // ---------- Rules ----------
   const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+  const USERS_SHOW = 20;   // 첫 화면 "함께하는 사람 N명"은 이 숫자 이상일 때만
   const NOSHOW_LIMIT = 2;
   const KICK_MAX = 2, KICK_BEFORE = 30 * MIN;   // 방장 강퇴: 방마다 2번, 출발 30분 전까지
   const KICK_REASONS = { nocontact: "연락이 안 돼요", rude: "불쾌한 말이나 행동", other: "기타" };
@@ -1716,6 +1722,16 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const counts = active.map(r => [r, people(r)]);
     const open = counts.filter(([, p]) => p.riders.length < p.seats).length;
     setKids($("s-open"), state.mode === "loading" ? "–" : String(open), h("small", { text: "개" }));
+    // 함께하는 사람(동의까지 마친 가입자) · 같이 탄 횟수(2명 이상 실제로 탄 방). USERS_SHOW명 이상일 때만 보임
+    {
+      const box = $("s-users");
+      const members = state.mode === "live" ? Object.values(state.profiles).filter(p => isObj(p) && p.agreed).length : 0;
+      box.hidden = members < USERS_SHOW;
+      if (!box.hidden) {
+        const trips = rides.filter(r => Date.now() > r.departAt + 30 * MIN && (() => { const { riders } = people(r), v = verdict(r); return riders.filter(x => v[x] !== "noshow").length >= 2; })()).length;
+        setKids($("s-users-t"), "함께하는 사람 ", h("b", { text: `${members}명` }), ...(trips ? [" · 지금까지 ", h("b", { text: `${trips}번` }), " 같이 탔어요"] : []));
+      }
+    }
     // 곧 출발: 빈자리가 있는 방 중 가장 먼저 출발하는 방 (누르면 그 방으로)
     const next = counts.filter(([r, p]) => p.riders.length < p.seats && !kickedOf(r)[state.me]).map(([r]) => r).sort((a, b) => a.departAt - b.departAt)[0] || null;
     state.nextRide = next ? next.key : null;
