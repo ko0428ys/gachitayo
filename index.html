@@ -415,6 +415,12 @@ details.past-box .list { margin-top: 8px; }
 .agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 .agree input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--blue); }
 .agree a { color: var(--ink); }
+.agrees { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.agrees .agree { border: 0; border-radius: 0; background: transparent; }
+.agrees .agree.all { border-bottom: 1px solid var(--line); font-size: 15px; }
+.agrees .agree.sub { padding-top: 8px; padding-bottom: 8px; font-size: 13.5px; }
+.agrees .agree.sub:last-child { padding-bottom: 12px; }
+.agrees .agree.sub:nth-child(2) { padding-top: 12px; }
 .agree-sum { margin: -4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
 .modal { position: fixed; inset: 0; z-index: 40; background: rgba(10,11,14,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .modal-in { width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; box-sizing: border-box; background: var(--surface); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
@@ -712,6 +718,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <a class="d-link" href="sms:01037412068"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>문자 보내기</span><i aria-hidden="true">›</i></a>
     <a class="d-link" href="mailto:ko0428ys@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>ko0428ys@gmail.com</span><i aria-hidden="true">›</i></a>
   </section>
+  <a class="d-link" href="terms.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>이용약관</span><i aria-hidden="true">›</i></a>
   <a class="d-link" href="privacy.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/></svg><span>개인정보 처리방침</span><i aria-hidden="true">›</i></a>
   <p class="d-acct" id="acct" hidden></p>
   <button type="button" class="d-quit" id="d-quit" hidden>탈퇴하고 내 기록 삭제</button>
@@ -830,7 +837,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 </section>
 <div class="modal" id="consent" role="dialog" aria-modal="true" aria-labelledby="consent-t" hidden>
   <div class="modal-in">
-    <h2 id="consent-t">개인정보 수집·이용 동의</h2>
+    <h2 id="consent-t">이용약관·개인정보 동의</h2>
+    <p class="rp-note">이용약관: 노쇼 2번이면 정지, 방장은 방마다 2번까지 내보내기, 신고를 보고 운영자가 온도 깎기·정지를 할 수 있어요. <a href="terms.html" target="_blank" rel="noopener">이용약관 전체 보기</a></p>
+    <p class="rp-note" style="margin-bottom:-4px">개인정보 수집·이용</p>
     <ul>
       <li><b>무엇을</b>: 구글 이름·사진·이메일, 방·참여·도착·설문·신고 기록</li>
       <li><b>왜</b>: 택시 동승 방 운영, 노쇼 방지와 탑승 온도, 리빙랩 결과 분석(이름 없이)</li>
@@ -838,6 +847,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       <li><b>거부하면</b>: 로그인 없이 예시 방 둘러보기만 할 수 있어요</li>
     </ul>
     <p><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전체 보기</a></p>
+    <div id="consent-agrees"></div>
     <div class="row"><button type="button" class="btn ghost" id="consent-no">동의 안 함</button><button type="button" class="btn primary" id="consent-yes">동의하고 시작</button></div>
   </div>
 </div>
@@ -1012,7 +1022,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const $ = id => document.getElementById(id);
   // replaceChildren that skips null/false children (a bare null would print the word "null").
   // 처리방침이 바뀐 시각: 이보다 먼저 동의한 사람은 로그인 후 다시 동의 창이 떠요.
-  const AGREE_AT = Date.parse("2026-11-29T22:13:00+09:00");
+  const AGREE_AT = Date.parse("2026-12-01T13:40:00+09:00");   // 이용약관 추가(2026-12-01) → 그 전에 동의한 사람은 한 번 더 동의
   const setKids = (el, ...kids) => el.replaceChildren(...kids.filter(k => k != null && k !== false));
   let toastTimer = 0;
   function toast(msg) {
@@ -2440,12 +2450,11 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const ico = h("span", { class: "g-ico" }); ico.innerHTML = G_ICON;
       let agreed = false; try { agreed = sessionStorage.getItem("gachitayo-agree") === "1"; } catch (_) {}
       const gbtn = h("button", { class: "btn primary", type: "button", onclick: login, disabled: !agreed }, ico, "Google로 시작하기");
-      const box = h("input", { type: "checkbox", id: "gate-agree" }); box.checked = agreed;
-      box.addEventListener("change", () => { gbtn.disabled = !box.checked; try { box.checked ? sessionStorage.setItem("gachitayo-agree", "1") : sessionStorage.removeItem("gachitayo-agree"); } catch (_) {} });
+      const agrees = agreeBox("gate", agreed, ok => { gbtn.disabled = !ok; try { ok ? sessionStorage.setItem("gachitayo-agree", "1") : sessionStorage.removeItem("gachitayo-agree"); } catch (_) {} });
       setKids(go, 
-        h("label", { class: "agree" }, box, h("span", null, h("b", { text: "[필수] " }), "개인정보 수집·이용에 동의합니다. ", h("a", { href: "privacy.html", target: "_blank", rel: "noopener", text: "자세히 보기" }))),
+        agrees,
         state.focusRide ? h("p", { class: "agree-sum", style: "color:var(--ink);font-weight:700", text: "공유받은 방은 로그인하면 바로 보여요." }) : null,
-        h("p", { class: "agree-sum", text: "구글 이름·사진·이메일, 방·탑승 기록을 택시 동승과 노쇼 방지에 써요. 탈퇴할 때까지 보관하고, 탈퇴하면 바로 삭제돼요." }),
+        h("p", { class: "agree-sum", text: "노쇼·강퇴·신고 규칙을 지켜 주세요. 구글 이름·사진·이메일, 방·탑승 기록을 택시 동승과 노쇼 방지에 쓰고, 탈퇴하면 바로 삭제돼요." }),
         h("div", { class: "schcall" }, h("span", { class: "sch big", text: "세명대" }),
           h("div", null, h("b", { text: "세명대 메일로 로그인하면 인증 마크!" }),
             h("span", null, h("b", { class: "mail", text: "@semyung.ac.kr" }), " 구글 계정으로 들어오면 이름 옆에 파란 '세명대' 마크가 붙어요. 같이 타는 사람이 학생인 걸 바로 알 수 있어요."))),
@@ -2453,6 +2462,19 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         browse,
         h("p", { class: "note", text: "구글 계정 이름과 사진은 같이 타는 사람에게 보여요." }));
     }
+  }
+  // 이용약관 + 개인정보 동의: 한 화면, 체크칸은 따로(법상 개인정보 동의는 구분해서 받아야 함), "전체 동의"로 한 번에.
+  function agreeBox(idp, initial, onChange) {
+    const mk = id => { const b = h("input", { type: "checkbox", id }); b.checked = initial; return b; };
+    const all = mk(idp + "-agree"), terms = mk(idp + "-terms"), priv = mk(idp + "-privacy");
+    const sync = () => { all.checked = terms.checked && priv.checked; onChange(all.checked); };
+    all.addEventListener("change", () => { terms.checked = priv.checked = all.checked; onChange(all.checked); });
+    terms.addEventListener("change", sync); priv.addEventListener("change", sync);
+    const link = (href, t) => h("a", { href, target: "_blank", rel: "noopener", text: t });
+    return h("div", { class: "agrees" },
+      h("label", { class: "agree all" }, all, h("span", null, h("b", { text: "전체 동의" }))),
+      h("label", { class: "agree sub" }, terms, h("span", null, h("b", { text: "[필수] " }), "이용약관 동의 ", link("terms.html", "자세히 보기"))),
+      h("label", { class: "agree sub" }, priv, h("span", null, h("b", { text: "[필수] " }), "개인정보 수집·이용 동의 ", link("privacy.html", "자세히 보기"))));
   }
   async function logout() { if (fb) { try { await fb.Au.signOut(fb.auth); } catch (_) {} } }
 
@@ -2909,7 +2931,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   // ---------- 개인정보 동의 · 탈퇴 ----------
   // 운영자(주인)는 고정. 다른 관리자는 Firestore admin/roles.emails 목록 — 주인만 관리자 페이지 "관리자" 탭에서 추가·삭제.
   // OWNER_EMAIL을 바꾸면 firestore.rules의 isOwner()도 똑같이 바꿔서 콘솔에 붙여넣기.
-  const OWNER_EMAIL = "ko0428ys@gmail.com", DEFAULT_ADMINS = ["kjwxg7518@gmail.com", "ppak68062@gmail.com"], AGREE_VER = "2026-11-29b";
+  const OWNER_EMAIL = "ko0428ys@gmail.com", DEFAULT_ADMINS = ["kjwxg7518@gmail.com", "ppak68062@gmail.com"], AGREE_VER = "2026-12-01-terms";
   async function saveConsent() {
     if (!fb || !fb.auth.currentUser) return;
     const u = fb.auth.currentUser, now = Date.now();
@@ -2955,8 +2977,12 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const need = state.backend === "firebase" && state.signedIn && state.profilesLoaded && !state.agreedLocal && !pending
       && !((state.profiles[state.me] && state.profiles[state.me].agreed) >= AGREE_AT);
     const again = !!(state.profiles[state.me] && state.profiles[state.me].agreed);
-    $("consent-t").textContent = again ? "개인정보 처리방침이 바뀌었어요" : "개인정보 수집·이용 동의";
+    $("consent-t").textContent = again ? "이용약관이 생겼어요" : "이용약관·개인정보 동의";
     $("consent-yes").textContent = again ? "확인하고 동의" : "동의하고 시작";
+    if (need && $("consent").hidden) {   // 열 때마다 체크칸을 새로(전체 동의 → 두 개 다 체크해야 버튼이 눌림)
+      $("consent-yes").disabled = true;
+      setKids($("consent-agrees"), agreeBox("consent", false, ok => { $("consent-yes").disabled = !ok; }));
+    }
     $("consent").hidden = !need;
   }
   $("consent-yes").addEventListener("click", async () => {
