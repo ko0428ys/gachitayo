@@ -82,7 +82,9 @@ button { cursor: pointer; }
 .d-acct { margin: 4px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
 .backbtn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; padding: 6px 2px; cursor: pointer; align-self: flex-start; }
 .backbtn svg { width: 20px; height: 20px; }
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: inherit; text-decoration: none; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
+.brand:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+.brand:active .mark { transform: scale(.94); }
 .mark { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(180deg, #2557E6, #14295E); display: grid; place-items: center; flex: none; }
 .mark svg { width: 26px; height: 26px; }
 .proto { display: inline-block; vertical-align: 4px; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: var(--ink); color: var(--bg); font-family: var(--f-body, inherit); font-size: 10.5px; font-weight: 700; letter-spacing: .02em; }
@@ -646,7 +648,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 <div class="app">
   <header class="top">
     <button type="button" class="menu-btn" id="menu-btn" aria-label="마이페이지 열기" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="brand">
+    <a class="brand" id="home-link" href="./" aria-label="같이타요 첫 화면으로">
       <div class="mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" fill="none"><path d="M7 19.5l2.2-6.1A3 3 0 0 1 12 11.4h8a3 3 0 0 1 2.8 2l2.2 6.1" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/><rect x="5" y="19" width="22" height="6.5" rx="2.2" fill="#FFFFFF"/><circle cx="10" cy="22.3" r="1.5" fill="#F0B01E"/><circle cx="22" cy="22.3" r="1.5" fill="#F0B01E"/><rect x="12.5" y="6.5" width="7" height="3.4" rx="1" fill="#F0B01E"/></svg>
       </div>
@@ -654,7 +656,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         <h1>같이타요<span class="proto">프로토타입</span></h1>
         <p>세명대 · 제천 택시 동승 예약</p>
       </div>
-    </div>
+    </a>
     <span class="mode" id="mode"><i></i><span id="mode-text">불러오는 중</span></span>
   </header>
 
@@ -2367,6 +2369,17 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   $("d-hist").addEventListener("click", () => { closeDrawer(); state.view = "history"; state.histOpen = null; render(); window.scrollTo({ top: 0 }); });
   $("d-admin").addEventListener("click", () => { closeDrawer(); state.view = "admin"; render(); window.scrollTo({ top: 0 }); });
   $("stats-back").addEventListener("click", () => { state.view = "rides"; render(); window.scrollTo({ top: 0 }); });
+  // 왼쪽 위 로고·이름을 누르면 첫 화면(방 목록, 전체 날짜·전체 필터, 맨 위)으로
+  $("home-link").addEventListener("click", e => {
+    e.preventDefault();
+    if (!$("drawer").hidden) closeDrawer();
+    state.view = "rides"; state.histOpen = null; state.day = null; state.filter = "all"; state.peek = null;
+    render();
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto";
+    window.scrollTo({ top: 0, behavior: smooth });
+    const l = $("list"); if (l) l.scrollTo({ top: 0, behavior: smooth });
+    const d = $("days"); if (d) d.scrollTo({ left: 0, behavior: smooth });
+  });
   function showGuideTab(which) {
     const host = which === "host";
     $("tab-host").setAttribute("aria-selected", String(host));
