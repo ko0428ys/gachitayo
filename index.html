@@ -501,6 +501,9 @@ details.past-box .list { margin-top: 8px; }
 .hres.noshow { background: var(--led); color: #fff; }
 .hres.dispute { background: var(--accent-soft); color: var(--ink); }
 .hres.host, .hres.ok2 { background: var(--accent-soft); color: var(--ink); }
+.h-delbtn { align-self: flex-start; border: 0; background: none; padding: 4px 0; font: inherit; font-size: 12.5px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+.h-del { border: 1.5px solid var(--led); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.h-del p { margin: 0; font-size: 13px; line-height: 1.5; }
 .h-det { border-top: 1px solid var(--line); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; }
 .h-det dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; }
 .h-det dt { color: var(--muted); } .h-det dd { margin: 0; font-weight: 600; }
@@ -1022,7 +1025,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   //   surveys/<me>  { list: { rideKey: { again, issues: [], note, at, skipped } } }
   const state = {
     mode: "loading", me: null, canWrite: true, filter: "all",
-    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, day: null, histTab: null, histOpen: null, myReports: {}, open: new Set(), peek: null, notice: null,
+    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, day: null, histTab: null, histOpen: null, histDel: null, myReports: {}, open: new Set(), peek: null, notice: null,
     adminApp: /[?&]admin=1/.test(location.search),
     admin: { bans: {}, hidden: {}, resolved: {}, penalty: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
     data: { rides: {}, joins: {}, checkins: {}, votes: {}, surveys: {} },
@@ -2030,6 +2033,19 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     }, `${nameOf(uid)}님을 내보냈어요.`);
   });
 
+  async function adminForget(r) {
+    if (!state.isAdmin) return;
+    const key = r.key;
+    await run(key, async () => {
+      if (r.host === state.me) { const doc = myDoc("rides"); if (isObj(doc.list)) delete doc.list[r.rid]; await writeMine("rides", doc); }
+      for (const [coll, maps] of [["joins", ["list"]], ["checkins", ["at", "obj"]], ["votes", ["list"]], ["surveys", ["list"]]]) {
+        const doc = myDoc(coll); let changed = false;
+        for (const m of maps) if (isObj(doc[m]) && key in doc[m]) { delete doc[m][key]; changed = true; }
+        if (changed) await writeMine(coll, doc);
+      }
+    }, "탑승 내역에서 지웠어요.");
+    state.histDel = null; state.histOpen = null; render();
+  }
   function removeRide(r) {
     state.confirmDel = null;
     return run(r.key, async () => {
@@ -2913,10 +2929,22 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           if (Date.now() <= r.departAt + REPORT_DAYS * DAY) acts.append(h("button", { type: "button", class: "btn ghost", onclick: () => openPastReport(r), text: "같이 탄 사람 신고" }));
           else note = h("p", { class: "fineprint", style: "margin:0;text-align:left", text: `신고는 출발 후 ${REPORT_DAYS}일 안에만 할 수 있어요.` });
         }
+        // 관리자: 테스트로 탄 기록을 내 탑승 내역에서 지우기 (방장이면 방째로, 아니면 내 참여·체크·투표·설문만)
+        let del = null;
+        if (state.isAdmin && started && state.mode === "live") {
+          del = state.histDel === r.key
+            ? h("div", { class: "h-del" },
+                h("p", { text: isHost ? "내가 방장인 방이라 방 자체가 지워져요. 같이 탄 사람들의 탑승 내역에서도 사라지고 온도도 다시 계산돼요. 되돌릴 수 없어요."
+                  : "이 방에서 내 참여·도착 체크·탑승 확인·설문 기록만 지워져요. 방과 다른 사람 기록은 그대로예요. 되돌릴 수 없어요." }),
+                h("div", { class: "actions" },
+                  h("button", { type: "button", class: "btn ghost", onclick: () => { state.histDel = null; render(); }, text: "취소" }),
+                  h("button", { type: "button", class: "btn danger-fill", disabled: state.busy.has(r.key), onclick: () => adminForget(r), text: isHost ? "방째로 지우기" : "내 기록 지우기" })))
+            : h("button", { type: "button", class: "h-delbtn", onclick: () => { state.histDel = r.key; render(); }, text: "테스트 기록이면 지우기 (관리자)" });
+        }
         det = h("div", { class: "h-det" },
           h("dl", null, rows.flatMap(([a, b]) => [h("dt", { text: a }), h("dd", { text: b })])),
           h("div", null, h("div", { class: "h-month", style: "margin:0 0 6px", text: started ? "같이 탄 사람" : "같이 탈 사람" }), ppl),
-          acts.childElementCount ? acts : null, note);
+          acts.childElementCount ? acts : null, note, del);
       }
       out.push(h("div", { class: "h-card" }, row, det));
     }
