@@ -1560,7 +1560,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const AG = [["yes", "또 탈래요"], ["maybe", "글쎄요"], ["no", "아니요"]];
     box.hidden = false;
     setKids(box, 
-      h("div", { class: "qs-t" }, h("b", { text: "지난 탑승 어땠어요?" }), h("span", { text: `${dayLabel(r.departAt)} ${hhmm(r.departAt)} · ${r.from} → ${r.to}` })),
+      h("div", { class: "qs-t" }, h("b", { text: "지난 탑승 어땠어요?" }), h("span", { text: `${shortDay(r.departAt)} ${hhmm(r.departAt)} · ${r.from} → ${r.to}` })),
       h("div", { class: "qbtns" }, AG.map(([val, t]) => h("button", { type: "button", disabled: busy || !canAct,
         onclick: () => { state.sdraft[r.key] = { again: val, issues: new Set(), note: "" }; sendSurvey(r, false); }, text: t })),
         h("button", { type: "button", class: "qx", "aria-label": "설문 닫기", disabled: busy || !canAct, onclick: () => sendSurvey(r, true), text: "×" })));
@@ -1659,11 +1659,11 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const open = counts.filter(([, p]) => p.riders.length < p.seats).length;
     setKids($("s-open"), state.mode === "loading" ? "–" : String(open), h("small", { text: "개" }));
     // 곧 출발: 빈자리가 있는 방 중 가장 먼저 출발하는 방 (누르면 그 방으로)
-    const next = counts.filter(([, p]) => p.riders.length < p.seats).map(([r]) => r).sort((a, b) => a.departAt - b.departAt)[0] || null;
+    const next = counts.filter(([r, p]) => p.riders.length < p.seats && !kickedOf(r)[state.me]).map(([r]) => r).sort((a, b) => a.departAt - b.departAt)[0] || null;
     state.nextRide = next ? next.key : null;
     if (state.mode === "loading") { setKids($("s-next-t"), "–"); setKids($("s-next-r")); }
     else if (next) {
-      const dl = dayLabel(next.departAt);
+      const dl = absDay(next.departAt);
       setKids($("s-next-t"), hhmm(next.departAt), h("small", { text: " " + shortDay(next.departAt) }));
       $("s-next-r").className = "sn-route"; $("s-next-r").textContent = `${next.from} → ${next.to}`;
       $("s-next").setAttribute("aria-label", `곧 출발하는 방: ${dl} ${hhmm(next.departAt)} ${next.from}에서 ${next.to}. 눌러서 보기`);
@@ -1680,7 +1680,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
     const dayKey = ts => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
     const passDay = r => !state.day || dayKey(r.departAt) === state.day;
-    renderDays(rides, dayKey);
+    renderDays(rides.filter(pass), dayKey);   // 날짜별 방 수도 위 필터(세명대에서 출발/로 가기)에 맞춰서
     const sorted = rides.sort((a, b) => a.departAt - b.departAt);
     const mineR = r => people(r).riders.includes(state.me);
     // My ride stays on top (open) until the arrival-check window ends, so the meeting spot / 로드뷰 stays at hand.
@@ -2621,7 +2621,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   // ---------- 공유 ----------
   function shareText(r) {
     const { riders, seats } = people(r), left = Math.max(0, seats - riders.length), fare = Number(r.fare) || 0;
-    return `[같이타요] ${dayLabel(r.departAt)} ${hhmm(r.departAt)} ${r.from} → ${r.to}` + (fare ? ` · 1인 ~${won(perHead(fare, seats))}원` : "") + (left ? ` · 빈자리 ${left}` : " · 만석");
+    return `[같이타요] ${absDay(r.departAt)} ${hhmm(r.departAt)} ${r.from} → ${r.to}` + (fare ? ` · 1인 ~${won(perHead(fare, seats))}원` : "") + (left ? ` · 빈자리 ${left}` : " · 만석");
   }
   async function shareRide(r) {
     const url = SITE_URL + "?ride=" + encodeURIComponent(r.key), text = shareText(r);
@@ -2639,7 +2639,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   $("s-next").addEventListener("click", () => {
     const key = state.nextRide;
     if (!key) return openSheet();
-    state.view = "rides"; state.filter = "all"; state.open.add(key); state.flash = key;
+    state.view = "rides"; state.filter = "all"; state.day = null; state.open.add(key); state.flash = key;
     render();
     setTimeout(() => { const el = document.querySelector(`#todo-list article.ride[data-key="${CSS.escape(key)}"], #list article.ride[data-key="${CSS.escape(key)}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
     setTimeout(() => { state.flash = null; }, 3500);
