@@ -143,6 +143,20 @@ button { cursor: pointer; }
 .stepper li.now i { background: var(--accent); } .stepper li.now { color: var(--ink); font-weight: 800; }
 .stepper li.bad i { background: var(--led); } .stepper li.bad { color: var(--led); }
 .rule.ok { color: var(--ok); font-weight: 600; }
+.notice { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 8px 12px 14px; display: flex; align-items: flex-start; gap: 10px; border: 1.5px solid var(--blue); }
+.notice.warn { border-color: var(--led); }
+.notice-i { flex: none; width: 30px; height: 30px; border-radius: 999px; background: var(--blue); display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.notice.warn .notice-i { background: var(--led); }
+.notice-i svg { width: 17px; height: 17px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.notice-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.notice-t b { font-size: 13px; color: var(--blue); } .notice.warn .notice-t b { color: var(--led); }
+.notice-t p { margin: 0; font-size: 14.5px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.notice-t span { font-size: 11.5px; color: var(--muted); }
+.notice-x { flex: none; width: 36px; height: 36px; margin: -6px 0 -6px; border: 0; background: none; color: var(--muted); border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.notice-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.anotice textarea { min-height: 96px; resize: vertical; font: inherit; font-size: 15px; line-height: 1.5; }
+.anotice .nrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .anotice .nrow select { flex: 1; min-width: 120px; }
+.anotice .npre { font-size: 12.5px; color: var(--muted); margin: 0; }
 .qs { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border: 1.5px solid var(--accent); }
 .qs-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .qs-t b { font-size: 14.5px; } .qs-t span { font-size: 12.5px; color: var(--muted); }
@@ -660,6 +674,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <span class="mode" id="mode"><i></i><span id="mode-text">불러오는 중</span></span>
   </header>
 
+  <section class="notice" id="notice" aria-label="공지" hidden></section>
+
   <section class="summary" aria-label="요약">
     <div><span class="lbl">모집 중인 방</span><span class="big num" id="s-open">–<small>개</small></span></div>
     <button type="button" class="s-next" id="s-next"><span class="lbl">곧 출발</span><span class="big num" id="s-next-t">–</span><span class="sn-route" id="s-next-r"></span></button>
@@ -996,7 +1012,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   //   surveys/<me>  { list: { rideKey: { again, issues: [], note, at, skipped } } }
   const state = {
     mode: "loading", me: null, canWrite: true, filter: "all",
-    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, day: null, histTab: null, histOpen: null, myReports: {}, open: new Set(), peek: null,
+    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, day: null, histTab: null, histOpen: null, myReports: {}, open: new Set(), peek: null, notice: null,
     adminApp: /[?&]admin=1/.test(location.search),
     admin: { bans: {}, hidden: {}, resolved: {}, penalty: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
     data: { rides: {}, joins: {}, checkins: {}, votes: {}, surveys: {} },
@@ -1751,6 +1767,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (adminView) renderAdmin();
     $("history").hidden = !histView;
     if (histView) renderHistory();
+    renderNotice(other);
   }
 
   // ---------- Stats ----------
@@ -2562,12 +2579,38 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const none = document.getElementById("user-none"); if (none) none.hidden = n > 0;
     const tb = document.querySelector("#admin .ausers .abox"); if (tb) tb.hidden = n === 0;
   }
+  // ---------- 공지 ----------
+  const NOTICE_MAX = 300, NOTICE_OFF = "gachitayo-notice-off";
+  const noticeLive = n => !!(isObj(n) && typeof n.text === "string" && n.text.trim() && (!n.until || Date.now() < n.until));
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const svgIcon = d => { const sv = document.createElementNS(SVG_NS, "svg"); sv.setAttribute("viewBox", "0 0 24 24"); sv.setAttribute("aria-hidden", "true"); for (const x of d) { const p = document.createElementNS(SVG_NS, "path"); p.setAttribute("d", x); sv.append(p); } return sv; };
+  function renderNotice(hide) {
+    const box = $("notice"), n = state.notice;
+    let off = ""; try { off = localStorage.getItem(NOTICE_OFF) || ""; } catch (_) {}
+    const show = !hide && state.mode === "live" && noticeLive(n) && off !== String(n.at);
+    box.hidden = !show;
+    if (!show) { box.dataset.sig = ""; return; }
+    const warn = n.level === "warn", sig = `${n.at}|${warn}|${n.text}`;
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.className = "notice" + (warn ? " warn" : "");
+    setKids(box,
+      h("span", { class: "notice-i" }, svgIcon(["M3 10v4h3l6 4V6L6 10H3z", "M16 9a3.5 3.5 0 0 1 0 6", "M18.5 6.5a7 7 0 0 1 0 11"])),
+      h("div", { class: "notice-t" }, h("b", { text: warn ? "중요 공지" : "공지" }), h("p", { text: n.text.slice(0, NOTICE_MAX) }), h("span", { text: `${fmtDT(n.at)} · 운영진` })),
+      h("button", { type: "button", class: "notice-x", "aria-label": "공지 닫기", onclick: () => { try { localStorage.setItem(NOTICE_OFF, String(n.at)); } catch (_) {} box.hidden = true; } }, svgIcon(["M6 6l12 12M18 6L6 18"])));
+  }
+  async function postNotice(text, level, days) {
+    const now = Date.now();
+    await fb.F.setDoc(fb.F.doc(fb.fs, "admin", "notice"), { text: text.slice(0, NOTICE_MAX), level: level === "warn" ? "warn" : "info", at: now, by: state.me, until: days ? now + days * 86400000 : 0 });
+  }
+  async function clearNotice() { await fb.F.setDoc(fb.F.doc(fb.fs, "admin", "notice"), { text: "", level: "info", at: Date.now(), by: state.me, until: 0 }); }
+
   function renderAdmin() {
     const box = $("admin"), tab = state.adminTab || "sum";
     const prevTabs = box.querySelector(".atabs"), tabsLeft = prevTabs ? prevTabs.scrollLeft : 0;
     const reps = allReports(), open = reps.filter(x => !state.admin.resolved[x.id]);
     const users = userRows(), rides = rideRows();
-    const T = [["sum", "요약"], ["stats", "이용 통계"], ["rep", `신고 ${open.length}`], ["users", `사용자 ${users.length}`], ["rides", `이용내역 ${rides.length}`], ["surv", "설문"], ["data", "데이터"], ...(state.isOwner ? [["roles", "관리자"]] : [])];
+    const T = [["sum", "요약"], ["notice", noticeLive(state.notice) ? "공지 ●" : "공지"], ["stats", "이용 통계"], ["rep", `신고 ${open.length}`], ["users", `사용자 ${users.length}`], ["rides", `이용내역 ${rides.length}`], ["surv", "설문"], ["data", "데이터"], ...(state.isOwner ? [["roles", "관리자"]] : [])];
     const tabs = h("div", { class: "atabs", role: "tablist" }, T.map(([k, t]) => h("button", { type: "button", role: "tab", "aria-selected": String(tab === k), onclick: () => { state.adminTab = k; render(); }, text: t })));
     const nm = id => (state.profiles[id] && state.profiles[id].name) || "(탈퇴/이름 없음)";
     const banBtn = id => id ? (adminBanned(id)
@@ -2604,6 +2647,32 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
             : h("button", { type: "button", class: "abtn red", onclick: () => { state.confirmRole = e; render(); }, text: "삭제" }))),
         state.admins.length ? null : h("p", { class: "fineprint", text: "다른 관리자가 없어요." }),
         h("div", { class: "rrow" }, inp, h("button", { type: "button", class: "abtn", onclick: add, text: "추가" })));
+    } else if (tab === "notice") {
+      const n = state.notice, live = noticeLive(n);
+      const ta = keepEl("notice-text", () => h("textarea", { class: "input", maxlength: String(NOTICE_MAX), rows: "4", "data-keep": "1", "aria-label": "공지 내용", placeholder: "예) 12/5(목) 밤 10시~11시 점검이 있어요. 그동안 방 만들기가 안 될 수 있어요." }));
+      const lv = keepEl("notice-level", () => { const sel = h("select", { class: "input", "aria-label": "공지 종류" }); sel.append(new Option("일반 (파란색)", "info"), new Option("중요 (빨간색)", "warn")); return sel; });
+      const du = keepEl("notice-dur", () => { const sel = h("select", { class: "input", "aria-label": "공지 기간" }); sel.append(new Option("내릴 때까지", "0"), new Option("1일 뒤 내림", "1"), new Option("3일 뒤 내림", "3"), new Option("7일 뒤 내림", "7")); return sel; });
+      const post = () => {
+        const v = ta.value.trim();
+        if (v.length < 2) return toast("공지 내용을 적어 주세요.");
+        return adminAct(async () => { await postNotice(v, lv.value, Number(du.value) || 0); ta.value = ""; }, "공지를 올렸어요. 모든 사람의 첫 화면 맨 위에 떠요.")();
+      };
+      const who = n && n.by ? ((state.profiles[n.by] && state.profiles[n.by].name) || "관리자") : "";
+      body = h("div", { class: "anotice", style: "display:flex;flex-direction:column;gap:12px" },
+        h("div", { class: "acard" },
+          h("b", { text: "지금 떠 있는 공지" }),
+          live ? [
+            h("div", { class: "notice" + (n.level === "warn" ? " warn" : ""), style: "box-shadow:none" },
+              h("div", { class: "notice-t" }, h("b", { text: n.level === "warn" ? "중요 공지" : "공지" }), h("p", { text: n.text }))),
+            h("p", { class: "npre", text: `${fmtDT(n.at)} · ${who}가 올림 · ${n.until ? fmtDT(n.until) + "에 자동으로 내려가요" : "내릴 때까지 계속 떠요"}` }),
+            h("div", null, h("button", { type: "button", class: "abtn red", onclick: adminAct(clearNotice, "공지를 내렸어요."), text: "공지 내리기" }))
+          ] : h("p", { class: "npre", text: n && n.text && n.until && Date.now() >= n.until ? "기간이 끝나서 내려갔어요." : "떠 있는 공지가 없어요." })),
+        h("div", { class: "acard" },
+          h("b", { text: live ? "새 공지로 바꾸기" : "새 공지 올리기" }),
+          ta,
+          h("div", { class: "nrow" }, lv, du),
+          h("div", null, h("button", { type: "button", class: "abtn", onclick: post, text: live ? "이 공지로 바꾸기" : "공지 올리기" })),
+          h("p", { class: "fineprint", style: "text-align:left;margin:0", text: `로그인한 모든 사람의 첫 화면 맨 위에 떠요(${NOTICE_MAX}자까지). 사람마다 ✕로 닫을 수 있고, 새 공지를 올리면 다시 떠요. 점검·서비스 중단·규칙 변경처럼 꼭 알려야 할 때만 써 주세요.` })));
     } else if (tab === "stats") {
       body = h("section", { class: "stats", "aria-label": "이용 통계" }); renderStats(body);
     } else if (tab === "rep") {
@@ -3059,6 +3128,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         state.admin = { bans: isObj(a.bans) ? a.bans : {}, hidden: isObj(a.hidden) ? a.hidden : {}, resolved: isObj(a.resolved) ? a.resolved : {}, penalty: isObj(a.penalty) ? a.penalty : {} };
         render();
       }, () => {}));
+      // 관리자 공지 (admin/notice): 로그인한 모두가 읽고, 관리자가 올리고 내린다.
+      unsubs.push(F.onSnapshot(F.doc(fb.fs, "admin", "notice"), d => { state.notice = d.exists() ? d.data() : null; render(); }, () => {}));
       // Admin-only data (emails, reports) follows the live admin status.
       let adminUnsubs = [];
       const setAdminSubs = on => {

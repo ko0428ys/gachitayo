@@ -30,6 +30,7 @@
   - `private/<uid>` `{email, agreedAt, ver}` — 본인과 주인만 읽기
   - `reports/<uid>` `{list:{id:{type:'ride'|'user', ride, user, label, reason, text, proof, at}}}` — 본인과 운영자만 읽기
   - `admin/state` `{bans:{uid:ts}, hidden:{rideKey:ts}, resolved:{reportId:ts}, penalty:{reportId:{u, d, at}}}` — 모두 읽기, 운영자만 쓰기 (FieldPath + deleteField로 수정)
+  - `admin/notice` `{text(≤300자), level:"info"|"warn", at, by, until(0=계속)}` — 공지. 모두 읽기, 관리자 쓰기(admin/{doc} 규칙 그대로, 규칙 변경 없음). 내리기 = text "" 로 덮어씀
   - `rides/<uid>` `{list:{rid: ride}}` — ride: from,to,(fromLabel,toLabel),departAt,seats,meet,chat,fare,createdAt,(kicked)
   - `joins/<uid>` `{list:{rideKey: ts}}` (rideKey = host + "~" + rid)
   - `checkins/<uid>` `{at:{key: ts}, obj:{key: ts}}` (도착 체크 / 이의 제기)
@@ -52,6 +53,7 @@
 - **참여/나가기/대기**, 참여자에게 "오픈채팅 들어가기" 버튼.
 - **방장 강퇴(내보내기)**: 방장이 자리 동그라미 → "내보내기 (N번 남음)" → `#kick` 창에서 사유 필수(연락 안 됨/불쾌한 말·행동/기타). **방마다 2번, 출발 30분 전까지만**(`KICK_MAX`, `KICK_BEFORE`). 방장 자기 ride 문서에 `ride.kicked = {uid:{at, reason}}`로 저장(규칙 변경 없음) → `kickedOf(r)`(30분 전까지·먼저 한 2개만 인정)로 `people()`에서 뺌(대기자가 자동으로 올라옴). 내보낸 사람: 카드에 "방장이 이 방에서 내보냈어요 (사유)" + 다시 참여 불가, 온도 변화 없음. 관리자 이용내역 탭에 "내보냄: 이름(사유)".
 - **필터**: 전체 / 세명대에서 출발 / 세명대로 가기.
+- **공지**: 관리자 페이지 "공지" 탭(`tab === "notice"`, 떠 있으면 탭 이름 "공지 ●")에서 내용·종류(일반 파란색/중요 빨간색)·기간(계속/1·3·7일 뒤 자동 내림) 골라 올리기·바꾸기·내리기. 로그인한 모두의 첫 화면(방 목록 view) 요약 위에 배너 `#notice`(`renderNotice`, 다른 화면에선 숨김). ✕로 닫으면 그 공지(`at`)만 안 뜸(localStorage `gachitayo-notice-off`), 새 공지는 다시 뜸. 체험 모드에선 안 뜸.
 - **로고 = 홈 버튼**: 왼쪽 위 로고·"같이타요"(`#home-link`, `a.brand`)를 누르면 어느 화면(탑승 내역·통계·관리자)에서든 첫 화면으로: 날짜 전체·필터 전체·맨 위로 스크롤(방 목록 안 스크롤도 맨 위).
 - **마이페이지(☰ 드로어, `#drawer`)**: 프로필(이름·사진·온도), 내 기록(`#record`), **내 탑승 내역**(링크 `#d-hist` "예정 N · 지난 M" → 관리자 페이지처럼 따로 된 화면 `#history`/`renderHistory`, state.view="history": 탭 예정/지난 탑승, 달별 묶음, 한 줄 = 날짜·시간·경로·결과 칩(탑승/노쇼/분쟁/확인 전/참여 중/방장)·1인 요금, 누르면 상세(날짜·만나는 곳·택시비·내 도착 체크·내 탑승 확인·같이 탄 사람 온도·판정) + 방 보기/할 일 하러 가기/오픈채팅/**같이 탄 사람 신고**(출발 후 7일 안, 사람 골라서, 같은 방·같은 사람 1번만 — 내 reports 문서 구독 `state.myReports`, 끝난 방 신고엔 "장난·거짓 방" 사유 숨김)), 이용 안내(`#guide`), 문의하기(전화·문자·메일), 로그인/로그아웃(`#acct`). 첫 화면은 요약·**날짜 띠**(`#days`/`renderDays`: 전체 | 오늘부터 7일(요일·날짜·방 수) | 달력(60일 안 날짜, 숨은 `#day-pick`), `state.day`)·필터·방 목록. 끝난 방 카드는 "공유하기" 대신 "같이 탄 사람 신고". **방 목록은 5개까지 보이고 나머지는 목록 안에서 밀어서**(휠/드래그) 보기(`fitList`, `#list.scrolly`, 6번째 카드 살짝 보이게 + 아래 흐림, `#more-hint` "N개 더"). 할 일 있는 내 방은 목록 위 `#todo-list`에 따로. 방 카드 날짜는 "오늘/내일" 대신 정확한 날짜(접힌 카드 "11/30 (월)" `shortDay`, 펼친 카드 "11월 30일 (월)" `absDay`). 요약 = "모집 중인 방 N개" | "곧 출발"(빈자리 있는 방 중 가장 먼저 출발하는 방의 시각·경로, 누르면 그 방 펼치고 스크롤 `#s-next`/`state.nextRide`, 없으면 "없음 · 첫 방 만들기"). 예전 "같이 타서 아끼는 택시비"는 2026-11-30에 뺌.
 - **노쇼 방지** (보증금은 2026-11-25에 뺌 — 진짜 돈은 PG 계약·사업자등록 필요해서 시제품에선 안 함. 앱은 돈을 받거나 맡지 않음)
