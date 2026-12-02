@@ -533,6 +533,24 @@ details.past-box .list { margin-top: 8px; }
 .atable th { font-size: 11.5px; color: var(--muted); white-space: nowrap; position: sticky; top: 0; background: var(--surface); }
 .atable td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .atable tr.dim td { opacity: .55; }
+.rlog { display: flex; flex-direction: column; gap: 8px; }
+.rlog-c { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; min-width: 0; }
+.rlog-c.dim { opacity: .55; }
+.rlog-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rlog-h b { font-variant-numeric: tabular-nums; }
+.rlog-sp { flex: 1; }
+.rlog-st { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.rlog-st.open { background: color-mix(in srgb, var(--blue) 15%, transparent); color: var(--blue); }
+.rlog-st.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.rlog-st.bad { background: color-mix(in srgb, var(--led) 15%, transparent); color: var(--led); }
+.rlog-route { font-weight: 700; font-size: 14.5px; word-break: keep-all; overflow-wrap: anywhere; }
+.rlog-meta { font-size: 12.5px; color: var(--muted); }
+.rlog-ppl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.rlog-p { font-size: 12.5px; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); word-break: keep-all; }
+.rlog-p.bad { background: color-mix(in srgb, var(--led) 15%, transparent); color: var(--led); font-weight: 700; }
+.rlog-p.warn { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.rlog-p.none { color: var(--muted); text-decoration: line-through; }
+.rlog .rlog-h .abtn { margin: 0; padding: 4px 10px; font-size: 12px; background: none; color: var(--muted); border: 1px solid var(--line); box-shadow: none; }
 .abtn { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 8px; padding: 5px 9px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; margin: 0 4px 4px 0; }
 .abtn.red { color: #fff; background: var(--led); border-color: var(--led); }
 .rcard { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
@@ -1405,6 +1423,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
   const PIN = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6.5" r="1.8" fill="currentColor"/>'; return s; };
   const STATUS_TEXT = { present: "탔어요", noshow: "노쇼", dispute: "분쟁", unknown: NOSHOW_BY_REPORT ? "미확인" : "확인 전" };
+  // 관리자 이용내역·CSV: 도착 체크를 깜빡한 사람이 많아서 '미확인'도 탔어요로 봄(노쇼는 신고로만 처리하니까).
+  const adminRes = st => !st ? "" : st === "unknown" && NOSHOW_BY_REPORT ? "탔어요" : (STATUS_TEXT[st] || st);
 
   function cardFoot(r, isHost) {
     const ico = d => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = d; return s; };
@@ -2961,13 +2981,19 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           h("td", null, u.id === state.me ? null : banBtn(u.id))))))),
         h("p", { class: "fineprint", id: "user-none", text: "찾는 사람이 없어요.", hidden: true }));
     } else if (tab === "rides") {
-      body = h("div", { class: "abox" }, h("table", { class: "atable" },
-        h("thead", null, h("tr", null, ["출발", "경로", "방장", "인원", "탄 사람 (결과)", "요금", "상태", ""].map(t => h("th", { text: t })))),
-        h("tbody", null, rides.map(({ r, riders, seats, v, status }) => h("tr", { class: r.hiddenByAdmin ? "dim" : "" },
-          h("td", { text: fmtDT(r.departAt) }), h("td", { text: `${r.from} → ${r.to}` }), h("td", { text: nm(r.host) }), h("td", { class: "num", text: `${riders.length}/${seats}` }),
-          h("td", { text: riders.map(x => `${nm(x)}${v[x] ? "(" + (STATUS_TEXT[v[x]] || v[x]) + ")" : ""}`).join(", ")
-            + Object.entries(kickedOf(r)).map(([id, k]) => ` · 내보냄: ${nm(id)}(${KICK_REASONS[k.reason] || "기타"})`).join("") }),
-          h("td", { class: "num", text: r.fare ? won(r.fare) : "" }), h("td", { text: status }), h("td", null, hideBtn(r.key)))))));
+      // 표 대신 방마다 카드 한 장(폰에서 글자가 세로로 쪼개지지 않게). 출발한 방의 '미확인'(도착 체크 안 함)은 관리자 화면에선 '탔어요'로 봄.
+      const ST_CLS = { "모집 중": "open", "완료": "ok", "노쇼 있음": "bad", "혼자(취소)": "none", "숨김": "none" };
+      body = rides.length ? h("div", { class: "rlog" }, rides.map(({ r, riders, seats, v, status }) => {
+        const started = Date.now() >= r.departAt;
+        const kicked = Object.entries(kickedOf(r));
+        return h("div", { class: "rlog-c" + (r.hiddenByAdmin ? " dim" : "") },
+          h("div", { class: "rlog-h" }, h("b", { text: fmtDT(r.departAt) }), h("span", { class: "rlog-st " + (ST_CLS[status] || ""), text: status }), h("span", { class: "rlog-sp" }), hideBtn(r.key)),
+          h("div", { class: "rlog-route", text: `${r.from} → ${r.to}` }),
+          h("div", { class: "rlog-meta", text: `방장 ${nm(r.host)} · ${riders.length}/${seats}명${r.fare ? " · " + won(r.fare) + "원" : ""}` }),
+          riders.length || kicked.length ? h("div", { class: "rlog-ppl" },
+            riders.map(x => { const res = !started ? "" : adminRes(v[x]); return h("span", { class: "rlog-p " + (v[x] === "noshow" ? "bad" : v[x] === "dispute" ? "warn" : ""), text: nm(x) + (x === r.host ? "(방장)" : "") + (res ? " · " + res : "") }); }),
+            kicked.map(([id, k]) => h("span", { class: "rlog-p none", text: `${nm(id)} · 내보냄(${KICK_REASONS[k.reason] || "기타"})` }))) : null);
+      })) : h("p", { class: "empty-s", text: "아직 만든 방이 없어요." });
     } else if (tab === "surv") {
       const list = [];
       for (const [uid, doc] of Object.entries(state.data.surveys)) if (isObj(doc) && isObj(doc.list))
@@ -2984,7 +3010,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       body = h("div", { class: "admin" },
         h("div", { class: "rcard" }, h("b", { text: "엑셀(CSV)로 내려받기" }), h("div", null,
           h("button", { type: "button", class: "abtn", text: "사용자", onclick: () => csvDownload("같이타요_사용자.csv", [["이름", ...(state.isOwner ? ["이메일"] : []), "세명대", "동의시각", "탑승온도", "탑승", "방장", "노쇼", "정지"], ...users.map(u => [u.name, ...(state.isOwner ? [u.email] : []), u.school ? "O" : "", u.agreed ? new Date(u.agreed).toLocaleString("ko-KR") : "", u.temp, u.rides, u.hosted, u.noshow, u.banned ? "O" : ""])]) }),
-          h("button", { type: "button", class: "abtn", text: "이용내역", onclick: () => csvDownload("같이타요_이용내역.csv", [["출발시각", "출발", "도착", "방장", "인원", "좌석", "탄 사람(결과)", "예상요금", "상태", "만난 곳"], ...rides.map(({ r, riders, seats, v, status }) => [new Date(r.departAt).toLocaleString("ko-KR"), r.from, r.to, nm(r.host), riders.length, seats, riders.map(x => `${nm(x)}${v[x] ? "(" + (STATUS_TEXT[v[x]] || v[x]) + ")" : ""}`).join(" / "), r.fare || "", status, r.meet || ""])]) }),
+          h("button", { type: "button", class: "abtn", text: "이용내역", onclick: () => csvDownload("같이타요_이용내역.csv", [["출발시각", "출발", "도착", "방장", "인원", "좌석", "탄 사람(결과)", "예상요금", "상태", "만난 곳"], ...rides.map(({ r, riders, seats, v, status }) => [new Date(r.departAt).toLocaleString("ko-KR"), r.from, r.to, nm(r.host), riders.length, seats, riders.map(x => `${nm(x)}${v[x] ? "(" + adminRes(v[x]) + ")" : ""}`).join(" / "), r.fare || "", status, r.meet || ""])]) }),
           h("button", { type: "button", class: "abtn", text: "신고", onclick: () => csvDownload("같이타요_신고.csv", [["시각", "신고자", "사유", "종류", "대상", "내용", "처리"], ...reps.map(x => [new Date(x.at).toLocaleString("ko-KR"), nm(x.by), REPORT_REASONS[x.reason] || "", x.type, x.label, x.text, state.admin.resolved[x.id] ? "처리됨" : ""])]) }),
           h("button", { type: "button", class: "abtn", text: "버그", onclick: () => csvDownload("같이타요_버그.csv", [["시각", "보낸 사람", "내용", "기기", "화면 크기", "보던 화면", "앱 버전", "첨부", "처리"], ...bugs.map(x => { const e = isObj(x.env) ? x.env : {}; return [new Date(x.at).toLocaleString("ko-KR"), nm(x.by), x.text, uaShort(e.ua), e.scr || "", e.view || "", e.ver || "", x.photos || 0, state.admin.resolved[x.id] ? "처리됨" : ""]; })]) }))),
         !state.isOwner ? h("p", { class: "fineprint", text: "전체 데이터 삭제는 주인 계정만 할 수 있어요." }) :
