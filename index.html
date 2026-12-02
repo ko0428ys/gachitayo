@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1D4ED8"><link rel="manifest" id="manifest" href="manifest.webmanifest"><script>if(/[?&]admin=1/.test(location.search)){document.getElementById("manifest").href="admin.webmanifest";document.querySelector("meta[name=theme-color]").content="#15171C";}</script><meta name="description" content="세명대생 택시 동승 예약. 같은 시간 같은 방향이면 택시 한 대로, 4명이면 1인 2,000원대."><meta property="og:type" content="website"><meta property="og:site_name" content="같이타요"><meta property="og:title" content="같이타요 · 세명대 택시 동승"><meta property="og:description" content="같은 시간 같은 방향이면 택시 한 대로. 방에 들어와서 같이 타요!"><meta property="og:image" content="https://ko0428ys.github.io/gachitayo/icon-512.png"><meta property="og:url" content="https://ko0428ys.github.io/gachitayo/"><meta name="twitter:card" content="summary"></head><body><title>같이타요 제천</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1D4ED8"><link rel="manifest" id="manifest" href="manifest.webmanifest"><script>try{var t=localStorage.getItem("gachitayo-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script><script>if(/[?&]admin=1/.test(location.search)){document.getElementById("manifest").href="admin.webmanifest";document.querySelector("meta[name=theme-color]").content="#15171C";}</script><meta name="description" content="세명대생 택시 동승 예약. 같은 시간 같은 방향이면 택시 한 대로, 4명이면 1인 2,000원대."><meta property="og:type" content="website"><meta property="og:site_name" content="같이타요"><meta property="og:title" content="같이타요 · 세명대 택시 동승"><meta property="og:description" content="같은 시간 같은 방향이면 택시 한 대로. 방에 들어와서 같이 타요!"><meta property="og:image" content="https://ko0428ys.github.io/gachitayo/icon-512.png"><meta property="og:url" content="https://ko0428ys.github.io/gachitayo/"><meta name="twitter:card" content="summary"></head><body><title>같이타요 제천</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#F2F3F5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,6 +79,11 @@ button { cursor: pointer; }
 .d-link { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 13px 14px; border: 0; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; text-align: left; }
 .d-contact .d-link { box-shadow: none; background: var(--surface-2); }
 .d-link span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .d-link i { font-style: normal; color: var(--muted); font-size: 20px; }
+.thm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 12px; }
+.thm button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; padding: 9px 0; border-radius: 9px; cursor: pointer; }
+.thm button[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.thm button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.thm-note { margin: 0; font-size: 12px; color: var(--muted); }
 .d-acct { margin: 4px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
 .backbtn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; padding: 6px 2px; cursor: pointer; align-self: flex-start; }
 .backbtn svg { width: 20px; height: 20px; }
@@ -772,6 +777,15 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       <ul class="rules4" aria-label="같이 탈 때 지켜 주세요"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>늦으면 미리 말하기</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg><span>노쇼 2번이면 정지</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>번호·주소는 비밀</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>밤엔 밝은 곳에서</span></li></ul>
     </div>
   </details>
+  <section class="d-sec d-theme" aria-label="화면 모드">
+    <h2>화면 모드</h2>
+    <div class="thm" role="radiogroup" aria-label="화면 모드">
+      <button type="button" role="radio" data-theme-v="auto">자동</button>
+      <button type="button" role="radio" data-theme-v="light">밝게</button>
+      <button type="button" role="radio" data-theme-v="dark">어둡게</button>
+    </div>
+    <p class="thm-note" id="thm-note"></p>
+  </section>
   <section class="d-sec d-contact" aria-label="문의하기">
     <h2>문의하기</h2>
     <a class="d-link" href="tel:01037412068"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>전화 010-3741-2068</span><i aria-hidden="true">›</i></a>
@@ -2608,6 +2622,20 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (state.mode !== "live") return toast("로그인하면 버그 신고를 보낼 수 있어요. 급하면 문의하기로 알려 주세요.");
     closeDrawer(); openReport({ type: "bug", label: "버그" });
   });
+  // 화면 모드: 자동(기기 설정) / 밝게 / 어둡게 — 이 기기에만 기억(localStorage gachitayo-theme), head 스크립트가 첫 화면 그리기 전에 적용
+  const THEME_KEY = "gachitayo-theme";
+  const getTheme = () => { try { const t = localStorage.getItem(THEME_KEY); return t === "light" || t === "dark" ? t : "auto"; } catch (_) { return "auto"; } };
+  const isDark = () => { const t = getTheme(); return t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); };
+  function applyTheme(t) {
+    try { if (t === "auto") localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, t); } catch (_) {}
+    if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+    const cur = getTheme();
+    document.querySelectorAll(".thm [data-theme-v]").forEach(b => b.setAttribute("aria-checked", b.dataset.themeV === (t === "auto" ? "auto" : cur) ? "true" : "false"));
+    $("thm-note").textContent = t === "auto" ? `지금은 휴대폰·컴퓨터 설정을 따라가요 (${isDark() ? "어둡게" : "밝게"}). 이 기기에만 저장돼요.` : "이 기기에만 저장돼요. 다른 폰·컴퓨터는 따로 골라 주세요.";
+  }
+  document.querySelectorAll(".thm [data-theme-v]").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.themeV)));
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (getTheme() === "auto") applyTheme("auto"); }); } catch (_) {}
+  applyTheme(getTheme());
   // 왼쪽 위 로고·이름을 누르면 첫 화면(방 목록, 전체 날짜·전체 필터, 맨 위)으로
   $("home-link").addEventListener("click", e => {
     e.preventDefault();
@@ -3222,7 +3250,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     let pwa = false; try { pwa = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (_) {}
     return { ua: String(navigator.userAgent || "").slice(0, 300), scr: `${innerWidth}×${innerHeight} @${Math.round((devicePixelRatio || 1) * 10) / 10}x`,
       ver: String(document.lastModified || "").slice(0, 40), view: state.view + (state.view === "admin" ? ":" + (state.adminTab || "sum") : ""),
-      pwa, inapp: IN_APP, path: (location.pathname + location.search).slice(0, 120), dark: matchMedia("(prefers-color-scheme: dark)").matches };
+      pwa, inapp: IN_APP, path: (location.pathname + location.search).slice(0, 120), dark: isDark(), theme: getTheme() };
   }
   function uaShort(ua) {
     ua = String(ua || "");
