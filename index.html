@@ -2398,24 +2398,25 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     });
   }
 
-  // 방 수정: 방장만, 출발 10분 전까지. 참여자(대기 포함)가 있으면 만날 곳·한마디·오픈채팅만 바꿀 수 있음.
-  let editing = null;   // { key, rid, locked }
+  // 방 수정: 방장만, 출발 10분 전까지, 전부 고칠 수 있음(2026-12-02). 같이 탈 사람이 있으면
+  // 인원은 지금 탄 사람 수 아래로 못 줄이고, 시간을 바꿀 땐 그 사람들이 나갈 수 있게 지금부터 20분 뒤 이후로만.
+  let editing = null;   // { key, rid, people }
   function setSheetMode(edit, locked) {
     $("sheet-title").textContent = edit ? "방 수정" : "동승 방 만들기";
     $("submit").textContent = edit ? "수정하기" : "방 만들기";
     $("form").classList.toggle("locked", !!locked);
     document.querySelectorAll("#form .field.lk input, #form .field.lk select, #form .field.lk button").forEach(x => { if (locked) x.setAttribute("tabindex", "-1"); else x.removeAttribute("tabindex"); });
     $("edit-note").hidden = !edit;
-    $("edit-note").textContent = !edit ? "" : locked
-      ? "같이 탈 사람이 있어서 만나는 곳·방장 한마디·오픈채팅 링크만 바꿀 수 있어요. 시간이나 장소를 바꾸려면 오픈채팅으로 먼저 이야기해 주세요."
-      : "아직 같이 탈 사람이 없어서 전부 바꿀 수 있어요.";
+    $("edit-note").textContent = !edit ? "" : edit === "people"
+      ? "같이 탈 사람이 있는 방이에요. 고친 내용은 꼭 오픈채팅으로 같이 탈 사람에게 알려 주세요. 카드에도 '방장이 방 정보를 고쳤어요'가 표시돼요."
+      : "아직 같이 탈 사람이 없어서 마음껏 바꿀 수 있어요.";
   }
   function openEdit(r) {
     if (!r || r.host !== state.me) return;
     if (Date.now() >= r.departAt - LOCK_BEFORE) return toast("출발 10분 전부터는 방을 고칠 수 없어요.");
     const { riders, waiting } = people(r);
-    const locked = riders.length > 1 || waiting.length > 0;
-    editing = { key: r.key, rid: r.rid, locked };
+    const hasPeople = riders.length > 1 || waiting.length > 0;
+    editing = { key: r.key, rid: r.rid, people: hasPeople };
     fareTouched = true; mapPick.from = null; mapPick.to = null;
     ["from", "to"].forEach(w => {
       const key = r[w + "Key"], name = r[w], pos = r[w + "Pos"], legacy = key && !PLACES.some(p => p.key === key) ? placeBy(key) : null;
@@ -2430,7 +2431,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const seat = $("f-seats-" + r.seats); if (seat) seat.checked = true;
     $("f-meet").value = r.meet || ""; $("f-note").value = r.note || ""; $("f-chat").value = r.chat || ""; $("f-fare").value = r.fare || ""; $("f-err").textContent = "";
     $("f-time").value = startTime;
-    setSheetMode(true, locked);
+    setSheetMode(hasPeople ? "people" : "alone", false);
     updatePreview(); $("scrim").hidden = false;
     requestAnimationFrame(() => twSet(startTime));
   }
@@ -2495,12 +2496,11 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (Date.now() >= r.departAt - LOCK_BEFORE) { err.textContent = "출발 10분 전부터는 방을 고칠 수 없어요."; return; }
     const { riders, waiting } = people(r);
     const lockedNow = riders.length > 1 || waiting.length > 0;
-    if (lockedNow && !ed.locked) { ed.locked = true; setSheetMode(true, true); err.textContent = "그사이 같이 탈 사람이 들어왔어요. 시간·장소·인원·택시비는 그대로 두고 나머지만 바꿀 수 있어요."; return; }
     const chat = pickChat($("f-chat").value) || $("f-chat").value.trim();
     if (!chat) { err.textContent = "오픈채팅 링크를 넣어 주세요."; $("f-chat").focus(); return; }
     if (!validChat(chat)) { err.textContent = "오픈채팅 링크는 https://open.kakao.com/o/ 로 시작하는 주소만 넣을 수 있어요."; $("f-chat").focus(); return; }
     const patch = { meet: $("f-meet").value.trim().slice(0, 40), note: $("f-note").value.trim().slice(0, 60), chat };
-    if (!ed.locked) {
+    {
       const a = pickedPlace("from"), b = pickedPlace("to");
       if (!a.name || !b.name) { err.textContent = "출발지와 도착지를 정해 주세요."; return; }
       if (a.key === b.key && a.name === b.name) { err.textContent = "출발지와 도착지가 같아요."; return; }
@@ -2509,14 +2509,17 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const [hh, mm] = tv.split(":").map(Number);
       const base = new Date(cal.picked); base.setHours(hh, mm, 0, 0);
       const departAt = base.getTime();
-      if (departAt !== r.departAt && departAt < Date.now() + 5 * MIN) { err.textContent = "지금부터 5분 뒤 이후로 골라 주세요."; return; }
+      if (departAt !== r.departAt && departAt < Date.now() + (lockedNow ? 20 : 5) * MIN) { err.textContent = lockedNow ? "같이 탈 사람이 있어서, 시간을 바꿀 땐 지금부터 20분 뒤 이후로만 고를 수 있어요(바뀐 시간이 안 맞으면 나갈 수 있게)." : "지금부터 5분 뒤 이후로 골라 주세요."; return; }
       const fare = Math.round(Number($("f-fare").value) || 0);
       if (fare < 1000 || fare > 200000) { err.textContent = "예상 택시비를 1,000원 이상으로 적어 주세요."; return; }
       Object.assign(patch, { fromKey: a.key, toKey: b.key, from: a.name.slice(0, 30), to: b.name.slice(0, 30), departAt, fare,
         seats: Number(document.querySelector('input[name="seats"]:checked').value), km: distKm(a.place, b.place) || null,
+        _n: riders.length,
         fromAddr: a.addr ? String(a.addr).slice(0, 60) : null, toAddr: b.addr ? String(b.addr).slice(0, 60) : null,
         fromPos: a.place ? { lat: r5(a.place.lat), lon: r5(a.place.lon) } : null, toPos: b.place ? { lat: r5(b.place.lat), lon: r5(b.place.lon) } : null });
     }
+    if (patch.seats < patch._n) { err.textContent = `지금 ${patch._n}명이 타기로 해서 인원을 ${patch._n}명 아래로 줄일 수 없어요.`; return; }
+    delete patch._n;
     err.textContent = ""; $("submit").disabled = true;
     try {
       const doc = myDoc("rides"); const list = isObj(doc.list) ? doc.list : {};
@@ -2527,7 +2530,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       list[ed.rid] = { ...before, ...patch, editedAt: Date.now() }; doc.list = list;
       await writeMine("rides", doc);
       closeSheet(); editing = null; render();
-      toast(lockedNow ? "고쳤어요. 같이 탈 사람에게도 바뀐 내용이 바로 보여요." : "방을 고쳤어요.");
+      toast(lockedNow ? "고쳤어요. 바뀐 내용을 오픈채팅으로 꼭 알려 주세요!" : "방을 고쳤어요.");
     } catch (e) { err.textContent = failMsg(e); render(); }
     finally { $("submit").disabled = false; }
   }
