@@ -148,17 +148,20 @@ button { cursor: pointer; }
 .stepper li.now i { background: var(--accent); } .stepper li.now { color: var(--ink); font-weight: 800; }
 .stepper li.bad i { background: var(--led); } .stepper li.bad { color: var(--led); }
 .rule.ok { color: var(--ok); font-weight: 600; }
-.notice { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 8px 12px 14px; display: flex; align-items: flex-start; gap: 10px; border: 1.5px solid var(--blue); }
-.notice.warn { border-color: var(--led); }
-.notice-i { flex: none; width: 30px; height: 30px; border-radius: 999px; background: var(--blue); display: flex; align-items: center; justify-content: center; margin-top: 1px; }
-.notice.warn .notice-i { background: var(--led); }
-.notice-i svg { width: 17px; height: 17px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.notice-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.notice-t b { font-size: 13px; color: var(--blue); } .notice.warn .notice-t b { color: var(--led); }
-.notice-t p { margin: 0; font-size: 14.5px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
-.notice-t span { font-size: 11.5px; color: var(--muted); }
-.notice-x { flex: none; width: 36px; height: 36px; margin: -6px 0 -6px; border: 0; background: none; color: var(--muted); border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.notice-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.notice { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); border: 1px solid var(--line); padding: 0 4px 0 12px; display: flex; flex-direction: column; }
+.nitem { display: flex; align-items: flex-start; gap: 2px; }
+.nitem + .nitem { border-top: 1px solid var(--line); }
+.nmain { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 8px; padding: 10px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ntag { flex: none; margin-top: 1px; padding: 2px 8px; border-radius: 999px; background: var(--blue); color: var(--bg); font-size: 11.5px; font-weight: 700; line-height: 1.5; }
+.nitem.warn .ntag { background: var(--led); color: #fff; } .nitem.update .ntag { background: var(--ok); color: #fff; }
+.nbody { flex: 1; min-width: 0; }
+.ntext { display: block; font-size: 14px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nitem.open .ntext { white-space: pre-line; overflow-wrap: anywhere; }
+.ntime { display: none; font-size: 11.5px; color: var(--muted); margin-top: 2px; } .nitem.open .ntime { display: block; }
+.nchev { flex: none; margin-top: 3px; width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; } .nitem.open .nchev { transform: rotate(180deg); }
+.notice-x { flex: none; width: 36px; height: 40px; border: 0; background: none; color: var(--muted); border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.notice-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.nmain:focus-visible, .notice-x:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
 .anotice textarea { min-height: 96px; resize: vertical; font: inherit; font-size: 15px; line-height: 1.5; }
 .anotice .nrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .anotice .nrow select { flex: 1; min-width: 120px; }
 .anotice .npre { font-size: 12.5px; color: var(--muted); margin: 0; }
@@ -1040,7 +1043,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   //   surveys/<me>  { list: { rideKey: { again, issues: [], note, at, skipped } } }
   const state = {
     mode: "loading", me: null, canWrite: true, filter: "all",
-    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, day: null, histTab: null, histOpen: null, histDel: null, myReports: {}, open: new Set(), peek: null, notice: null,
+    profiles: {}, busy: new Set(), confirmDel: null, draft: {}, day: null, histTab: null, histOpen: null, histDel: null, myReports: {}, open: new Set(), peek: null, notices: {}, noticeOpen: new Set(),
     adminApp: /[?&]admin=1/.test(location.search),
     admin: { bans: {}, hidden: {}, resolved: {}, penalty: {}, noshow: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
     data: { rides: {}, joins: {}, checkins: {}, votes: {}, surveys: {} },
@@ -2778,31 +2781,39 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const none = document.getElementById("user-none"); if (none) none.hidden = n > 0;
     const tb = document.querySelector("#admin .ausers .abox"); if (tb) tb.hidden = n === 0;
   }
-  // ---------- 공지 ----------
-  const NOTICE_MAX = 300, NOTICE_OFF = "gachitayo-notice-off";
+  // ---------- 공지 (2칸: admin/notice = 공지 1, admin/notice2 = 공지 2) ----------
+  // 첫 화면에는 한 줄씩만(누르면 펼침) 보여서 자리를 덜 차지. 종류: 공지(파랑) · 중요(빨강) · 업데이트(초록).
+  const NOTICE_MAX = 300, NOTICE_SLOTS = [1, 2];
+  const NOTICE_DOC = { 1: "notice", 2: "notice2" }, NOTICE_OFF = { 1: "gachitayo-notice-off", 2: "gachitayo-notice2-off" };
+  const NOTICE_KIND = { info: "공지", warn: "중요", update: "업데이트" };
   const noticeLive = n => !!(isObj(n) && typeof n.text === "string" && n.text.trim() && (!n.until || Date.now() < n.until));
+  const noticeOff = slot => { try { return localStorage.getItem(NOTICE_OFF[slot]) || ""; } catch (_) { return ""; } };
   const SVG_NS = "http://www.w3.org/2000/svg";
   const svgIcon = d => { const sv = document.createElementNS(SVG_NS, "svg"); sv.setAttribute("viewBox", "0 0 24 24"); sv.setAttribute("aria-hidden", "true"); for (const x of d) { const p = document.createElementNS(SVG_NS, "path"); p.setAttribute("d", x); sv.append(p); } return sv; };
   function renderNotice(hide) {
-    const box = $("notice"), n = state.notice;
-    let off = ""; try { off = localStorage.getItem(NOTICE_OFF) || ""; } catch (_) {}
-    const show = !hide && state.mode === "live" && noticeLive(n) && off !== String(n.at);
-    box.hidden = !show;
-    if (!show) { box.dataset.sig = ""; return; }
-    const warn = n.level === "warn", sig = `${n.at}|${warn}|${n.text}`;
+    const box = $("notice");
+    const shown = hide || state.mode !== "live" ? [] : NOTICE_SLOTS.map(slot => [slot, state.notices[slot]]).filter(([slot, n]) => noticeLive(n) && noticeOff(slot) !== String(n.at));
+    box.hidden = !shown.length;
+    if (!shown.length) { box.dataset.sig = ""; return; }
+    const sig = shown.map(([slot, n]) => `${slot}|${n.at}|${n.level}|${n.text}|${state.noticeOpen.has(slot)}`).join("#");
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
-    box.className = "notice" + (warn ? " warn" : "");
-    setKids(box,
-      h("span", { class: "notice-i" }, svgIcon(["M3 10v4h3l6 4V6L6 10H3z", "M16 9a3.5 3.5 0 0 1 0 6", "M18.5 6.5a7 7 0 0 1 0 11"])),
-      h("div", { class: "notice-t" }, h("b", { text: warn ? "중요 공지" : "공지" }), h("p", { text: n.text.slice(0, NOTICE_MAX) }), h("span", { text: `${fmtDT(n.at)} · 운영진` })),
-      h("button", { type: "button", class: "notice-x", "aria-label": "공지 닫기", onclick: () => { try { localStorage.setItem(NOTICE_OFF, String(n.at)); } catch (_) {} box.hidden = true; } }, svgIcon(["M6 6l12 12M18 6L6 18"])));
+    setKids(box, ...shown.map(([slot, n]) => {
+      const kind = NOTICE_KIND[n.level] ? n.level : "info", open = state.noticeOpen.has(slot);
+      const chev = svgIcon(["M6 9l6 6 6-6"]); chev.setAttribute("class", "nchev");
+      return h("div", { class: `nitem ${kind}${open ? " open" : ""}` },
+        h("button", { type: "button", class: "nmain", "aria-expanded": open ? "true" : "false", onclick: () => { open ? state.noticeOpen.delete(slot) : state.noticeOpen.add(slot); renderNotice(false); } },
+          h("span", { class: "ntag", text: NOTICE_KIND[kind] }),
+          h("span", { class: "nbody" }, h("span", { class: "ntext", text: n.text.slice(0, NOTICE_MAX) }), h("span", { class: "ntime", text: `${fmtDT(n.at)} · 운영진` })),
+          chev),
+        h("button", { type: "button", class: "notice-x", "aria-label": `${NOTICE_KIND[kind]} 닫기`, onclick: () => { try { localStorage.setItem(NOTICE_OFF[slot], String(n.at)); } catch (_) {} box.dataset.sig = ""; renderNotice(false); } }, svgIcon(["M6 6l12 12M18 6L6 18"])));
+    }));
   }
-  async function postNotice(text, level, days) {
+  async function postNotice(slot, text, level, days) {
     const now = Date.now();
-    await fb.F.setDoc(fb.F.doc(fb.fs, "admin", "notice"), { text: text.slice(0, NOTICE_MAX), level: level === "warn" ? "warn" : "info", at: now, by: state.me, until: days ? now + days * 86400000 : 0 });
+    await fb.F.setDoc(fb.F.doc(fb.fs, "admin", NOTICE_DOC[slot]), { text: text.slice(0, NOTICE_MAX), level: NOTICE_KIND[level] ? level : "info", at: now, by: state.me, until: days ? now + days * 86400000 : 0 });
   }
-  async function clearNotice() { await fb.F.setDoc(fb.F.doc(fb.fs, "admin", "notice"), { text: "", level: "info", at: Date.now(), by: state.me, until: 0 }); }
+  async function clearNotice(slot) { await fb.F.setDoc(fb.F.doc(fb.fs, "admin", NOTICE_DOC[slot]), { text: "", level: "info", at: Date.now(), by: state.me, until: 0 }); }
 
   function renderAdmin() {
     const box = $("admin"), tab = state.adminTab || "sum";
@@ -2810,7 +2821,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const allR = allReports(), reps = allR.filter(x => x.type !== "bug"), bugs = allR.filter(x => x.type === "bug");
     const open = reps.filter(x => !state.admin.resolved[x.id]), openBugs = bugs.filter(x => !state.admin.resolved[x.id]);
     const users = userRows(), rides = rideRows();
-    const T = [["sum", "요약"], ["notice", noticeLive(state.notice) ? "공지 ●" : "공지"], ["stats", "이용 통계"], ["rep", `신고 ${open.length}`], ["bug", `버그 ${openBugs.length}`], ["users", `사용자 ${users.length}`], ["rides", `이용내역 ${rides.length}`], ["surv", "설문"], ["data", "데이터"], ...(state.isOwner ? [["roles", "관리자"]] : [])];
+    const T = [["sum", "요약"], ["notice", NOTICE_SLOTS.some(sl => noticeLive(state.notices[sl])) ? "공지 ●" : "공지"], ["stats", "이용 통계"], ["rep", `신고 ${open.length}`], ["bug", `버그 ${openBugs.length}`], ["users", `사용자 ${users.length}`], ["rides", `이용내역 ${rides.length}`], ["surv", "설문"], ["data", "데이터"], ...(state.isOwner ? [["roles", "관리자"]] : [])];
     const tabs = h("div", { class: "atabs", role: "tablist" }, T.map(([k, t]) => h("button", { type: "button", role: "tab", "aria-selected": String(tab === k), onclick: () => { state.adminTab = k; render(); }, text: t })));
     const nm = id => (state.profiles[id] && state.profiles[id].name) || "(탈퇴/이름 없음)";
     const banBtn = id => id ? (adminBanned(id)
@@ -2848,31 +2859,32 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         state.admins.length ? null : h("p", { class: "fineprint", text: "다른 관리자가 없어요." }),
         h("div", { class: "rrow" }, inp, h("button", { type: "button", class: "abtn", onclick: add, text: "추가" })));
     } else if (tab === "notice") {
-      const n = state.notice, live = noticeLive(n);
-      const ta = keepEl("notice-text", () => h("textarea", { class: "input", maxlength: String(NOTICE_MAX), rows: "4", "data-keep": "1", "aria-label": "공지 내용", placeholder: "예) 12/5(목) 밤 10시~11시 점검이 있어요. 그동안 방 만들기가 안 될 수 있어요." }));
-      const lv = keepEl("notice-level", () => { const sel = h("select", { class: "input", "aria-label": "공지 종류" }); sel.append(new Option("일반 (파란색)", "info"), new Option("중요 (빨간색)", "warn")); return sel; });
-      const du = keepEl("notice-dur", () => { const sel = h("select", { class: "input", "aria-label": "공지 기간" }); sel.append(new Option("내릴 때까지", "0"), new Option("1일 뒤 내림", "1"), new Option("3일 뒤 내림", "3"), new Option("7일 뒤 내림", "7")); return sel; });
-      const post = () => {
-        const v = ta.value.trim();
-        if (v.length < 2) return toast("공지 내용을 적어 주세요.");
-        return adminAct(async () => { await postNotice(v, lv.value, Number(du.value) || 0); ta.value = ""; }, "공지를 올렸어요. 모든 사람의 첫 화면 맨 위에 떠요.")();
-      };
-      const who = n && n.by ? ((state.profiles[n.by] && state.profiles[n.by].name) || "관리자") : "";
-      body = h("div", { class: "anotice", style: "display:flex;flex-direction:column;gap:12px" },
-        h("div", { class: "acard" },
-          h("b", { text: "지금 떠 있는 공지" }),
+      const slotCard = slot => {
+        const n = state.notices[slot], live = noticeLive(n);
+        const ta = keepEl("notice-text-" + slot, () => h("textarea", { class: "input", maxlength: String(NOTICE_MAX), rows: "3", "data-keep": "1", "aria-label": `공지 ${slot} 내용`,
+          placeholder: slot === 1 ? "예) 12/5(목) 밤 10시~11시 점검이 있어요." : "예) 업데이트: 이제 방장이 방 내용을 고칠 수 있어요!" }));
+        const lv = keepEl("notice-level-" + slot, () => { const sel = h("select", { class: "input", "aria-label": `공지 ${slot} 종류` }); sel.append(new Option("공지 (파란색)", "info"), new Option("중요 (빨간색)", "warn"), new Option("업데이트 (초록색)", "update")); if (slot === 2) sel.value = "update"; return sel; });
+        const du = keepEl("notice-dur-" + slot, () => { const sel = h("select", { class: "input", "aria-label": `공지 ${slot} 기간` }); sel.append(new Option("내릴 때까지", "0"), new Option("1일 뒤 내림", "1"), new Option("3일 뒤 내림", "3"), new Option("7일 뒤 내림", "7")); return sel; });
+        const post = () => {
+          const v = ta.value.trim();
+          if (v.length < 2) return toast("공지 내용을 적어 주세요.");
+          return adminAct(async () => { await postNotice(slot, v, lv.value, Number(du.value) || 0); ta.value = ""; }, `공지 ${slot}을 올렸어요. 모든 사람의 첫 화면 맨 위에 떠요.`)();
+        };
+        const who = n && n.by ? ((state.profiles[n.by] && state.profiles[n.by].name) || "관리자") : "";
+        const kind = live && NOTICE_KIND[n.level] ? n.level : "info";
+        return h("div", { class: "acard" },
+          h("b", { text: `공지 ${slot}` + (live ? " · 떠 있음" : "") }),
           live ? [
-            h("div", { class: "notice" + (n.level === "warn" ? " warn" : ""), style: "box-shadow:none" },
-              h("div", { class: "notice-t" }, h("b", { text: n.level === "warn" ? "중요 공지" : "공지" }), h("p", { text: n.text }))),
+            h("div", { class: "notice", style: "box-shadow:none" }, h("div", { class: `nitem ${kind} open` }, h("div", { class: "nmain", style: "cursor:default" }, h("span", { class: "ntag", text: NOTICE_KIND[kind] }), h("span", { class: "nbody" }, h("span", { class: "ntext", text: n.text }))))),
             h("p", { class: "npre", text: `${fmtDT(n.at)} · ${who}가 올림 · ${n.until ? fmtDT(n.until) + "에 자동으로 내려가요" : "내릴 때까지 계속 떠요"}` }),
-            h("div", null, h("button", { type: "button", class: "abtn red", onclick: adminAct(clearNotice, "공지를 내렸어요."), text: "공지 내리기" }))
-          ] : h("p", { class: "npre", text: n && n.text && n.until && Date.now() >= n.until ? "기간이 끝나서 내려갔어요." : "떠 있는 공지가 없어요." })),
-        h("div", { class: "acard" },
-          h("b", { text: live ? "새 공지로 바꾸기" : "새 공지 올리기" }),
-          ta,
-          h("div", { class: "nrow" }, lv, du),
-          h("div", null, h("button", { type: "button", class: "abtn", onclick: post, text: live ? "이 공지로 바꾸기" : "공지 올리기" })),
-          h("p", { class: "fineprint", style: "text-align:left;margin:0", text: `로그인한 모든 사람의 첫 화면 맨 위에 떠요(${NOTICE_MAX}자까지). 사람마다 ✕로 닫을 수 있고, 새 공지를 올리면 다시 떠요. 점검·서비스 중단·규칙 변경처럼 꼭 알려야 할 때만 써 주세요.` })));
+            h("div", null, h("button", { type: "button", class: "abtn red", onclick: adminAct(() => clearNotice(slot), `공지 ${slot}을 내렸어요.`), text: "내리기" }))
+          ] : h("p", { class: "npre", text: n && n.text && n.until && Date.now() >= n.until ? "기간이 끝나서 내려갔어요." : "비어 있어요." }),
+          ta, h("div", { class: "nrow" }, lv, du),
+          h("div", null, h("button", { type: "button", class: "abtn", onclick: post, text: live ? "이 내용으로 바꾸기" : "올리기" })));
+      };
+      body = h("div", { class: "anotice", style: "display:flex;flex-direction:column;gap:12px" },
+        slotCard(1), slotCard(2),
+        h("p", { class: "fineprint", style: "text-align:left;margin:0", text: `로그인한 모든 사람의 첫 화면 맨 위에 한 줄씩 떠요(누르면 펼쳐짐, ${NOTICE_MAX}자까지). 공지 1·2는 따로 올리고 내릴 수 있고, 사람마다 ✕로 닫을 수 있어요. 새로 올리면 다시 떠요. 예: 공지 1은 안내·점검, 공지 2는 업데이트 소식.` }));
     } else if (tab === "stats") {
       body = h("section", { class: "stats", "aria-label": "이용 통계" }); renderStats(body);
     } else if (tab === "rep") {
@@ -3422,7 +3434,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         render();
       }, () => {}));
       // 관리자 공지 (admin/notice): 로그인한 모두가 읽고, 관리자가 올리고 내린다.
-      unsubs.push(F.onSnapshot(F.doc(fb.fs, "admin", "notice"), d => { state.notice = d.exists() ? d.data() : null; render(); }, () => {}));
+      for (const slot of NOTICE_SLOTS) unsubs.push(F.onSnapshot(F.doc(fb.fs, "admin", NOTICE_DOC[slot]), d => { state.notices = { ...state.notices, [slot]: d.exists() ? d.data() : null }; render(); }, () => {}));
       // Admin-only data (emails, reports) follows the live admin status.
       let adminUnsubs = [];
       const setAdminSubs = on => {
