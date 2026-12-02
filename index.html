@@ -1828,7 +1828,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const members = state.mode === "live" ? Object.values(state.profiles).filter(p => isObj(p) && p.agreed).length : 0;
       box.hidden = members < USERS_SHOW;
       if (!box.hidden) {
-        const trips = rides.filter(r => Date.now() > r.departAt + 30 * MIN && (() => { const { riders } = people(r), v = verdict(r); return riders.filter(x => NOSHOW_BY_REPORT ? v[x] === "present" : v[x] !== "noshow").length >= 2; })()).length;
+        const trips = rides.filter(r => Date.now() > r.departAt + 30 * MIN && (() => { const { riders } = people(r), v = verdict(r); return riders.filter(x => v[x] !== "noshow").length >= 2; })()).length;   // 관리자 이용내역과 같은 기준: 도착 체크 깜빡해도(미확인) 탄 걸로
         setKids($("s-users-t"), "함께하는 사람 ", h("b", { text: `${members}명` }), ...(trips ? [" · 지금까지 ", h("b", { text: `${trips}번` }), " 같이 탔어요"] : []));
       }
     }
