@@ -164,6 +164,9 @@ button { cursor: pointer; }
 .anotice .npre { font-size: 12.5px; color: var(--muted); margin: 0; }
 .qs { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border: 1.5px solid var(--accent); }
 .qs-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sheet.locked .field.lk { opacity: .45; pointer-events: none; }
+.editnote { margin: 0 0 4px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); font-size: 13px; line-height: 1.5; }
+.edited { margin: 0; font-size: 12px; color: var(--muted); }
 .qform { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13.5px; font-weight: 700; text-decoration: none; }
 .qs-t b { font-size: 14.5px; } .qs-t span { font-size: 12.5px; color: var(--muted); }
 .qsurvey { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px dashed var(--line); padding-top: 10px; }
@@ -770,7 +773,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       <button class="x" type="button" id="close" aria-label="닫기">✕</button>
     </div>
 
-    <div class="field">
+    <p class="editnote" id="edit-note" hidden></p>
+    <div class="field lk">
       <span class="lab">어디서 어디로</span>
       <div class="places">
         <div class="pstack">
@@ -785,12 +789,12 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       </div>
     </div>
 
-    <div class="field">
+    <div class="field lk">
       <span class="lab" id="cal-label">출발 날짜</span>
       <div class="cal" id="cal" role="group" aria-labelledby="cal-label"></div>
     </div>
     <div>
-      <div class="field">
+      <div class="field lk">
         <span class="lab" id="tw-label">출발 시각 <small>(위아래로 밀어서 고르기)</small></span>
         <input type="hidden" id="f-time">
         <div class="tw" id="tw" role="group" aria-labelledby="tw-label">
@@ -803,7 +807,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       </div>
     </div>
 
-    <div class="field">
+    <div class="field lk">
       <span class="lab">최대 인원 (나 포함)</span>
       <div class="seg" role="radiogroup" aria-label="최대 인원">
         <label><input type="radio" name="seats" value="2" id="f-seats-2"><span>2명</span></label>
@@ -828,7 +832,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       <div class="howto"><b>링크 만드는 법</b> · 카카오톡 채팅 탭 → 새 채팅 → 오픈채팅 → 그룹 채팅방 만들기 → 만든 방 메뉴에서 공유 → 링크 복사. 같이 타기를 누른 사람에게만 들어가기 버튼이 보여요.</div>
     </div>
 
-    <div class="field">
+    <div class="field lk">
       <label for="f-fare">예상 택시비 (원)</label>
       <input class="input num" id="f-fare" type="number" inputmode="numeric" min="1000" max="200000" step="100">
     </div>
@@ -1472,6 +1476,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
     const meet = r.meet ? h("div", { class: "meet" }, PIN(), h("span", { text: "만나는 곳 · " + r.meet })) : null;
     const note = typeof r.note === "string" && r.note.trim() ? h("p", { class: "hostnote" }, h("b", { text: "방장 한마디" }), r.note.trim().slice(0, 60)) : null;
+    const edited = Number(r.editedAt) > 0 && Date.now() < r.departAt + HOUR ? h("p", { class: "edited", text: `방장이 ${shortDay(r.editedAt)} ${hhmm(r.editedAt)}에 방 정보를 고쳤어요` }) : null;
 
 
     // Every seat shows its rider's 탑승 온도; tap a seat for name, rides and no-shows.
@@ -1628,6 +1633,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         if (!inCheckinWindow(r)) rule = h("p", { class: "rule", text: `출발 20분 전(${hhmm(r.departAt - CHECKIN_FROM)})부터 '도착했어요' 버튼이 생겨요. 방장도 눌러야 탑승으로 인정되고 온도가 올라가요.` });
       }
       const locked = Date.now() >= r.departAt - LOCK_BEFORE;
+      if (!started && !locked) actions.append(h("button", { class: "btn ghost", type: "button", disabled: busy || !canAct, onclick: () => openEdit(r), text: "방 수정" }));
       if (n <= 1 || !locked) actions.append(h("button", { class: "btn danger", type: "button", disabled: busy || !canAct, onclick: () => { state.confirmDel = r.key; render(); }, text: "삭제" }));
       else if (!started) rule = h("p", { class: "rule", text: "출발 10분 전이라 방을 지울 수 없어요." });
       else if (past) rule = h("p", { class: "rule", text: "같이 탄 기록은 탑승 온도에 쓰여서 지울 수 없어요." });
@@ -1650,7 +1656,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     }
 
     return h("article", { class: "ride" + (rider ? " mine" : "") + (past && !needsMe(r) ? " past" : "") + (state.flash === r.key ? " flash" : ""), "data-key": r.key },
-      top, route, stepper, meter, note, meet, (!started || rider) ? mapThumb(r) : null, ppl, panel, chatRow, actions.childElementCount ? actions : null, rule, surveyRow,
+      top, route, stepper, meter, note, meet, edited, (!started || rider) ? mapThumb(r) : null, ppl, panel, chatRow, actions.childElementCount ? actions : null, rule, surveyRow,
       r.example ? null : cardFoot(r, isHost));
   }
 
@@ -2392,10 +2398,47 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     });
   }
 
+  // 방 수정: 방장만, 출발 10분 전까지. 참여자(대기 포함)가 있으면 만날 곳·한마디·오픈채팅만 바꿀 수 있음.
+  let editing = null;   // { key, rid, locked }
+  function setSheetMode(edit, locked) {
+    $("sheet-title").textContent = edit ? "방 수정" : "동승 방 만들기";
+    $("submit").textContent = edit ? "수정하기" : "방 만들기";
+    $("form").classList.toggle("locked", !!locked);
+    document.querySelectorAll("#form .field.lk input, #form .field.lk select, #form .field.lk button").forEach(x => { if (locked) x.setAttribute("tabindex", "-1"); else x.removeAttribute("tabindex"); });
+    $("edit-note").hidden = !edit;
+    $("edit-note").textContent = !edit ? "" : locked
+      ? "같이 탈 사람이 있어서 만나는 곳·방장 한마디·오픈채팅 링크만 바꿀 수 있어요. 시간이나 장소를 바꾸려면 오픈채팅으로 먼저 이야기해 주세요."
+      : "아직 같이 탈 사람이 없어서 전부 바꿀 수 있어요.";
+  }
+  function openEdit(r) {
+    if (!r || r.host !== state.me) return;
+    if (Date.now() >= r.departAt - LOCK_BEFORE) return toast("출발 10분 전부터는 방을 고칠 수 없어요.");
+    const { riders, waiting } = people(r);
+    const locked = riders.length > 1 || waiting.length > 0;
+    editing = { key: r.key, rid: r.rid, locked };
+    fareTouched = true; mapPick.from = null; mapPick.to = null;
+    ["from", "to"].forEach(w => {
+      const key = r[w + "Key"], name = r[w], pos = r[w + "Pos"], legacy = key && !PLACES.some(p => p.key === key) ? placeBy(key) : null;
+      $("f-" + w + "-custom").value = "";
+      if (key && PLACES.some(p => p.key === key)) fillSelect($("f-" + w), key);
+      else if (isObj(pos) || (legacy && legacy.lat)) { mapPick[w] = { name, addr: r[w + "Addr"] || "", lat: isObj(pos) ? pos.lat : legacy.lat, lon: isObj(pos) ? pos.lon : legacy.lon }; fillSelect($("f-" + w), "map"); }
+      else { fillSelect($("f-" + w), "custom"); $("f-" + w + "-custom").value = name || ""; }
+    });
+    hideSugg("from"); hideSugg("to");
+    const startTime = hhmm(r.departAt);
+    cal.picked = startOfDay(r.departAt); cal.month = new Date(cal.picked.getFullYear(), cal.picked.getMonth(), 1); renderCal();
+    const seat = $("f-seats-" + r.seats); if (seat) seat.checked = true;
+    $("f-meet").value = r.meet || ""; $("f-note").value = r.note || ""; $("f-chat").value = r.chat || ""; $("f-fare").value = r.fare || ""; $("f-err").textContent = "";
+    $("f-time").value = startTime;
+    setSheetMode(true, locked);
+    updatePreview(); $("scrim").hidden = false;
+    requestAnimationFrame(() => twSet(startTime));
+  }
   function openSheet() {
     if (state.backend === "firebase" && !state.signedIn) { if (IN_APP) return toast("크롬이나 사파리로 열어서 로그인해 주세요."); return login(); }
     if (!state.canWrite) return;
     if (isBlocked()) return toast(blockMsg() + ".");
+    editing = null; setSheetMode(false, false);
     fareTouched = false; mapPick.from = null; mapPick.to = null;
     fillSelect($("f-from"), "semyung"); fillSelect($("f-to"), "custom");
     $("f-from-custom").value = ""; $("f-to-custom").value = ""; hideSugg("from"); hideSugg("to");
@@ -2412,6 +2455,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   function closeSheet() { $("scrim").hidden = true; $("fab").focus(); }
   async function submitRide(ev) {
     ev.preventDefault();
+    if (editing) return submitEdit();
     const err = $("f-err"), a = pickedPlace("from"), b = pickedPlace("to");
     if (!a.name || !b.name) { err.textContent = "출발지와 도착지를 정해 주세요."; return; }
     if (a.key === b.key && a.name === b.name) { err.textContent = "출발지와 도착지가 같아요."; return; }
@@ -2440,6 +2484,50 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       await writeMine("rides", doc);
       closeSheet(); state.filter = "all"; render();
       toast("방을 열었어요. 같이 탈 사람이 들어오면 자리가 채워져요.");
+    } catch (e) { err.textContent = failMsg(e); render(); }
+    finally { $("submit").disabled = false; }
+  }
+
+  async function submitEdit() {
+    const err = $("f-err"), ed = editing;
+    const r = allRides().find(x => x.key === ed.key);
+    if (!r || r.host !== state.me) { err.textContent = "방을 찾을 수 없어요. 이미 지워졌을 수 있어요."; return; }
+    if (Date.now() >= r.departAt - LOCK_BEFORE) { err.textContent = "출발 10분 전부터는 방을 고칠 수 없어요."; return; }
+    const { riders, waiting } = people(r);
+    const lockedNow = riders.length > 1 || waiting.length > 0;
+    if (lockedNow && !ed.locked) { ed.locked = true; setSheetMode(true, true); err.textContent = "그사이 같이 탈 사람이 들어왔어요. 시간·장소·인원·택시비는 그대로 두고 나머지만 바꿀 수 있어요."; return; }
+    const chat = pickChat($("f-chat").value) || $("f-chat").value.trim();
+    if (!chat) { err.textContent = "오픈채팅 링크를 넣어 주세요."; $("f-chat").focus(); return; }
+    if (!validChat(chat)) { err.textContent = "오픈채팅 링크는 https://open.kakao.com/o/ 로 시작하는 주소만 넣을 수 있어요."; $("f-chat").focus(); return; }
+    const patch = { meet: $("f-meet").value.trim().slice(0, 40), note: $("f-note").value.trim().slice(0, 60), chat };
+    if (!ed.locked) {
+      const a = pickedPlace("from"), b = pickedPlace("to");
+      if (!a.name || !b.name) { err.textContent = "출발지와 도착지를 정해 주세요."; return; }
+      if (a.key === b.key && a.name === b.name) { err.textContent = "출발지와 도착지가 같아요."; return; }
+      const tv = $("f-time").value;
+      if (!/^\d{2}:\d{2}$/.test(tv)) { err.textContent = "출발 시각을 골라 주세요."; return; }
+      const [hh, mm] = tv.split(":").map(Number);
+      const base = new Date(cal.picked); base.setHours(hh, mm, 0, 0);
+      const departAt = base.getTime();
+      if (departAt !== r.departAt && departAt < Date.now() + 5 * MIN) { err.textContent = "지금부터 5분 뒤 이후로 골라 주세요."; return; }
+      const fare = Math.round(Number($("f-fare").value) || 0);
+      if (fare < 1000 || fare > 200000) { err.textContent = "예상 택시비를 1,000원 이상으로 적어 주세요."; return; }
+      Object.assign(patch, { fromKey: a.key, toKey: b.key, from: a.name.slice(0, 30), to: b.name.slice(0, 30), departAt, fare,
+        seats: Number(document.querySelector('input[name="seats"]:checked').value), km: distKm(a.place, b.place) || null,
+        fromAddr: a.addr ? String(a.addr).slice(0, 60) : null, toAddr: b.addr ? String(b.addr).slice(0, 60) : null,
+        fromPos: a.place ? { lat: r5(a.place.lat), lon: r5(a.place.lon) } : null, toPos: b.place ? { lat: r5(b.place.lat), lon: r5(b.place.lon) } : null });
+    }
+    err.textContent = ""; $("submit").disabled = true;
+    try {
+      const doc = myDoc("rides"); const list = isObj(doc.list) ? doc.list : {};
+      if (!isObj(list[ed.rid])) { err.textContent = "방을 찾을 수 없어요."; return; }
+      const before = list[ed.rid];
+      const changed = Object.keys(patch).some(k => JSON.stringify(before[k] ?? null) !== JSON.stringify(patch[k] ?? null));
+      if (!changed) { closeSheet(); editing = null; return toast("바뀐 내용이 없어요."); }
+      list[ed.rid] = { ...before, ...patch, editedAt: Date.now() }; doc.list = list;
+      await writeMine("rides", doc);
+      closeSheet(); editing = null; render();
+      toast(lockedNow ? "고쳤어요. 같이 탈 사람에게도 바뀐 내용이 바로 보여요." : "방을 고쳤어요.");
     } catch (e) { err.textContent = failMsg(e); render(); }
     finally { $("submit").disabled = false; }
   }
