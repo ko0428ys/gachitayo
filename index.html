@@ -182,6 +182,9 @@ button { cursor: pointer; }
 .qbtns { display: flex; gap: 6px; align-items: center; }
 .qbtns button { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .qbtns .qx { padding: 7px 10px; color: var(--muted); }
+.qbtns button.qform { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+.qs-t .qs-m { margin-top: 4px; font-size: 13px; color: var(--ink); line-height: 1.45; word-break: keep-all; }
+.qs.fail { border-color: var(--line); }
 .settle { border: 1.5px dashed var(--accent); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
 .settle h3 { margin: 0; font-size: 14.5px; }
 .settle-done { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ok) 10%, transparent); font-size: 13px; font-weight: 600; color: var(--ok); }
@@ -1703,8 +1706,32 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const formOff = () => { try { return localStorage.getItem(FORM_OFF) === "1"; } catch (_) { return false; } };
   const setFormOff = () => { try { localStorage.setItem(FORM_OFF, "1"); } catch (_) {} };
   const rodeOnce = id => allRides().some(r => { const { riders } = people(r); return riders.includes(id) && riders.length >= 2 && Date.now() > r.departAt + 30 * MIN && verdict(r)[id] !== "noshow" && verdict(r)[id] !== "dispute"; });
+  // 매칭 실패: 내가 만든 방이 아무도 없이 출발 시각을 넘겼을 때(24시간 안) 한 번 고맙다는 안내. 닫으면 그 방은 다시 안 뜸.
+  const FAIL_OFF = "gachitayo-fail-off";
+  const failOff = () => { try { const v = JSON.parse(localStorage.getItem(FAIL_OFF) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+  const setFailOff = key => { try { localStorage.setItem(FAIL_OFF, JSON.stringify([...failOff(), key].slice(-30))); } catch (_) {} };
+  function failedRide() {
+    if (state.mode !== "live" || !state.me) return null;
+    const now = Date.now(), off = failOff();
+    return allRides().filter(r => r.host === state.me && !r.hiddenByAdmin && now >= r.departAt && now <= r.departAt + DAY && !off.includes(r.key) && people(r).riders.length < 2)
+      .sort((a, b) => b.departAt - a.departAt)[0] || null;
+  }
   function renderQuickSurvey(sorted) {
     const box = $("qs"); if (!box) return;
+    const fr = failedRide();
+    box.classList.toggle("fail", !!fr);
+    if (fr) {
+      box.hidden = false;
+      const again = state.canWrite && !isBlocked();
+      setKids(box,
+        h("div", { class: "qs-t" }, h("b", { text: "아쉽게도 매칭에 실패했어요" }),
+          h("span", { text: `${shortDay(fr.departAt)} ${hhmm(fr.departAt)} · ${fr.from} → ${fr.to}` }),
+          h("span", { class: "qs-m", text: "끝까지 기다려 주셔서 감사해요. 방이 더 잘 차도록 노력하겠습니다." })),
+        h("div", { class: "qbtns" },
+          again ? h("button", { type: "button", class: "qform", onclick: () => { setFailOff(fr.key); openSheet(); render(); }, text: "다시 방 만들기" }) : null,
+          h("button", { type: "button", class: "qx", "aria-label": "매칭 실패 안내 닫기", onclick: () => { setFailOff(fr.key); render(); }, text: "×" })));
+      return;
+    }
     const r = [...sorted].reverse().find(x => needsSurvey(x) && !needsMe(x));
     if (!r) {
       if (state.mode === "live" && state.me && !formOff() && rodeOnce(state.me)) {
