@@ -185,6 +185,7 @@ button { cursor: pointer; }
 .qbtns button.qform { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
 .qs-t .qs-m { margin-top: 4px; font-size: 13px; color: var(--ink); line-height: 1.45; word-break: keep-all; }
 .qs.fail { border-color: var(--line); }
+.asub { font-size: 14.5px; margin-top: 4px; }
 .settle { border: 1.5px dashed var(--accent); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
 .settle h3 { margin: 0; font-size: 14.5px; }
 .settle-done { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ok) 10%, transparent); font-size: 13px; font-weight: 600; color: var(--ok); }
@@ -2809,6 +2810,18 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         temp: tp.temp, rides: st.rides, hosted: st.hosted, noshow: tp.noshow, banned: adminBanned(id), last: p.at || 0 };
     }).sort((a, b) => (b.agreed || b.last) - (a.agreed || a.last));
   }
+  // 매칭 통계: 출발한 방(숨김 제외) 중 노쇼 아닌 사람 2명 이상 = 성공. 운영진(주인·관리자 이메일) 방은 따로.
+  function matchStats(users) {
+    const staffIds = new Set(users.filter(u => { const e = String(u.email || "").toLowerCase(); return e && (e === OWNER_EMAIL || state.admins.includes(e)); }).map(u => u.id));
+    const now = Date.now(), gen = { n: 0, ok: 0 }, all = { n: 0, ok: 0 };
+    for (const r of allRides()) {
+      if (r.hiddenByAdmin || now < r.departAt) continue;
+      const v = verdict(r), ok = people(r).riders.filter(x => v[x] !== "noshow").length >= 2;
+      all.n++; if (ok) all.ok++;
+      if (!staffIds.has(r.host)) { gen.n++; if (ok) gen.ok++; }
+    }
+    return { gen, all, staff: staffIds.size, staffKnown: staffIds.size > 0 };
+  }
   function rideRows() {
     return allRides().sort((a, b) => b.departAt - a.departAt).map(r => {
       const { riders, seats } = people(r), v = verdict(r);
@@ -2912,7 +2925,15 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const t = [["가입자", users.length], ["개인정보 동의", users.filter(u => u.agreed).length], ["세명대 인증", users.filter(u => u.school).length], ["정지된 사람", users.filter(u => u.banned).length],
         ["만든 방", rides.length], ["모집 중", rides.filter(x => x.status === "모집 중").length], ["탑승 완료", done], ["노쇼 있었던 방", rides.filter(x => x.status === "노쇼 있음").length],
         ["처리 안 한 신고", open.length], ["처리 안 한 버그", openBugs.length], ["아낀 택시비 합", won(saved) + "원"]];
-      body = h("div", { class: "atiles" }, t.map(([k, v]) => h("div", null, h("span", { text: k }), h("b", { text: String(v) }))));
+      const tiles = arr => h("div", { class: "atiles" }, arr.map(([k, v]) => h("div", null, h("span", { text: k }), h("b", { text: String(v) }))));
+      const m = matchStats(users), pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "-";
+      body = h("div", { style: "display:flex;flex-direction:column;gap:12px" }, tiles(t),
+        h("b", { class: "asub", text: m.staffKnown ? "매칭 (운영진이 만든 방 빼고)" : "매칭 (모든 방)" }),
+        tiles([["출발한 방", m.gen.n], ["매칭 성공", m.gen.ok], ["매칭 실패", m.gen.n - m.gen.ok], ["매칭률", pct(m.gen.ok, m.gen.n)]]),
+        h("p", { class: "fineprint", style: "text-align:left;margin:0", text: (m.staffKnown
+          ? `운영진 ${m.staff}명(주인·관리자 계정)이 만든 방은 뺐어요. 포함하면 출발한 방 ${m.all.n}개 · 성공 ${m.all.ok}개 · ${pct(m.all.ok, m.all.n)}. `
+          : "운영진 방을 빼는 건 주인 계정에서만 돼요(이메일이 필요해서). ")
+          + "출발 시각이 지난 방만 세요(숨긴 방 제외). 성공 = 노쇼 아닌 사람이 2명 이상. 방장이 지운 방은 기록이 없어 빠져요 → '최소' 숫자예요." }));
     } else if (tab === "roles" && state.isOwner) {
       const save = list => fb.F.setDoc(fb.F.doc(fb.fs, "admin", "roles"), { emails: list });
       const inp = keepEl("role-add", () => h("input", { class: "input", type: "email", placeholder: "추가할 구글 이메일", "aria-label": "추가할 관리자 이메일", "data-keep": "1" }));
