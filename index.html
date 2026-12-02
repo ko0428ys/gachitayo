@@ -1702,7 +1702,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const FORM_URL = "https://forms.gle/JCxNYVzDmvjByJDKA", FORM_OFF = "gachitayo-form-off";
   const formOff = () => { try { return localStorage.getItem(FORM_OFF) === "1"; } catch (_) { return false; } };
   const setFormOff = () => { try { localStorage.setItem(FORM_OFF, "1"); } catch (_) {} };
-  const rodeOnce = id => allRides().some(r => { const { riders } = people(r); return riders.includes(id) && riders.length >= 2 && Date.now() > r.departAt + 30 * MIN && (NOSHOW_BY_REPORT ? verdict(r)[id] === "present" : verdict(r)[id] !== "noshow"); });
+  const rodeOnce = id => allRides().some(r => { const { riders } = people(r); return riders.includes(id) && riders.length >= 2 && Date.now() > r.departAt + 30 * MIN && verdict(r)[id] !== "noshow" && verdict(r)[id] !== "dispute"; });
   function renderQuickSurvey(sorted) {
     const box = $("qs"); if (!box) return;
     const r = [...sorted].reverse().find(x => needsSurvey(x) && !needsMe(x));
