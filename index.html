@@ -560,6 +560,12 @@ details.past-box .list { margin-top: 8px; }
 .rlog-p.warn { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .rlog-p.none { color: var(--muted); text-decoration: line-through; }
 .rlog .rlog-h .abtn { margin: 0; padding: 4px 10px; font-size: 12px; background: none; color: var(--muted); border: 1px solid var(--line); box-shadow: none; }
+.rlog .rlog-h .abtn.del { color: var(--led); border-color: color-mix(in srgb, var(--led) 45%, var(--line)); }
+.abtn.armed, .rlog .rlog-h .abtn.armed { background: var(--led); color: #fff; border-color: var(--led); }
+.rgone { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.rgone-r { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.rgone-r span { flex: 1; min-width: 0; }
+.rgone-r .abtn { margin: 0; flex: none; }
 .abtn { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 8px; padding: 5px 9px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; margin: 0 4px 4px 0; }
 .abtn.red { color: #fff; background: var(--led); border-color: var(--led); }
 .rcard { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
@@ -1146,13 +1152,16 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const roundTo10 = ts => Math.ceil(ts / 600000) * 600000;
 
   // ---------- Derived model ----------
-  function allRides() {
+  // 관리자 '방 삭제' = admin/state.removed[rideKey] (남의 rides 문서는 규칙상 못 고쳐서 표시로 지움). 모든 화면·기록·온도·통계에서 빠짐.
+  const removedAt = key => isObj(state.admin.removed) && state.admin.removed[key];
+  function allRides(withRemoved) {
     const out = [];
     for (const [host, doc] of Object.entries(state.data.rides)) {
       if (!isObj(doc) || !isObj(doc.list)) continue;
       for (const [rid, r] of Object.entries(doc.list)) {
         if (!isObj(r) || typeof r.departAt !== "number") continue;
         const key = host + "~" + rid;
+        if (!withRemoved && removedAt(key)) continue;   // deleted by the operator
         if (!state.isAdmin && isObj(state.admin.hidden) && state.admin.hidden[key]) continue;   // hidden by the operator
         out.push({ ...r, rid, host, key, hiddenByAdmin: !!(isObj(state.admin.hidden) && state.admin.hidden[key]) });
       }
@@ -2918,6 +2927,11 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const hideBtn = key => key ? (state.admin.hidden[key]
       ? h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["hidden", key]), "방을 다시 보이게 했어요."), text: "숨김 해제" })
       : h("button", { type: "button", class: "abtn red", onclick: adminAct(() => adminSet(["hidden", key], Date.now()), "방을 숨겼어요."), text: "방 숨기기" })) : null;
+    // 방 삭제: 한 번 누르면 "정말 삭제?"로 바뀌고 4초 안에 한 번 더 눌러야 지움. 이용내역 탭 맨 아래 '삭제한 방'에서 되돌릴 수 있음.
+    const delBtn = key => key ? h("button", { type: "button", class: "abtn red del" + (state.delArm === key ? " armed" : ""), onclick: () => {
+      if (state.delArm !== key) { state.delArm = key; render(); setTimeout(() => { if (state.delArm === key) { state.delArm = null; render(); } }, 4000); return; }
+      state.delArm = null; adminAct(() => adminSet(["removed", key], Date.now()), "방을 삭제했어요. 이용내역 맨 아래에서 되돌릴 수 있어요.")();
+    }, text: state.delArm === key ? "정말 삭제?" : "방 삭제" }) : null;
     let body;
     if (tab === "sum") {
       const done = rides.filter(x => x.status === "완료" || x.status === "노쇼 있음").length;
@@ -3023,7 +3037,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           h("div", null, h("span", { class: "why", text: REPORT_REASONS[x.reason] || "기타" }), x.type === "objection" ? ` · ${nm(x.by)}님이 이의를 냄 · ${x.label || ""}` : ` · ${x.type === "ride" ? "방" : "사람"}: ${x.label || ""}`, x.user && x.type !== "objection" ? ` (대상 ${nm(x.user)})` : ""),
           x.text ? h("div", { class: "rtext", text: x.text }) : h("div", { class: "fineprint", text: "(내용 없음)" }),
           det, nsRow, penRow,
-          h("div", null, x.type === "objection" ? null : hideBtn(x.ride), x.type === "objection" ? null : banBtn(x.user),
+          h("div", null, x.type === "objection" ? null : hideBtn(x.ride), x.type === "objection" || !x.ride || removedAt(x.ride) ? null : delBtn(x.ride), x.type === "objection" ? null : banBtn(x.user),
             h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["resolved", x.id], resolved ? undefined : Date.now())), text: resolved ? "미처리로 되돌리기" : "처리 완료" })));
       })) : h("p", { class: "empty-s", text: "들어온 신고가 없어요." });
     } else if (tab === "bug") {
@@ -3063,13 +3077,18 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         const started = Date.now() >= r.departAt;
         const kicked = Object.entries(kickedOf(r));
         return h("div", { class: "rlog-c" + (r.hiddenByAdmin ? " dim" : "") },
-          h("div", { class: "rlog-h" }, h("b", { text: fmtDT(r.departAt) }), h("span", { class: "rlog-st " + (ST_CLS[status] || ""), text: status }), h("span", { class: "rlog-sp" }), hideBtn(r.key)),
+          h("div", { class: "rlog-h" }, h("b", { text: fmtDT(r.departAt) }), h("span", { class: "rlog-st " + (ST_CLS[status] || ""), text: status }), h("span", { class: "rlog-sp" }), hideBtn(r.key), delBtn(r.key)),
           h("div", { class: "rlog-route", text: `${r.from} → ${r.to}` }),
           h("div", { class: "rlog-meta", text: `방장 ${nm(r.host)} · ${riders.length}/${seats}명${r.fare ? " · " + won(r.fare) + "원" : ""}` }),
           riders.length || kicked.length ? h("div", { class: "rlog-ppl" },
             riders.map(x => { const res = !started ? "" : adminRes(v[x]); return h("span", { class: "rlog-p " + (v[x] === "noshow" ? "bad" : v[x] === "dispute" ? "warn" : ""), text: nm(x) + (x === r.host ? "(방장)" : "") + (res ? " · " + res : "") }); }),
             kicked.map(([id, k]) => h("span", { class: "rlog-p none", text: `${nm(id)} · 내보냄(${KICK_REASONS[k.reason] || "기타"})` }))) : null);
       })) : h("p", { class: "empty-s", text: "아직 만든 방이 없어요." });
+      const gone = allRides(true).filter(r => removedAt(r.key)).sort((a, b) => removedAt(b.key) - removedAt(a.key));
+      if (gone.length) body = h("div", null, body, h("div", { class: "rcard rgone" }, h("b", { text: `삭제한 방 ${gone.length}개` }),
+        h("p", { class: "fineprint", style: "text-align:left;margin:0", text: "사용자 화면·기록·온도·통계에서 모두 빠져 있어요. 잘못 지웠으면 되돌리기." }),
+        gone.map(r => h("div", { class: "rgone-r" }, h("span", { text: `${fmtDT(r.departAt)} · ${r.from} → ${r.to} · 방장 ${nm(r.host)}` }),
+          h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["removed", r.key]), "방을 되돌렸어요."), text: "되돌리기" })))));
     } else if (tab === "surv") {
       const list = [];
       for (const [uid, doc] of Object.entries(state.data.surveys)) if (isObj(doc) && isObj(doc.list))
@@ -3524,7 +3543,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       unsubs.push(F.onSnapshot(F.doc(fb.fs, "reports", u.uid), d => { const l = d.exists() ? d.data().list : null; state.myReports = isObj(l) ? l : {}; }, () => {}));
       unsubs.push(F.onSnapshot(F.doc(fb.fs, "admin", "state"), d => {
         const a = d.exists() ? d.data() : {};
-        state.admin = { bans: isObj(a.bans) ? a.bans : {}, hidden: isObj(a.hidden) ? a.hidden : {}, resolved: isObj(a.resolved) ? a.resolved : {}, penalty: isObj(a.penalty) ? a.penalty : {}, noshow: isObj(a.noshow) ? a.noshow : {} };
+        state.admin = { bans: isObj(a.bans) ? a.bans : {}, hidden: isObj(a.hidden) ? a.hidden : {}, resolved: isObj(a.resolved) ? a.resolved : {}, penalty: isObj(a.penalty) ? a.penalty : {}, noshow: isObj(a.noshow) ? a.noshow : {}, removed: isObj(a.removed) ? a.removed : {} };
         render();
       }, () => {}));
       // 관리자 공지 (admin/notice): 로그인한 모두가 읽고, 관리자가 올리고 내린다.
