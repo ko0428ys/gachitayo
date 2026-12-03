@@ -3254,17 +3254,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
   $("day-pick").addEventListener("change", e => { state.day = e.target.value || null; render(); });
 
-  // 방이 5개보다 많으면 목록 높이를 접힌 카드 5개만큼으로 맞추고, 나머지는 목록 안에서 밀어서 보게.
-  const LIST_SHOW = 5;
-  function fitList(n) {
-    const list = $("list"), hint = $("more-hint");
-    if (n <= LIST_SHOW || state.view !== "rides") { list.classList.remove("scrolly", "at-end"); list.style.maxHeight = ""; hint.hidden = true; return; }
-    list.classList.add("scrolly");
-    const cards = [...list.children].slice(0, LIST_SHOW);
-    const one = Math.min(...cards.map(c => c.offsetHeight).filter(Boolean)) || 80;   // folded card height
-    list.style.maxHeight = (one * LIST_SHOW + 12 * (LIST_SHOW - 1) + 10 + one * 0.45) + "px";   // 5 cards + a peek of the 6th
-    hint.hidden = false; hint.textContent = `목록 안에서 아래로 밀면 ${n - LIST_SHOW}개 더 있어요`;
-    list.classList.toggle("at-end", list.scrollTop + list.clientHeight >= list.scrollHeight - 4);
+  // 목록 안 스크롤(5개 + 밀어서 보기)은 2026-12-03에 뺌 → 방을 전부 펼쳐 두고 화면 전체를 밀어서 봄.
+  function fitList() {
+    const list = $("list"); list.classList.remove("scrolly", "at-end"); list.style.maxHeight = ""; $("more-hint").hidden = true;
   }
   $("list").addEventListener("scroll", () => {
     const l = $("list"); if (!l.classList.contains("scrolly")) return;
