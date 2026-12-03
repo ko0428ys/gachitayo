@@ -1894,8 +1894,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     renderDays(rides.filter(pass), dayKey);   // 날짜별 방 수도 위 필터(세명대에서 출발/로 가기)에 맞춰서
     const sorted = rides.sort((a, b) => a.departAt - b.departAt);
     const mineR = r => people(r).riders.includes(state.me);
-    // My ride stays on top (open) until the arrival-check window ends, so the meeting spot / 로드뷰 stays at hand.
-    const top = r => needsMe(r) || (mineR(r) && Date.now() >= r.departAt && inCheckinWindow(r) && !(VOTE_ALL && voteOf(r, state.me)));
+    // 내가 탄 방은 출발 뒤 10분만 맨 위에 펼친 채(택시 잡는 동안 만날 곳·오픈채팅). 도착 체크를 아직 안 했으면 needsMe로 체크 시간(+30분)까지 남음.
+    const STAY_AFTER = 10 * MIN;
+    const top = r => needsMe(r) || (mineR(r) && Date.now() >= r.departAt && Date.now() <= r.departAt + STAY_AFTER && !(VOTE_ALL && voteOf(r, state.me)));
     const urgent = sorted.filter(top);
     for (const r of urgent) openOnce(r.key);
     const now = sorted.filter(r => !top(r) && Date.now() < r.departAt && pass(r) && passDay(r));
