@@ -15,14 +15,14 @@ service cloud.firestore {
     }
     function isSchoolLogin() {
       return request.auth.token.email_verified == true
-        && request.auth.token.email.matches('.*@semyung[.]ac[.]kr$');
+        && request.auth.token.email.matches('.*[.]ac[.]kr$');
     }
     function banned() {
       return exists(/databases/$(database)/documents/admin/state)
         && request.auth.uid in get(/databases/$(database)/documents/admin/state).data.get('bans', {});
     }
 
-    // 이름·사진·세명대 인증·동의 시각: 로그인한 사람은 모두 읽고, 자기 것만 쓴다.
+    // 이름·사진·학교 인증·동의 시각: 로그인한 사람은 모두 읽고, 자기 것만 쓴다.
     match /profiles/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.auth.uid == uid

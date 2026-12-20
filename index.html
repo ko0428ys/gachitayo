@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1D4ED8"><link rel="manifest" id="manifest" href="manifest.webmanifest"><script>try{var t=localStorage.getItem("gachitayo-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script><script>if(/[?&]admin=1/.test(location.search)){document.getElementById("manifest").href="admin.webmanifest";document.querySelector("meta[name=theme-color]").content="#15171C";}</script><meta name="description" content="세명대생 택시 동승 예약. 같은 시간 같은 방향이면 택시 한 대로, 4명이면 1인 2,000원대."><meta property="og:type" content="website"><meta property="og:site_name" content="같이타요"><meta property="og:title" content="같이타요 · 세명대 택시 동승"><meta property="og:description" content="같은 시간 같은 방향이면 택시 한 대로. 방에 들어와서 같이 타요!"><meta property="og:image" content="https://ko0428ys.github.io/gachitayo/icon-512.png"><meta property="og:url" content="https://ko0428ys.github.io/gachitayo/"><meta name="twitter:card" content="summary"></head><body><title>같이타요 제천</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1D4ED8"><link rel="manifest" id="manifest" href="manifest.webmanifest"><script>try{var t=localStorage.getItem("gachitayo-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script><script>if(/[?&]admin=1/.test(location.search)){document.getElementById("manifest").href="admin.webmanifest";document.querySelector("meta[name=theme-color]").content="#15171C";}</script><meta name="description" content="대학생 택시 동승 예약. 같은 시간 같은 방향이면 택시 한 대로, 4명이 타면 택시비가 4분의 1."><meta property="og:type" content="website"><meta property="og:site_name" content="같이타요"><meta property="og:title" content="같이타요 · 대학생 택시 동승"><meta property="og:description" content="같은 시간 같은 방향이면 택시 한 대로. 방에 들어와서 같이 타요!"><meta property="og:image" content="https://ko0428ys.github.io/gachitayo/icon-512.png"><meta property="og:url" content="https://ko0428ys.github.io/gachitayo/"><meta name="twitter:card" content="summary"></head><body><title>같이타요</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#F2F3F5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -92,12 +92,10 @@ button { cursor: pointer; }
 .brand:active .mark { transform: scale(.94); }
 .mark { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(180deg, #2557E6, #14295E); display: grid; place-items: center; flex: none; }
 .mark svg { width: 26px; height: 26px; }
-.proto { display: inline-block; vertical-align: 4px; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: var(--ink); color: var(--bg); font-family: var(--f-body, inherit); font-size: 10.5px; font-weight: 700; letter-spacing: .02em; }
-.gate .proto-note { display: inline-block; margin: 14px 0 0; padding: 5px 11px; border: 1.5px solid var(--ink); border-radius: 999px; font-size: 12.5px; font-weight: 700; }
 .brand h1 { white-space: nowrap; }
 @media (max-width: 430px) { .mode #mode-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .mode { padding: 9px; } .brand p { font-size: 12px; } }
 .brand h1 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: -.01em; }
-@media (max-width: 350px) { .brand h1 { font-size: 23px; } .brand .proto { margin-left: 4px; padding: 2px 5px; font-size: 9.5px; } }
+@media (max-width: 350px) { .brand h1 { font-size: 23px; } }
 .brand p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
 .mode { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; color: var(--muted); white-space: nowrap; }
 .mode i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
@@ -679,7 +677,7 @@ details.past-box .list { margin-top: 8px; }
 .hostnote { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 14px; line-height: 1.45; border-left: 3px solid var(--accent); overflow-wrap: anywhere; }
 .hostnote b { font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px; }
 .tag.school, .sch { color: #fff; background: var(--blue); border-color: var(--blue); }
-/* 세명대 인증 마크 안내 (로그인 창·이용 안내) */
+/* 학교 인증 마크 안내 (로그인 창·이용 안내) */
 .schcall { display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--blue) 45%, transparent); background: color-mix(in srgb, var(--blue) 9%, var(--surface)); }
 .schcall > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .schcall b { font-size: 14px; color: var(--blue); }
@@ -720,8 +718,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         <svg viewBox="0 0 32 32" fill="none"><path d="M7 19.5l2.2-6.1A3 3 0 0 1 12 11.4h8a3 3 0 0 1 2.8 2l2.2 6.1" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/><rect x="5" y="19" width="22" height="6.5" rx="2.2" fill="#FFFFFF"/><circle cx="10" cy="22.3" r="1.5" fill="#F0B01E"/><circle cx="22" cy="22.3" r="1.5" fill="#F0B01E"/><rect x="12.5" y="6.5" width="7" height="3.4" rx="1" fill="#F0B01E"/></svg>
       </div>
       <div>
-        <h1>같이타요<span class="proto">프로토타입</span></h1>
-        <p>세명대 · 제천 택시 동승 예약</p>
+        <h1>같이타요</h1>
+        <p>대학생 택시 동승 예약</p>
       </div>
     </a>
     <span class="mode" id="mode"><i></i><span id="mode-text">불러오는 중</span></span>
@@ -744,8 +742,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <input type="date" id="day-pick" class="day-pick" tabindex="-1" aria-hidden="true">
   <nav class="filters" aria-label="방 걸러 보기">
     <button class="chip" data-f="all" aria-pressed="true">전체</button>
-    <button class="chip" data-f="from" aria-pressed="false">세명대에서 출발</button>
-    <button class="chip" data-f="to" aria-pressed="false">세명대로 가기</button>
+    <button class="chip" data-f="from" aria-pressed="false">학교에서 출발</button>
+    <button class="chip" data-f="to" aria-pressed="false">학교로 가기</button>
   </nav>
 
   <section class="qs" id="qs" aria-label="지난 탑승 한 줄 설문" hidden></section>
@@ -758,7 +756,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <section class="hist" id="history" aria-label="내 탑승 내역" hidden></section>
 
   <p class="fineprint">노쇼 방지: 출발 10분 전부터는 방을 나갈 수 없어요. 출발 20분 전부터 30분 후까지 만나는 곳에서 '도착했어요'를 누르면 탑승으로 인정되고, 누르지 않으면 '미확인'으로 남아요(온도 변화 없음). 같이 타기로 한 사람이 안 왔다면 출발 후 7일 안에 신고해 주세요. 운영자가 확인해서 노쇼로 처리하고, 노쇼가 2번 쌓이면 이용이 막혀요. 노쇼 처리가 틀렸다면 7일 안에 이의를 낼 수 있고, 운영자가 다시 확인할 때까지 벌점 없는 분쟁으로 남아요. 탑승 온도는 처음 36.5℃에서 시작해 같이 탈수록 오르고, 노쇼하면 내려가요. 이 앱은 돈을 받거나 맡아 두지 않아요. 택시비는 같이 탄 사람끼리 직접 나눠 내요.</p>
-  <p class="fineprint">같이타요는 세명대 평생교육방법론 리빙랩 수업에서 만든 프로토타입(시범 서비스)이에요. 기능이 바뀌거나 기록이 초기화될 수 있어요. 문의·기록 삭제 요청: <a href="mailto:ko0428ys@gmail.com">ko0428ys@gmail.com</a></p>
+  <p class="fineprint">같이타요는 같은 방향으로 가는 대학생끼리 택시를 나눠 타도록 돕는 서비스예요. 앱은 돈을 받거나 맡지 않아요. 문의·기록 삭제 요청: <a href="mailto:ko0428ys@gmail.com">ko0428ys@gmail.com</a></p>
   <p class="fineprint">예상 요금은 충북 택시 요금(2026년 12월 19일부터: 기본 4,700원 · 1.8km, 이후 125m당 100원)과 대략적인 도로 거리로 계산해요. 심야 할증, 신호 대기는 빠져 있어 실제와 다를 수 있어요.</p>
 </div>
 
@@ -776,7 +774,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <summary>이용 안내</summary>
     <div class="guide-body">
       <div class="schcall ckcall"><span class="ck-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><path d="M9 10l2 2 4-4"/></svg></span><div><b>'도착했어요'를 눌러야 탑승으로 인정돼요</b><span>출발 20분 전~30분 후, 만나는 곳에서 한 번만 누르면 끝. 누른 사람만 같이 탄 기록이 남고 탑승 온도가 올라가요. 안 온 사람이 있으면 '신고'로 알려 주세요. 운영자가 확인해서 노쇼로 처리해요.</span></div></div>
-      <div class="schcall"><span class="sch big">세명대</span><div><b>세명대 메일로 로그인하면 인증 마크!</b><span>@semyung.ac.kr 구글 계정으로 들어오면 이름 옆에 파란 '세명대' 마크가 붙어요. 같이 타는 사람이 학생인 걸 바로 알 수 있어요.</span></div></div>
+      <div class="schcall"><span class="sch big">학교 인증</span><div><b>학교 메일로 로그인하면 인증 마크!</b><span>학교 메일(ac.kr) 구글 계정으로 들어오면 이름 옆에 파란 '학교 인증' 마크가 붙어요. 같이 타는 사람이 학생인 걸 바로 알 수 있어요.</span></div></div>
       <div class="guide-tabs" role="tablist" aria-label="안내 대상">
         <button type="button" role="tab" id="tab-host" aria-selected="true" aria-controls="pane-host">방장</button>
         <button type="button" role="tab" id="tab-rider" aria-selected="false" aria-controls="pane-rider">같이 타는 사람</button>
@@ -827,7 +825,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           <input class="input" id="f-from-custom" placeholder="출발지 이름" maxlength="30" hidden>
           <ul class="sugg" id="f-from-sugg" role="listbox" aria-label="장소 추천" hidden></ul>
           <div class="prow"><select class="input" id="f-to" aria-label="도착지"></select><button class="mapbtn" type="button" id="f-to-map" aria-label="지도에서 도착지 고르기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도</button></div>
-          <input class="input" id="f-to-custom" placeholder="도착지 이름 (예: 제천역)" maxlength="30" hidden>
+          <input class="input" id="f-to-custom" placeholder="도착지 이름 (예: 기차역)" maxlength="30" hidden>
           <ul class="sugg" id="f-to-sugg" role="listbox" aria-label="장소 추천" hidden></ul>
         </div>
         <button class="swap" type="button" id="swap" aria-label="출발지와 도착지 바꾸기">⇅</button>
@@ -892,9 +890,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <div class="gate-in">
     <div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 19.5l2.2-6.1A3 3 0 0 1 12 11.4h8a3 3 0 0 1 2.8 2l2.2 6.1" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/><rect x="5" y="19" width="22" height="6.5" rx="2.2" fill="#FFFFFF"/><circle cx="10" cy="22.3" r="1.5" fill="#F0B01E"/><circle cx="22" cy="22.3" r="1.5" fill="#F0B01E"/><rect x="12.5" y="6.5" width="7" height="3.4" rx="1" fill="#F0B01E"/></svg></div>
     <div>
-      <h2><span class="a" style="--d:.45s">같이</span> <em class="a" style="--d:.7s">가요</em><span class="a drop" style="--d:1.05s">!</span><br><span class="a blue" style="--d:1.2s">세명대</span></h2>
-      <p class="proto-note a" style="--d:1.3s">평생교육방법론 리빙랩 프로토타입 · 시범 운영 중</p>
-      <p class="lead a" style="--d:1.4s; margin-top: 10px">세명대 ↔ 제천역·터미널, 같은 시간에 가는 학생끼리 택시 한 대로. 4명이면 1인 2,000원대예요.</p>
+      <h2><span class="a" style="--d:.45s">같이</span> <em class="a" style="--d:.7s">가요</em><span class="a drop" style="--d:1.05s">!</span><br><span class="a blue" style="--d:1.2s">택시 한 대로</span></h2>
+      <p class="lead a" style="--d:1.4s; margin-top: 10px">같은 시간, 같은 방향으로 가는 학생끼리 택시 한 대를 나눠 타요. 4명이 타면 택시비가 4분의 1이에요.</p>
     </div>
     <ol>
       <li class="a" style="--d:1.55s"><b>1</b><div><strong>방 찾기 또는 만들기</strong><span>출발지·도착지·시간만 고르면 끝</span></div></li>
@@ -908,7 +905,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <div id="map"></div>
   <div class="mp-top">
     <button type="button" class="mp-round" id="mp-back" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-    <form id="mp-search" role="search"><input id="mp-q" type="search" placeholder="장소 검색 (예: 세명대 학생회관)" aria-label="장소 검색" enterkeyhint="search"></form>
+    <form id="mp-search" role="search"><input id="mp-q" type="search" placeholder="장소 검색 (예: 학생회관)" aria-label="장소 검색" enterkeyhint="search"></form>
   </div>
   <ul class="mp-results" id="mp-results" hidden></ul>
   <div class="mp-pin" aria-hidden="true"><span id="mp-pin-label">도착</span><i></i></div>
@@ -927,7 +924,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <p class="rp-note" style="margin-bottom:-4px">개인정보 수집·이용</p>
     <ul>
       <li><b>무엇을</b>: 구글 이름·사진·이메일, 방·참여·도착·설문·신고 기록</li>
-      <li><b>왜</b>: 택시 동승 방 운영, 노쇼 방지와 탑승 온도, 리빙랩 결과 분석(이름 없이)</li>
+      <li><b>왜</b>: 택시 동승 방 운영, 노쇼 방지와 탑승 온도, 서비스 개선을 위한 통계(이름 없이)</li>
       <li><b>언제까지</b>: 탈퇴할 때까지 보관, 탈퇴하면 바로 삭제 (서비스를 끝내면 모두 삭제)</li>
       <li><b>거부하면</b>: 로그인 없이 예시 방 둘러보기만 할 수 있어요</li>
     </ul>
@@ -1427,14 +1424,14 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
 
   // ---------- Rendering ----------
-  // 세명대 인증 = logged in with a @semyung.ac.kr Google account (the server rules check the token, so it can't be faked).
+  // 학교 인증 = logged in with a university (.ac.kr) Google account (the server rules check the token, so it can't be faked).
   const EXAMPLE_SCHOOL = new Set(["exA", "exC", "exE"]);
   function isSchool(id) {
     if (!id) return false;
     if (state.mode === "local") return EXAMPLE_SCHOOL.has(id);
     const p = state.profiles[id]; return !!(p && p.school === true);
   }
-  const schBadge = id => isSchool(id) ? h("span", { class: "sch", title: "세명대 메일로 로그인한 사람", text: "세명대" }) : null;
+  const schBadge = id => isSchool(id) ? h("span", { class: "sch", title: "학교 메일로 로그인한 사람", text: "학교 인증" }) : null;
   function nameOf(id) {
     if (id === state.me) return "나";
     if (state.mode === "local") return EXAMPLE_NAMES[id] || "학생";
@@ -1892,7 +1889,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
     const dayKey = ts => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
     const passDay = r => !state.day || dayKey(r.departAt) === state.day;
-    renderDays(rides.filter(pass), dayKey);   // 날짜별 방 수도 위 필터(세명대에서 출발/로 가기)에 맞춰서
+    renderDays(rides.filter(pass), dayKey);   // 날짜별 방 수도 위 필터(학교에서 출발/로 가기)에 맞춰서
     const sorted = rides.sort((a, b) => a.departAt - b.departAt);
     // 출발한 내 방은 '도착했어요'를 아직 안 눌렀을 때만(needsMe, 체크 시간 +30분까지) 맨 위에 남음. 누른 사람은 출발하면 바로 '내 탑승 내역'으로.
     const top = r => needsMe(r);
@@ -1913,7 +1910,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     } else if (!now.length) {
       setKids(list, h("div", { class: "empty" },
         h("h2", { text: state.day ? `${absDay(new Date(state.day + "T12:00").getTime())}에 모집 중인 방이 없어요` : rides.length && f !== "all" ? "이 조건에 맞는 방이 없어요" : "아직 모집 중인 방이 없어요" }),
-        h("p", { text: "제천역 가는 길, 혼자 타지 말고 방을 열어 보세요. 4명이 타면 택시비가 4분의 1이 돼요." }),
+        h("p", { text: "역이나 터미널 가는 길, 혼자 타지 말고 방을 열어 보세요. 4명이 타면 택시비가 4분의 1이 돼요." }),
         state.canWrite && !isBlocked() ? h("button", { class: "btn primary", type: "button", onclick: openSheet, text: "첫 방 만들기" }) : null));
     } else setKids(list, ...now.map(rideCard));
     fitList(now.length);
@@ -2772,9 +2769,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         agrees,
         state.focusRide ? h("p", { class: "agree-sum", style: "color:var(--ink);font-weight:700", text: "공유받은 방은 로그인하면 바로 보여요." }) : null,
         h("p", { class: "agree-sum", text: "노쇼·강퇴·신고 규칙을 지켜 주세요. 구글 이름·사진·이메일, 방·탑승 기록을 택시 동승과 노쇼 방지에 쓰고, 탈퇴하면 바로 삭제돼요." }),
-        h("div", { class: "schcall" }, h("span", { class: "sch big", text: "세명대" }),
-          h("div", null, h("b", { text: "세명대 메일로 로그인하면 인증 마크!" }),
-            h("span", null, h("b", { class: "mail", text: "@semyung.ac.kr" }), " 구글 계정으로 들어오면 이름 옆에 파란 '세명대' 마크가 붙어요. 같이 타는 사람이 학생인 걸 바로 알 수 있어요."))),
+        h("div", { class: "schcall" }, h("span", { class: "sch big", text: "학교 인증" }),
+          h("div", null, h("b", { text: "학교 메일로 로그인하면 인증 마크!" }),
+            h("span", null, h("b", { class: "mail", text: "학교 메일(ac.kr)" }), " 구글 계정으로 들어오면 이름 옆에 파란 '학교 인증' 마크가 붙어요. 같이 타는 사람이 학생인 걸 바로 알 수 있어요."))),
         gbtn,
         browse,
         h("p", { class: "note", text: "구글 계정 이름과 사진은 같이 타는 사람에게 보여요." }));
@@ -2936,7 +2933,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (tab === "sum") {
       const done = rides.filter(x => x.status === "완료" || x.status === "노쇼 있음").length;
       const saved = users.reduce((s, u) => s + myStats(u.id).saved, 0);
-      const t = [["가입자", users.length], ["개인정보 동의", users.filter(u => u.agreed).length], ["세명대 인증", users.filter(u => u.school).length], ["정지된 사람", users.filter(u => u.banned).length],
+      const t = [["가입자", users.length], ["개인정보 동의", users.filter(u => u.agreed).length], ["학교 인증", users.filter(u => u.school).length], ["정지된 사람", users.filter(u => u.banned).length],
         ["만든 방", rides.length], ["모집 중", rides.filter(x => x.status === "모집 중").length], ["탑승 완료", done], ["노쇼 있었던 방", rides.filter(x => x.status === "노쇼 있음").length],
         ["처리 안 한 신고", open.length], ["처리 안 한 버그", openBugs.length], ["아낀 택시비 합", won(saved) + "원"]];
       const tiles = arr => h("div", { class: "atiles" }, arr.map(([k, v]) => h("div", null, h("span", { text: k }), h("b", { text: String(v) }))));
@@ -3056,7 +3053,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           h("div", null, h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["resolved", x.id], resolved ? undefined : Date.now())), text: resolved ? "확인 전으로 되돌리기" : "고침 · 처리 완료" })));
       })) : h("p", { class: "empty-s", text: "들어온 버그 신고가 없어요. 사용자는 마이페이지 → 버그 신고에서 보낼 수 있어요." });
     } else if (tab === "users") {
-      // 가입자 검색: 이름(주인은 이메일도), "정지"·"세명대"로도. 칠 때마다 다시 그리지 않고 줄만 숨김(한글 입력이 안 끊기게)
+      // 가입자 검색: 이름(주인은 이메일도), "정지"·"학교"로도. 칠 때마다 다시 그리지 않고 줄만 숨김(한글 입력이 안 끊기게)
       const search = keepEl("user-q", () => {
         const el = h("input", { class: "input asearch", type: "search", placeholder: state.isOwner ? "이름이나 이메일로 찾기" : "이름으로 찾기", "aria-label": "가입자 검색", "data-keep": "1" });
         el.addEventListener("input", () => { state.userQ = el.value; filterUsers(); });
@@ -3064,8 +3061,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       });
       body = h("div", { class: "ausers" }, h("div", { class: "asearch-row" }, search, h("span", { class: "fineprint", id: "user-count" })),
         h("div", { class: "abox" }, h("table", { class: "atable" },
-        h("thead", null, h("tr", null, ["이름", ...(state.isOwner ? ["이메일"] : []), "세명대", "동의", "온도", "탑승", "방장", "노쇼", ""].map(t => h("th", { text: t })))),
-        h("tbody", null, users.map(u => h("tr", { class: u.banned ? "dim" : "", "data-q": [u.name, state.isOwner ? u.email : "", u.banned ? "정지" : "", u.school ? "세명대" : ""].join(" ").toLowerCase() },
+        h("thead", null, h("tr", null, ["이름", ...(state.isOwner ? ["이메일"] : []), "학교 인증", "동의", "온도", "탑승", "방장", "노쇼", ""].map(t => h("th", { text: t })))),
+        h("tbody", null, users.map(u => h("tr", { class: u.banned ? "dim" : "", "data-q": [u.name, state.isOwner ? u.email : "", u.banned ? "정지" : "", u.school ? "학교 인증 학교" : ""].join(" ").toLowerCase() },
           h("td", { text: u.name }), state.isOwner ? h("td", { text: u.email }) : null, h("td", { text: u.school ? "O" : "" }), h("td", { text: u.agreed ? fmtDT(u.agreed) : "미동의" }),
           h("td", { class: "num", text: u.temp.toFixed(1) }), h("td", { class: "num", text: u.rides }), h("td", { class: "num", text: u.hosted }), h("td", { class: "num", text: u.noshow }),
           h("td", null, u.id === state.me ? null : banBtn(u.id))))))),
@@ -3104,7 +3101,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const conf = h("input", { class: "input", placeholder: "삭제하려면 '전체삭제'라고 입력", "aria-label": "확인 문구" });
       body = h("div", { class: "admin" },
         h("div", { class: "rcard" }, h("b", { text: "엑셀(CSV)로 내려받기" }), h("div", null,
-          h("button", { type: "button", class: "abtn", text: "사용자", onclick: () => csvDownload("같이타요_사용자.csv", [["이름", ...(state.isOwner ? ["이메일"] : []), "세명대", "동의시각", "탑승온도", "탑승", "방장", "노쇼", "정지"], ...users.map(u => [u.name, ...(state.isOwner ? [u.email] : []), u.school ? "O" : "", u.agreed ? new Date(u.agreed).toLocaleString("ko-KR") : "", u.temp, u.rides, u.hosted, u.noshow, u.banned ? "O" : ""])]) }),
+          h("button", { type: "button", class: "abtn", text: "사용자", onclick: () => csvDownload("같이타요_사용자.csv", [["이름", ...(state.isOwner ? ["이메일"] : []), "학교 인증", "동의시각", "탑승온도", "탑승", "방장", "노쇼", "정지"], ...users.map(u => [u.name, ...(state.isOwner ? [u.email] : []), u.school ? "O" : "", u.agreed ? new Date(u.agreed).toLocaleString("ko-KR") : "", u.temp, u.rides, u.hosted, u.noshow, u.banned ? "O" : ""])]) }),
           h("button", { type: "button", class: "abtn", text: "이용내역", onclick: () => csvDownload("같이타요_이용내역.csv", [["출발시각", "출발", "도착", "방장", "인원", "좌석", "탄 사람(결과)", "예상요금", "상태", "만난 곳"], ...rides.map(({ r, riders, seats, v, status }) => [new Date(r.departAt).toLocaleString("ko-KR"), r.from, r.to, nm(r.host), riders.length, seats, riders.map(x => `${nm(x)}${v[x] ? "(" + adminRes(v[x]) + ")" : ""}`).join(" / "), r.fare || "", status, r.meet || ""])]) }),
           h("button", { type: "button", class: "abtn", text: "신고", onclick: () => csvDownload("같이타요_신고.csv", [["시각", "신고자", "사유", "종류", "대상", "내용", "처리"], ...reps.map(x => [new Date(x.at).toLocaleString("ko-KR"), nm(x.by), REPORT_REASONS[x.reason] || "", x.type, x.label, x.text, state.admin.resolved[x.id] ? "처리됨" : ""])]) }),
           h("button", { type: "button", class: "abtn", text: "버그", onclick: () => csvDownload("같이타요_버그.csv", [["시각", "보낸 사람", "내용", "기기", "화면 크기", "보던 화면", "앱 버전", "첨부", "처리"], ...bugs.map(x => { const e = isObj(x.env) ? x.env : {}; return [new Date(x.at).toLocaleString("ko-KR"), nm(x.by), x.text, uaShort(e.ua), e.scr || "", e.view || "", e.ver || "", x.photos || 0, state.admin.resolved[x.id] ? "처리됨" : ""]; })]) }))),
@@ -3535,7 +3532,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       render();
       const photo = typeof u.photoURL === "string" && u.photoURL.startsWith("https://") ? u.photoURL : "";
       const base = { name: (u.displayName || "학생").slice(0, 20), avatarUrl: photo.slice(0, 500), at: Date.now() };
-      const school = !!(u.emailVerified && typeof u.email === "string" && /@semyung\.ac\.kr$/i.test(u.email));
+      const school = !!(u.emailVerified && typeof u.email === "string" && /\.ac\.kr$/i.test(u.email));
       let agreedNow = false; try { agreedNow = sessionStorage.getItem("gachitayo-agree") === "1"; } catch (_) {}
       F.setDoc(F.doc(fb.fs, "profiles", u.uid), { ...base, school }, { merge: true })
         .catch(() => F.setDoc(F.doc(fb.fs, "profiles", u.uid), base, { merge: true }).catch(() => {}))
