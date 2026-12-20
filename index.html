@@ -759,7 +759,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
   <p class="fineprint">노쇼 방지: 출발 10분 전부터는 방을 나갈 수 없어요. 출발 20분 전부터 30분 후까지 만나는 곳에서 '도착했어요'를 누르면 탑승으로 인정되고, 누르지 않으면 '미확인'으로 남아요(온도 변화 없음). 같이 타기로 한 사람이 안 왔다면 출발 후 7일 안에 신고해 주세요. 운영자가 확인해서 노쇼로 처리하고, 노쇼가 2번 쌓이면 이용이 막혀요. 노쇼 처리가 틀렸다면 7일 안에 이의를 낼 수 있고, 운영자가 다시 확인할 때까지 벌점 없는 분쟁으로 남아요. 탑승 온도는 처음 36.5℃에서 시작해 같이 탈수록 오르고, 노쇼하면 내려가요. 이 앱은 돈을 받거나 맡아 두지 않아요. 택시비는 같이 탄 사람끼리 직접 나눠 내요.</p>
   <p class="fineprint">같이타요는 세명대 평생교육방법론 리빙랩 수업에서 만든 프로토타입(시범 서비스)이에요. 기능이 바뀌거나 기록이 초기화될 수 있어요. 문의·기록 삭제 요청: <a href="mailto:ko0428ys@gmail.com">ko0428ys@gmail.com</a></p>
-  <p class="fineprint">예상 요금은 충북 택시 요금(기본 4,000원 · 2km, 이후 132m당 100원)과 대략적인 도로 거리로 계산해요. 심야 할증, 신호 대기는 빠져 있어 실제와 다를 수 있어요.</p>
+  <p class="fineprint">예상 요금은 충북 택시 요금(2026년 12월 19일부터: 기본 4,700원 · 1.8km, 이후 125m당 100원)과 대략적인 도로 거리로 계산해요. 심야 할증, 신호 대기는 빠져 있어 실제와 다를 수 있어요.</p>
 </div>
 
 <div class="dscrim" id="dscrim" hidden></div>
@@ -1045,7 +1045,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   function fareFor(km) {
     if (km == null) return null;
     const m = km * 1000;
-    return m <= 2000 ? 4000 : 4000 + Math.ceil((m - 2000) / 132) * 100;
+    // 충북 중형택시 요금 (2026-12-19 시행): 기본 4,700원·1.8km, 이후 125m당 100원
+    return m <= 1800 ? 4700 : 4700 + Math.ceil((m - 1800) / 125) * 100;
   }
   const CHAT_RE = /^https:\/\/open\.kakao\.com\/o\/[A-Za-z0-9]{4,20}$/;
   const validChat = u => typeof u === "string" && CHAT_RE.test(u.trim());
