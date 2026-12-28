@@ -685,6 +685,18 @@ details.past-box .list { margin-top: 8px; }
 .schcall .mail { font-size: 12.5px; color: var(--ink); }
 .sch.big { flex: none; margin: 1px 0 0; font-size: 13px; padding: 5px 10px; }
 .guide-body .schcall { margin-bottom: 12px; }
+/* 자세한 규칙 (이용 안내 맨 아래, 접힘) + 첫 화면 맨 아래 링크 */
+.guide-more { border-top: 1px solid var(--line); }
+.guide-more summary { list-style: none; cursor: pointer; min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 14.5px; }
+.guide-more summary::-webkit-details-marker { display: none; }
+.guide-more summary::after { content: "펼치기"; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.guide-more[open] summary::after { content: "접기"; }
+.guide-more h3 { margin: 12px 0 2px; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.guide-more h3:first-child { margin-top: 2px; }
+.guide-more p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); word-break: keep-all; }
+.foot-links { display: flex; justify-content: center; gap: 8px; margin: 0; }
+.foot-links button { border: 0; background: none; font: inherit; font-size: 14px; color: var(--muted); min-height: 44px; padding: 0 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+#d-contact:focus { outline: none; }
 .ckcall { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 .ckcall b { color: var(--ink); }
 .ck-ico { flex: none; width: 34px; height: 34px; border-radius: 999px; background: var(--accent); display: flex; align-items: center; justify-content: center; }
@@ -755,9 +767,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <section class="admin" id="admin" aria-label="관리자 페이지" hidden></section>
   <section class="hist" id="history" aria-label="내 탑승 내역" hidden></section>
 
-  <p class="fineprint">노쇼 방지: 출발 10분 전부터는 방을 나갈 수 없어요. 출발 20분 전부터 30분 후까지 만나는 곳에서 '도착했어요'를 누르면 탑승으로 인정되고, 누르지 않으면 '미확인'으로 남아요(온도 변화 없음). 같이 타기로 한 사람이 안 왔다면 출발 후 7일 안에 신고해 주세요. 운영자가 확인해서 노쇼로 처리하고, 노쇼가 2번 쌓이면 이용이 막혀요. 노쇼 처리가 틀렸다면 7일 안에 이의를 낼 수 있고, 운영자가 다시 확인할 때까지 벌점 없는 분쟁으로 남아요. 탑승 온도는 처음 36.5℃에서 시작해 같이 탈수록 오르고, 노쇼하면 내려가요. 이 앱은 돈을 받거나 맡아 두지 않아요. 택시비는 같이 탄 사람끼리 직접 나눠 내요.</p>
-  <p class="fineprint">같이타요는 같은 방향으로 가는 대학생끼리 택시를 나눠 타도록 돕는 서비스예요. 앱은 돈을 받거나 맡지 않아요. 문의·기록 삭제 요청: <a href="mailto:ko0428ys@gmail.com">ko0428ys@gmail.com</a></p>
-  <p class="fineprint">예상 요금은 충북 택시 요금(2026년 12월 19일부터: 기본 4,700원 · 1.8km, 이후 125m당 100원)과 대략적인 도로 거리로 계산해요. 심야 할증, 신호 대기는 빠져 있어 실제와 다를 수 있어요.</p>
+  <p class="foot-links"><button type="button" id="foot-guide">이용 안내</button><button type="button" id="foot-contact">문의하기</button></p>
 </div>
 
 <div class="dscrim" id="dscrim" hidden></div>
@@ -783,6 +793,18 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       <ol class="steps tl" id="pane-host" role="tabpanel" aria-labelledby="tab-host"><li><span class="when">먼저</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><div><b>카톡 오픈채팅방 만들기</b><span>링크를 복사해 두세요</span><details class="mini"><summary>오픈채팅방 만드는 법</summary><p>카카오톡 채팅 탭 → 오른쪽 위 말풍선+ → 오픈채팅 → 그룹 채팅방 만들기 → 방 메뉴에서 공유 → 링크 복사</p></details></div></li><li><span class="when">지금</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><b>'방 만들기' 누르기</b><span>경로·시간·인원 고르고 링크 붙여 넣기</span></div></li><li><span class="when">모이면</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>만날 곳 다시 알리기</b><span>오픈채팅에서 한 번 더</span></div></li><li><span class="when">20분 전</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>'도착했어요' 누르기</b><span>만나는 곳에 도착하면</span></div></li><li><span class="when">출발 후</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l3 10 3-8 2 0 3 8 3-10"/><path d="M3 11h18M3 14h18"/></svg></span><div><b>택시비 받기</b><span>1인분은 앱이 계산해 줘요. 카카오페이 송금은 오픈채팅에 기본 프로필로 들어가야 돼요</span></div></li></ol>
       <ol class="steps tl" id="pane-rider" role="tabpanel" aria-labelledby="tab-rider" hidden><li><span class="when">지금</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span><div><b>방 고르고 '같이 타기'</b><span>방향·시간이 맞는 방으로</span></div></li><li><span class="when">바로</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><div><b>오픈채팅 들어가서 인사</b><span>버튼은 참여한 사람에게만 보여요</span></div></li><li><span class="when">10분 전까지</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg></span><div><b>못 가면 '나가기'</b><span>10분 전부터는 잠겨요</span></div></li><li><span class="when">20분 전</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>도착하면 '도착했어요'</b><span>눌러야 탑승으로 인정되고 온도가 올라가요</span></div></li><li><span class="when">출발 후</span><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span><div><b>1인분 송금</b><span>오픈채팅은 익명 말고 기본 프로필로 들어가야 카카오페이 송금이 돼요</span></div></li></ol>
       <ul class="rules4" aria-label="같이 탈 때 지켜 주세요"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>늦으면 미리 말하기</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg><span>노쇼 2번이면 정지</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>번호·주소는 비밀</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>밤엔 밝은 곳에서</span></li></ul>
+      <details class="guide-more">
+        <summary>자세한 규칙</summary>
+        <div>
+          <h3>도착 확인</h3><p>'도착했어요'를 누르지 않으면 '미확인'으로 남아요. 온도는 변하지 않아요.</p>
+          <h3>노쇼 신고</h3><p>같이 타기로 한 사람이 안 왔다면 출발 후 7일 안에 신고해 주세요. 운영자가 확인해서 노쇼로 처리하고, 2번 쌓이면 이용이 막혀요.</p>
+          <h3>이의 제기</h3><p>노쇼 처리가 틀렸다면 7일 안에 이의를 낼 수 있어요. 운영자가 다시 확인할 때까지 벌점 없는 분쟁으로 남아요.</p>
+          <h3>탑승 온도</h3><p>처음 36.5℃에서 시작해 같이 탈수록 오르고, 노쇼하면 내려가요.</p>
+          <h3>택시비</h3><p>이 앱은 돈을 받거나 맡아 두지 않아요. 택시비는 같이 탄 사람끼리 직접 나눠 내요.</p>
+          <h3>예상 요금</h3><p>충북 택시 요금(2026년 12월 19일부터: 기본 4,700원 · 1.8km, 이후 125m당 100원)과 대략적인 도로 거리로 계산해요. 심야 할증, 신호 대기는 빠져 있어 실제와 다를 수 있어요.</p>
+          <h3>같이타요는</h3><p>같은 방향으로 가는 대학생끼리 택시를 나눠 타도록 돕는 서비스예요.</p>
+        </div>
+      </details>
     </div>
   </details>
   <section class="d-sec d-theme" aria-label="화면 모드">
@@ -794,7 +816,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     </div>
     <p class="thm-note" id="thm-note"></p>
   </section>
-  <section class="d-sec d-contact" aria-label="문의하기">
+  <section class="d-sec d-contact" id="d-contact" aria-label="문의하기" tabindex="-1">
     <h2>문의하기</h2>
     <a class="d-link" href="tel:01037412068"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>전화 010-3741-2068</span><i aria-hidden="true">›</i></a>
     <a class="d-link" href="sms:01037412068"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>문자 보내기</span><i aria-hidden="true">›</i></a>
@@ -2645,6 +2667,10 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   function openDrawer() { $("drawer").hidden = false; $("dscrim").hidden = false; $("menu-btn").setAttribute("aria-expanded", "true"); document.body.style.overflow = "hidden"; render(); setTimeout(() => $("d-close").focus(), 30); }
   function closeDrawer() { if ($("drawer").hidden) return; $("drawer").hidden = true; $("dscrim").hidden = true; $("menu-btn").setAttribute("aria-expanded", "false"); document.body.style.overflow = ""; $("menu-btn").focus(); }
   $("menu-btn").addEventListener("click", openDrawer);
+  // 첫 화면 맨 아래 링크: 마이페이지를 열고 그 자리로 (openDrawer가 닫기 버튼에 초점을 준 뒤에 옮김)
+  function openDrawerAt(box, focusEl) { openDrawer(); setTimeout(() => { box.scrollIntoView({ block: "start" }); focusEl.focus({ preventScroll: true }); }, 60); }
+  $("foot-guide").addEventListener("click", () => { $("guide").open = true; openDrawerAt($("guide"), $("guide").querySelector("summary")); });
+  $("foot-contact").addEventListener("click", () => openDrawerAt($("d-contact"), $("d-contact")));
   $("d-close").addEventListener("click", closeDrawer);
   $("dscrim").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("drawer").hidden && $("mapper").hidden && $("scrim").hidden) closeDrawer(); });
