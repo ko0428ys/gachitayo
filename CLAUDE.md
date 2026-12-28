@@ -97,7 +97,9 @@
 - **성별은 화면 어디에도 표시하지 않는다.** 같은 성별 방은 방 id가 `s`로 시작하고, 방·참여·도착·투표·설문을 모두 `<이름>_f` / `<이름>_m`에 따로 저장한다(참여 기록만 봐도 성별이 드러나기 때문). `writeMine()`이 나눠 쓰고 `mergeParts()`가 합친다. 관리자는 관리자 페이지를 볼 때만 둘 다 받는다.
 - 한계: 탑승 온도는 보이는 방으로만 계산해서, 같은 성별 방 기록은 다른 성별이 볼 때 빠진다. 성별·나이·전화번호가 진짜인지는 확인하지 않는다.
 - ⚠ 새 `firestore.rules`를 올리고 Authentication에서 "이메일/비밀번호"를 켜야 동작한다. **개발용은 2026-12-29에 둘 다 함, 실서비스는 아직.** 실서비스에는 규칙과 로그인 설정을 먼저 하고 앱을 나중에 배포한다. 규칙 없이 앱만 배포하면 모두가 내 정보 화면에서 막힌다.
-- 운영자가 같은 성별 방에 남기는 표시(숨김·삭제·노쇼)는 `admin/state`가 아니라 `admin/same_f`·`admin/same_m`에 둔다(`RIDE_MARKS`, `adminSet`). 모두가 읽는 곳에 두면 다른 성별이 방 번호를 보고 성별을 알 수 있다. **이 규칙은 아직 개발용에도 올리지 않았다.** 관리자 화면에서 같은 성별 방을 처리하기 전에 올릴 것.
+- 운영자가 같은 성별 방에 남기는 표시(숨김·삭제·노쇼)는 `admin/state`가 아니라 `admin/same_f`·`admin/same_m`에 둔다(`RIDE_MARKS`, `adminSet`). 모두가 읽는 곳에 두면 다른 성별이 방 번호를 보고 성별을 알 수 있다. 이 규칙은 개발용에 2026-12-29에 올렸고, 실서비스에는 아직이다.
+- **탑승 온도와 같은 성별 방**: 온도 전체를 공개하면 안 된다(보이는 방 기록과의 차이로 성별이 드러남). 운영자가 처리한 노쇼 −5℃만 `penalty`에 함께 남기고(`markNoshow`, 표시의 `pen`이 그 이름) 방을 보는 사람은 `computeTemps`에서 건너뛴다. 감점 이름은 무작위, 신고와의 연결은 관리자만 읽는 `admin/links.pen`에. 이 규칙은 개발용에 2026-12-29에 올렸고, 실서비스에는 아직이다.
+- **신고 id를 모두가 읽는 곳에 적지 말 것**: 신고 id = `신고한 사람 uid~…`. 처리한 신고·버그는 `admin/links.resolved`(관리자만), 노쇼 표시에는 신고 id를 안 적는다. 예전 자료(`admin/state`의 `resolved`, 신고 id가 이름인 `penalty`, `noshow…report`)는 주인이 로그인하면 `tidyOldMarks`가 옮긴다. **출시할 때**: 규칙 → 앱 → 주인이 한 번 로그인 → Firestore의 `admin/state`에 `resolved`가 비었는지 확인.
 
 ### 데이터 백엔드 3가지 (boot 순서)
 1. `location.protocol === "file:"` (APK) → `startLocal()` 체험 모드(localStorage + 예시 데이터)
@@ -113,7 +115,7 @@
   - `profiles/<uid>` `{name, avatarUrl, at, school, agreed}` (구글 이름·사진·세명대 인증·동의 시각, 모두 merge로 씀)
   - `private/<uid>` `{email, agreedAt, ver}` — 본인과 주인만 읽기
   - `reports/<uid>` `{list:{id:{type:'ride'|'user', ride, user, label, reason, text, proof, at}}}` — 본인과 운영자만 읽기
-  - `admin/state` `{bans:{uid:ts}, hidden:{rideKey:ts}, resolved:{reportId:ts}, penalty:{reportId:{u, d, at}}}` — 모두 읽기, 운영자만 쓰기 (FieldPath + deleteField로 수정)
+  - `admin/state` `{bans:{uid:ts}, hidden:{rideKey:ts}, penalty:{무작위:{u, d, at}}}` — 모두 읽기, 운영자만 쓰기 (FieldPath + deleteField로 수정)
   - `admin/state.removed` `{rideKey: ts}` — 관리자 "방 삭제"(2026-12-03). 남의 rides 문서는 규칙상 못 고쳐서 표시로 지움 → `allRides()`가 모두에게서 뺌(목록·기록·온도·통계·매칭). 되돌리기 가능.
   - `admin/notice`, `admin/notice2` `{text(≤300자), level:"info"|"warn"|"update", at, by, until(0=계속)}` — 공지 1·2. 모두 읽기, 관리자 쓰기(admin/{doc} 규칙 그대로, 규칙 변경 없음). 내리기 = text "" 로 덮어씀
   - `rides/<uid>` `{list:{rid: ride}}` — ride: from,to,(fromLabel,toLabel),departAt,seats,meet,chat,fare,createdAt,(kicked)

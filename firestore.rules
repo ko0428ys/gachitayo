@@ -92,7 +92,7 @@ service cloud.firestore {
 
     // 운영자 설정(정지, 숨긴 방, 처리한 신고): 모두 읽고, 관리자가 고친다. 통째로 지우기는 주인만.
     match /admin/{doc} {
-      allow read: if signedIn() && !(doc in ['roles', 'same_f', 'same_m']);
+      allow read: if signedIn() && !(doc in ['roles', 'same_f', 'same_m', 'links']);
       allow create, update: if isAdmin() && doc != 'roles';
       allow delete: if isOwner() && doc != 'roles';
     }
@@ -103,6 +103,11 @@ service cloud.firestore {
     }
     match /admin/same_m {
       allow read: if signedIn() && (isAdmin() || mySex() == 'm');
+    }
+
+    // 어느 신고의 감점인지(신고 id에 신고한 사람 uid가 들어 있어서 관리자만 읽는다).
+    match /admin/links {
+      allow read: if isAdmin();
     }
 
     // 관리자 목록: 주인과 목록에 있는 본인만 읽고, 주인만 쓴다.

@@ -1223,7 +1223,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   // false = 도착 체크=탑승, 체크 안 한 사람만 한 번 탭(2026-11-29 단순화 버전). 바꾸면 이용 안내 문구(pane-host/pane-rider "출발 후")도 같이 바꾸기.
   const VOTE_ALL = false;
   // 2026-12-02: 노쇼는 투표 대신 신고로. 도착 체크 = 탑승, 체크 안 하면 '미확인'(온도 변화 없음).
-  // 노쇼는 신고를 본 관리자가 "노쇼로 처리" → admin/state.noshow[rideKey][uid] = { at, by, report, final? }.
+  // 노쇼는 신고를 본 관리자가 "노쇼로 처리" → admin/state.noshow[rideKey][uid] = { at, by, final? }.
   // 당사자는 7일 안에 이의 제기(사유 글 + 캡처) → 관리자가 다시 보고 확정(final) 또는 취소할 때까지 '분쟁'(벌점 없음).
   const NOSHOW_BY_REPORT = true;
   const OBJ_WINDOW = 7 * DAY;          // 노쇼 처리 뒤 이의 제기 기한
@@ -1260,7 +1260,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     profiles: {}, busy: new Set(), confirmDel: null, draft: {}, day: null, histTab: null, histOpen: null, histDel: null, myReports: {}, open: new Set(), peek: null, notices: {}, noticeOpen: new Set(),
     adminApp: /[?&]admin=1/.test(location.search),
     admin: { bans: {}, hidden: {}, resolved: {}, penalty: {}, noshow: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
-    info: null, infoLoaded: false, ob: null, members: {}, parts: {}, adminParts: {},
+    info: null, infoLoaded: false, ob: null, members: {}, parts: {}, adminParts: {}, adminLinks: {},
     data: { rides: {}, joins: {}, checkins: {}, votes: {}, surveys: {} },
     view: "rides", sdraft: {},
     backend: null, signedIn: false, account: "", browsing: false,
@@ -1351,6 +1351,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       out[f] = {};
       for (const part of ["", ...SEXES]) { const d = state.adminParts[part]; if (d && isObj(d[f]) && (!part || RIDE_MARKS.includes(f))) Object.assign(out[f], d[f]); }
     }
+    if (isObj(state.adminLinks.resolved)) Object.assign(out.resolved, state.adminLinks.resolved);   // 관리자만 받는다
     state.admin = out;
   }
   function sexOfRide(key) {   // 관리자 화면에서만 쓴다(두 성별 방을 모두 받고 있을 때)
@@ -1440,19 +1441,21 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const TEMP_BASE = 36.5, TEMP_RIDE = 0.5, TEMP_HOST = 0.2, TEMP_NOSHOW = -5;
   let TEMPS = null;
   function computeTemps() {
-    const t = {};
+    const t = {}, seen = new Set();   // seen = 방의 노쇼로 이미 −5℃를 셈한 감점(두 번 깎지 않게)
     for (const r of allRides()) {
       const { riders } = people(r);
       if (riders.length < 2 || Date.now() < r.departAt) continue;
       const v = verdict(r);
       for (const id of riders) {
-        const e = t[id] || (t[id] = { temp: TEMP_BASE, rides: 0, noshow: 0 });
+        const e = t[id] || (t[id] = { temp: TEMP_BASE, rides: 0, noshow: 0 }), mk = noshowMark(r.key, id);
+        if (mk && mk.pen) seen.add(mk.pen);
         if (v[id] === "present") { e.temp += TEMP_RIDE + (id === r.host ? TEMP_HOST : 0); e.rides++; }
         else if (v[id] === "noshow") { e.temp += TEMP_NOSHOW; e.noshow++; }
       }
     }
-    // 운영자가 신고를 보고 깎은 온도 (admin/state.penalty[신고id] = { u, d, at })
-    for (const p of Object.values(state.admin.penalty || {})) if (isObj(p) && typeof p.u === "string" && Number.isFinite(p.d)) {
+    // 운영자가 깎은 온도 (admin/state.penalty[무작위] = { u, d, at }). 같은 성별 방의 노쇼도 여기에 −5로 남아서,
+    // 그 방을 못 보는 다른 성별에게도 반영된다. 방을 보는 사람에게는 위에서 이미 셌으므로 건너뛴다.
+    for (const [k, p] of Object.entries(state.admin.penalty || {})) if (!seen.has(k) && isObj(p) && typeof p.u === "string" && Number.isFinite(p.d)) {
       const e = t[p.u] || (t[p.u] = { temp: TEMP_BASE, rides: 0, noshow: 0 });
       e.temp += p.d; e.penalty = (e.penalty || 0) + p.d;
     }
@@ -3333,14 +3336,58 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 
   // ---------- 관리자 ----------
   const fmtDT = t => { if (!t) return ""; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
-  async function adminSet(path, value) {
-    let id = "state";
-    if (RIDE_MARKS.includes(path[0]) && isSameKey("joins", path[1])) { const sex = sexOfRide(path[1]); if (!sex) throw { code: "unavailable" }; id = "same_" + sex; }
-    const F = fb.F, ref = F.doc(fb.fs, "admin", id);
-    // Make sure the doc exists without touching its fields. (merge with an empty map like { resolved: {} }
-    // REPLACES that whole map in Firestore — that wiped other reports/bans/hidden rooms on every click.)
-    await F.setDoc(ref, {}, { merge: true });
-    await F.updateDoc(ref, new F.FieldPath(...path), value === undefined ? F.deleteField() : value);
+  function adminDoc(path) {
+    if (path[0] === "pen" || path[0] === "resolved") return "links";   // 신고 id에는 신고한 사람 uid가 들어 있어 관리자만 읽는 곳에 둔다
+    if (!RIDE_MARKS.includes(path[0]) || !isSameKey("joins", path[1])) return "state";
+    const sex = sexOfRide(path[1]); if (!sex) throw { code: "unavailable" };
+    return "same_" + sex;
+  }
+  // 여러 곳을 한 번에 고친다(전부 되거나 전부 안 됨). list = [[경로, 값(없으면 지움), 문서(없으면 경로로 정함)], ...]
+  async function adminSetAll(list) {
+    const F = fb.F, b = F.writeBatch(fb.fs), refs = {};
+    for (const [path, value, doc] of list) {
+      const id = doc || adminDoc(path);
+      // Make sure the doc exists without touching its fields. (merge with an empty map like { resolved: {} }
+      // REPLACES that whole map in Firestore — that wiped other reports/bans/hidden rooms on every click.)
+      if (!refs[id]) { refs[id] = F.doc(fb.fs, "admin", id); b.set(refs[id], {}, { merge: true }); }
+      b.update(refs[id], new F.FieldPath(...path), value === undefined ? F.deleteField() : value);
+    }
+    await b.commit();
+  }
+  const adminSet = (path, value) => adminSetAll([[path, value]]);
+  // 감점의 이름은 무작위: 모두가 읽는 곳이라 신고 id(신고한 사람 uid가 들어 있음)를 쓰면 누가 신고했는지, 어느 방인지 드러난다.
+  // 어느 신고의 감점인지는 관리자만 읽는 admin/links.pen[신고id]에 둔다. 예전 감점은 신고 id가 이름이다.
+  const newPenKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), n => n.toString(16).padStart(2, "0")).join("");
+  const penKeyOf = id => (isObj(state.adminLinks.pen) && state.adminLinks.pen[id]) || id;
+  function setPenalty(report, u, d) {
+    const k = newPenKey();
+    return adminSetAll([[["penalty", k], { u, d, at: Date.now() }], [["pen", report], k]]);
+  }
+  const clearPenalty = report => adminSetAll([[["penalty", penKeyOf(report)]], [["pen", report]]]);
+  // 같은 성별 방의 노쇼는 다른 성별이 읽을 수 없으므로 −5℃만 공개 감점으로 함께 남긴다.
+  function markNoshow(ride, u) {
+    const at = Date.now(), same = isSameKey("joins", ride), k = same ? newPenKey() : null;
+    return adminSetAll([[["noshow", ride, u], { at, by: state.me, ...(same && { pen: k }) }], ...(same ? [[["penalty", k], { u, d: TEMP_NOSHOW, at }]] : [])]);
+  }
+  function clearNoshow(ride, u, report) {
+    const m = noshowMark(ride, u);
+    return adminSetAll([[["noshow", ride, u]], ...(m && m.pen ? [[["penalty", m.pen]]] : []), ...(report ? [[["resolved", report], Date.now()]] : [])]);
+  }
+  const setResolved = (id, on) => adminSetAll([[["resolved", id], on ? Date.now() : undefined],
+    ...(!on && isObj((state.adminParts[""] || {}).resolved) && id in state.adminParts[""].resolved ? [[["resolved", id], undefined, "state"]] : [])]);
+  // 예전에는 신고 id를 모두가 읽는 admin/state에 적었다. 주인이 로그인하면 남은 것을 admin/links로 한 번 옮긴다.
+  let tidied = false;
+  async function tidyOldMarks() {
+    const st = state.adminParts[""];
+    if (tidied || !state.isOwner || !st || !state.linksLoaded) return;
+    tidied = true;
+    const jobs = [];   // 한 묶음이 나뉘어 저장되지 않게 묶음 단위로 모은다
+    for (const [id, at] of Object.entries(isObj(st.resolved) ? st.resolved : {})) jobs.push([[["resolved", id], at], [["resolved", id], undefined, "state"]]);
+    for (const [id, p] of Object.entries(isObj(st.penalty) ? st.penalty : {})) if (id.includes("~")) { const k = newPenKey(); jobs.push([[["penalty", k], p], [["pen", id], k], [["penalty", id]]]); }
+    for (const [ride, who] of Object.entries(isObj(st.noshow) ? st.noshow : {})) if (isObj(who))
+      for (const [u, mk] of Object.entries(who)) if (isObj(mk) && "report" in mk) jobs.push([[["noshow", ride, u, "report"], undefined, "state"]]);
+    try { for (let i = 0; i < jobs.length; i += 100) await adminSetAll(jobs.slice(i, i + 100).flat()); }
+    catch (e) { console.warn("예전 신고 표시를 옮기지 못함", e && e.code); }
   }
   const adminAct = (fn, msg) => async () => { try { await fn(); if (msg) toast(msg); } catch (e) { toast(failMsg(e)); } };
   function allReports() {
@@ -3389,7 +3436,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     for (const [coll, m] of Object.entries(sets)) for (const id of Object.keys(m || {})) { try { await F.deleteDoc(F.doc(fb.fs, coll, id)); n++; } catch (_) {} }
     for (const coll of [...COLLS.flatMap(c => SEXES.map(x => c + "_" + x)), "members"]) { try { for (const d of (await F.getDocs(F.collection(fb.fs, coll))).docs) { await F.deleteDoc(d.ref); n++; } } catch (_) {} }
     try { const ps = await F.getDocs(F.collection(fb.fs, "proofs")); for (const d of ps.docs) { try { await F.deleteDoc(d.ref); n++; } catch (_) {} } } catch (_) {}
-    for (const id of ["state", ...SEXES.map(s => "same_" + s)]) { try { await F.deleteDoc(F.doc(fb.fs, "admin", id)); } catch (_) {} }
+    for (const id of ["state", "links", ...SEXES.map(s => "same_" + s)]) { try { await F.deleteDoc(F.doc(fb.fs, "admin", id)); } catch (_) {} }
     return n;
   }
   async function openProofs(x) {
@@ -3545,7 +3592,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         const ckTxt = id => !r || !id ? "-" : (checkinOf(r, id) != null ? `도착 체크 ${hhmm(checkinOf(r, id))}` : "도착 체크 안 함");
         const voteTxt = id => { if (!r || !id) return ""; const vo = voteOf(r, id); return vo ? (vo.includes(u) ? " · 대상을 '안 왔어요'로 투표" : " · 투표함") : ""; };
         const tu = u ? tempOf(u) : null, gotReports = u ? reps.filter(y => y.user === u && y.type !== "objection").length : 0;
-        const pen = state.admin.penalty[x.id];
+        const pen = state.admin.penalty[penKeyOf(x.id)];
         const det = h("dl", { class: "rdet" },
           h("dt", { text: "방" }), h("dd", { text: r ? `${fmtDT(r.departAt)} · ${r.from} → ${r.to} · ${people(r).riders.length}명 (방장 ${nm(r.host)})` : (x.label || "(지워진 방)") }),
           u ? [h("dt", { text: "대상" }), h("dd", { text: `${nm(u)} · ${tempText(tu.temp)} · 탑승 ${tu.rides} · 노쇼 ${tu.noshow} · 받은 신고 ${gotReports}건` })] : null,
@@ -3554,30 +3601,30 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           h("dt", { text: "증거" }), h("dd", null, !x.proof && !x.photos ? "없음"
             : x.photos ? h("button", { type: "button", class: "abtn", onclick: () => openProofs(x), text: `증거 사진 보기 (${x.photos}장)` })
             : "있다고 함 · 사진은 안 올림 (신고자에게 요청)"));
-        // 노쇼 처리(신고로만): admin/state.noshow[방][사람] = { at, by, report, final? }. 이의 제기 카드에서는 확정/취소.
-        const isObjR = x.type === "objection", mk = r && u ? noshowMark(r.key, u) : null;
+        // 노쇼 처리(신고로만): admin/state.noshow[방][사람] = { at, by, final? }. 이의 제기 카드에서는 확정/취소.
+        const isObjR = x.type === "objection", mk = x.ride && u ? noshowMark(x.ride, u) : null;   // 방이 지워져도 취소는 할 수 있게
         const canMark = r && u && Date.now() >= r.departAt && people(r).riders.includes(u);
         const nsRow = NOSHOW_BY_REPORT && u && x.ride ? h("div", { class: "rpen" }, h("span", { text: "노쇼" }),
           isObjR
             ? (mk ? (mk.final
-                ? [h("b", { text: "노쇼 확정함" }), h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["noshow", x.ride, u]), "노쇼를 취소했어요."), text: "노쇼 취소" })]
-                : [h("button", { type: "button", class: "abtn red", onclick: adminAct(async () => { await adminSet(["noshow", x.ride, u, "final"], Date.now()); await adminSet(["resolved", x.id], Date.now()); }, "이의를 받아들이지 않고 노쇼로 확정했어요."), text: "노쇼 확정 (이의 기각)" }),
-                   h("button", { type: "button", class: "abtn", onclick: adminAct(async () => { await adminSet(["noshow", x.ride, u]); await adminSet(["resolved", x.id], Date.now()); }, "이의를 받아들여 노쇼를 취소했어요."), text: "노쇼 취소 (이의 인정)" })])
+                ? [h("b", { text: "노쇼 확정함" }), h("button", { type: "button", class: "abtn", onclick: adminAct(() => clearNoshow(x.ride, u), "노쇼를 취소했어요."), text: "노쇼 취소" })]
+                : [h("button", { type: "button", class: "abtn red", onclick: adminAct(() => adminSetAll([[["noshow", x.ride, u, "final"], Date.now()], [["resolved", x.id], Date.now()]]), "이의를 받아들이지 않고 노쇼로 확정했어요."), text: "노쇼 확정 (이의 기각)" }),
+                   h("button", { type: "button", class: "abtn", onclick: adminAct(() => clearNoshow(x.ride, u, x.id), "이의를 받아들여 노쇼를 취소했어요."), text: "노쇼 취소 (이의 인정)" })])
               : h("b", { text: "노쇼 처리가 취소된 상태예요" }))
-            : (mk ? [h("b", { text: `노쇼로 처리함 · ${fmtDT(mk.at)}${objectedOn(r, u) ? (mk.final ? " · 이의 기각" : " · 이의 제기됨") : ""}` }),
-                     h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["noshow", x.ride, u]), "노쇼 처리를 취소했어요."), text: "취소" })]
-              : canMark ? h("button", { type: "button", class: "abtn red", onclick: adminAct(() => adminSet(["noshow", x.ride, u], { at: Date.now(), by: state.me, report: x.id }), `${nm(u)}님을 이 방 노쇼로 처리했어요. 7일 안에 이의를 낼 수 있어요.`), text: "노쇼로 처리 (노쇼 1회 · −5℃)" })
+            : (mk ? [h("b", { text: `노쇼로 처리함 · ${fmtDT(mk.at)}${r && objectedOn(r, u) ? (mk.final ? " · 이의 기각" : " · 이의 제기됨") : ""}` }),
+                     h("button", { type: "button", class: "abtn", onclick: adminAct(() => clearNoshow(x.ride, u), "노쇼 처리를 취소했어요."), text: "취소" })]
+              : canMark ? h("button", { type: "button", class: "abtn red", onclick: adminAct(() => markNoshow(x.ride, u), `${nm(u)}님을 이 방 노쇼로 처리했어요. 7일 안에 이의를 낼 수 있어요.`), text: "노쇼로 처리 (노쇼 1회 · −5℃)" })
               : h("span", { text: "같이 탄 사람이 아니거나 출발 전이라 노쇼 처리 불가" }))) : null;
         const penRow = u && !isObjR ? h("div", { class: "rpen" }, h("span", { text: "온도 깎기" }),
-          pen ? [h("b", { text: `${pen.d}℃ 깎음` }), h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["penalty", x.id]), "깎은 온도를 되돌렸어요."), text: "되돌리기" })]
-              : [-1, -3, -5].map(d => h("button", { type: "button", class: "abtn red", onclick: adminAct(() => adminSet(["penalty", x.id], { u, d, at: Date.now() }), `${nm(u)}님 온도를 ${-d}℃ 깎았어요.`), text: `${d}℃` }))) : null;
+          pen ? [h("b", { text: `${pen.d}℃ 깎음` }), h("button", { type: "button", class: "abtn", onclick: adminAct(() => clearPenalty(x.id), "깎은 온도를 되돌렸어요."), text: "되돌리기" })]
+              : [-1, -3, -5].map(d => h("button", { type: "button", class: "abtn red", onclick: adminAct(() => setPenalty(x.id, u, d), `${nm(u)}님 온도를 ${-d}℃ 깎았어요.`), text: `${d}℃` }))) : null;
         return h("div", { class: "rcard" + (resolved ? " done" : "") },
           h("div", { class: "rh" }, h("span", { text: `${fmtDT(x.at)} · 신고자 ${nm(x.by)}${state.priv[x.by] ? " (" + state.priv[x.by].email + ")" : ""}` }), h("span", { text: resolved ? "처리됨" : "미처리" })),
           h("div", null, h("span", { class: "why", text: REPORT_REASONS[x.reason] || "기타" }), x.type === "objection" ? ` · ${nm(x.by)}님이 이의를 냄 · ${x.label || ""}` : ` · ${x.type === "ride" ? "방" : "사람"}: ${x.label || ""}`, x.user && x.type !== "objection" ? ` (대상 ${nm(x.user)})` : ""),
           x.text ? h("div", { class: "rtext", text: x.text }) : h("div", { class: "fineprint", text: "(내용 없음)" }),
           det, nsRow, penRow,
           h("div", null, x.type === "objection" ? null : hideBtn(x.ride), x.type === "objection" || !x.ride || removedAt(x.ride) ? null : delBtn(x.ride), x.type === "objection" ? null : banBtn(x.user),
-            h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["resolved", x.id], resolved ? undefined : Date.now())), text: resolved ? "미처리로 되돌리기" : "처리 완료" })));
+            h("button", { type: "button", class: "abtn", onclick: adminAct(() => setResolved(x.id, !resolved)), text: resolved ? "미처리로 되돌리기" : "처리 완료" })));
       })) : h("p", { class: "empty-s", text: "들어온 신고가 없어요." });
     } else if (tab === "bug") {
       body = bugs.length ? h("div", { class: "admin" }, bugs.map(x => {
@@ -3592,7 +3639,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           h("div", { class: "rh" }, h("span", { text: `${fmtDT(x.at)} · ${nm(x.by)}${state.priv[x.by] ? " (" + state.priv[x.by].email + ")" : ""}` }), h("span", { text: resolved ? "고침" : "확인 전" })),
           x.text ? h("div", { class: "rtext", text: x.text }) : h("div", { class: "fineprint", text: "(내용 없음)" }),
           det,
-          h("div", null, h("button", { type: "button", class: "abtn", onclick: adminAct(() => adminSet(["resolved", x.id], resolved ? undefined : Date.now())), text: resolved ? "확인 전으로 되돌리기" : "고침 · 처리 완료" })));
+          h("div", null, h("button", { type: "button", class: "abtn", onclick: adminAct(() => setResolved(x.id, !resolved)), text: resolved ? "확인 전으로 되돌리기" : "고침 · 처리 완료" })));
       })) : h("p", { class: "empty-s", text: "들어온 버그 신고가 없어요. 사용자는 마이페이지 → 버그 신고에서 보낼 수 있어요." });
     } else if (tab === "users") {
       // 가입자 검색: 이름(주인은 이메일도), "정지"·"학교"로도. 칠 때마다 다시 그리지 않고 줄만 숨김(한글 입력이 안 끊기게)
@@ -4087,7 +4134,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       unsubs.push(() => { Object.values(sexSubs).flat().forEach(f => f()); });
       unsubs.push(F.onSnapshot(F.doc(fb.fs, "reports", u.uid), d => { const l = d.exists() ? d.data().list : null; state.myReports = isObj(l) ? l : {}; }, () => {}));
       unsubs.push(F.onSnapshot(F.doc(fb.fs, "admin", "state"), d => {
-        state.adminParts[""] = d.exists() ? d.data() : {}; mergeAdmin();
+        state.adminParts[""] = d.exists() ? d.data() : {}; mergeAdmin(); if (!d.metadata.fromCache) tidyOldMarks();
         render();
       }, () => {}));
       // 관리자 공지 (admin/notice): 로그인한 모두가 읽고, 관리자가 올리고 내린다.
@@ -4101,7 +4148,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
             if (coll === "reports") state.reports = m; else if (coll === "members") state.members = m; else state.priv = m;
             render();
           }, () => toast("관리자 데이터를 못 읽었어요. Firebase 규칙을 새로 붙여 넣었는지 확인해 주세요.")));
-        } else if (!on && adminUnsubs.length) { adminUnsubs.forEach(f => f()); adminUnsubs = []; state.reports = {}; state.priv = {}; state.members = {}; }
+          adminUnsubs.push(F.onSnapshot(F.doc(fb.fs, "admin", "links"), d => { state.adminLinks = d.exists() ? d.data() : {}; if (!d.metadata.fromCache) state.linksLoaded = true; mergeAdmin(); render(); tidyOldMarks(); }, () => {}));
+        } else if (!on && adminUnsubs.length) { adminUnsubs.forEach(f => f()); adminUnsubs = []; state.reports = {}; state.adminLinks = {}; state.linksLoaded = false; mergeAdmin(); state.priv = {}; state.members = {}; }
       };
       unsubs.push(() => setAdminSubs(false));
       setAdminSubs(state.isAdmin);
