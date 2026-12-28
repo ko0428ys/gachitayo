@@ -1,6 +1,6 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1D4ED8"><link rel="manifest" id="manifest" href="manifest.webmanifest"><script>try{var t=localStorage.getItem("gachitayo-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script><script>if(/[?&]admin=1/.test(location.search)){document.getElementById("manifest").href="admin.webmanifest";document.querySelector("meta[name=theme-color]").content="#15171C";}</script><meta name="description" content="대학생 택시 동승 예약. 같은 시간 같은 방향이면 택시 한 대로, 4명이 타면 택시비가 4분의 1."><meta property="og:type" content="website"><meta property="og:site_name" content="같이타요"><meta property="og:title" content="같이타요 · 대학생 택시 동승"><meta property="og:description" content="같은 시간 같은 방향이면 택시 한 대로. 방에 들어와서 같이 타요!"><meta property="og:image" content="https://ko0428ys.github.io/gachitayo/icon-512.png"><meta property="og:url" content="https://ko0428ys.github.io/gachitayo/"><meta name="twitter:card" content="summary"></head><body><title>같이타요</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#3E6EDB"><link rel="manifest" id="manifest" href="manifest.webmanifest"><script>try{var t=localStorage.getItem("gachitayo-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script><script>if(/[?&]admin=1/.test(location.search)){document.getElementById("manifest").href="admin.webmanifest";document.querySelector("meta[name=theme-color]").content="#15171C";}</script><meta name="description" content="대학생 택시 동승 예약. 같은 시간 같은 방향이면 택시 한 대로, 4명이 타면 택시비가 4분의 1."><meta property="og:type" content="website"><meta property="og:site_name" content="같이타요"><meta property="og:title" content="같이타요 · 대학생 택시 동승"><meta property="og:description" content="같은 시간 같은 방향이면 택시 한 대로. 방에 들어와서 같이 타요!"><meta property="og:image" content="https://ko0428ys.github.io/gachitayo/icon-512.png"><meta property="og:url" content="https://ko0428ys.github.io/gachitayo/"><meta name="twitter:card" content="summary"></head><body><title>같이타요</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#F2F3F5">
+<meta name="theme-color" content="#3E6EDB">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
@@ -8,6 +8,7 @@
 /* Layout: one phone-width column of ride "tickets" (time · route · meter · seats), a fixed add button, and a bottom sheet for creating a ride. */
 :root {
   --bg: #F2F3F5;
+  --head: #3E6EDB;        /* 맨 위 파란 배경. 흰 글씨 대비 4.7:1이라 더 밝게 하면 안 됨 */
   --surface: #FFFFFF;
   --surface-2: #F7F8F9;
   --ink: #15171C;
@@ -25,14 +26,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #111317; --surface: #1A1D23; --surface-2: #20242B; --ink: #F1F2F4; --muted: #9AA1AD;
+    --bg: #111317; --head: #213F8A; --surface: #1A1D23; --surface-2: #20242B; --ink: #F1F2F4; --muted: #9AA1AD;
     --line: #2C3038; --accent: #F5BC2E; --accent-ink: #1E1600; --accent-soft: #3A3018;
     --led: #FF5A4E; --ok: #3CC488; --blue: #7AA7FF; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #111317; --surface: #1A1D23; --surface-2: #20242B; --ink: #F1F2F4; --muted: #9AA1AD;
+  --bg: #111317; --head: #213F8A; --surface: #1A1D23; --surface-2: #20242B; --ink: #F1F2F4; --muted: #9AA1AD;
   --line: #2C3038; --accent: #F5BC2E; --accent-ink: #1E1600; --accent-soft: #3A3018;
   --led: #FF5A4E; --ok: #3CC488; --blue: #7AA7FF; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
   color-scheme: dark;
@@ -40,8 +41,13 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { background: var(--bg); margin: 0; }
+html, body { margin: 0; }
+html { background: var(--bg); }   /* body에 배경을 주면 아래 파란 띠가 가려짐 */
+/* 맨 위 파란 띠: 첫 화면은 요약 카드 중간까지, 다른 화면(body.sub)은 제목 줄까지만 */
+body::before { content: ""; position: absolute; inset: 0 0 auto; height: 150px; background: var(--head); z-index: -1; }
+body.sub::before { height: 74px; }
 body {
+  position: relative;
   color: var(--ink);
   font-family: var(--f-body);
   font-size: 15px;
@@ -88,10 +94,17 @@ button { cursor: pointer; }
 .backbtn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; padding: 6px 2px; cursor: pointer; align-self: flex-start; }
 .backbtn svg { width: 20px; height: 20px; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: inherit; text-decoration: none; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
-.brand:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
-.brand:active .mark { transform: scale(.94); }
+.brand .mark:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.brand .mark:active { transform: scale(.94); }
 .mark { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(180deg, #2557E6, #14295E); display: grid; place-items: center; flex: none; }
 .mark svg { width: 26px; height: 26px; }
+.top .menu-btn, .top .brand h1, .top .brand p { color: #fff; }
+.top .mark { box-shadow: 0 0 0 1.5px rgba(255,255,255,.55); }
+.top .menu-btn:focus-visible { outline-color: #fff; }
+.myschool { position: relative; display: inline-flex; align-items: center; gap: 1px; margin: 2px 0 0; padding: 0; border: 0; background: none; color: #fff; font-size: 13.5px; font-weight: 600; line-height: 1.4; white-space: nowrap; cursor: pointer; border-radius: 4px; }
+.myschool::after { content: ""; position: absolute; inset: -6px -10px -14px; }   /* 누르는 자리 넓히기 */
+.myschool svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.myschool:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .brand h1 { white-space: nowrap; }
 @media (max-width: 430px) { .mode #mode-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .mode { padding: 9px; } .brand p { font-size: 12px; } }
 .brand h1 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: -.01em; }
@@ -445,8 +458,99 @@ details.past-box .list { margin-top: 8px; }
 .gate li span { font-size: 13.5px; color: var(--muted); }
 .gate .go { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
 .gate .go .btn { flex: none; min-height: 54px; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.gate .go .ghost-line { background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-weight: 600; }
 .gate .g-ico { width: 22px; height: 22px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
 .gate .ghost { background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; padding: 10px; cursor: pointer; }
+/* 회원가입 · 학교 고르기 */
+.gate-in.su { gap: 16px; padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: 0; }
+.gate .su h2 { font-size: 32px; line-height: 1.15; word-break: keep-all; }
+.su-top { display: flex; align-items: center; justify-content: space-between; min-height: 40px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.su-back { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin-left: -6px; padding: 0 10px 0 4px; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.su-back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gate .su .go { position: sticky; bottom: 0; margin-inline: -24px; padding: 12px 24px max(18px, env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.sc-near { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 15px; font-weight: 600; cursor: pointer; }
+.sc-near svg { width: 19px; height: 19px; fill: none; stroke: var(--blue); stroke-width: 2; stroke-linecap: round; }
+.sc-near[disabled] { color: var(--muted); }
+.sc-hint { margin: 6px 2px 0; font-size: 12.5px; color: var(--muted); }
+.sc-pick h3 { margin: 14px 2px 6px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.sc-list { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.sc { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 50px; padding: 0 16px; border: 0; background: none; text-align: left; font-size: 16px; cursor: pointer; }
+.sc + .sc { border-top: 1px solid var(--line); }
+.sc small { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.sc i { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--muted); }
+.sc[aria-pressed="true"] { font-weight: 700; background: color-mix(in srgb, var(--blue) 9%, var(--surface)); }
+.sc[aria-pressed="true"] i { border: 6px solid var(--blue); }
+.sc:focus-visible, .sc-near:focus-visible, .su-back:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.su-sel { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 0 8px 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.su-sel b { font-size: 16.5px; }
+.su-sel button { min-height: 44px; padding: 0 10px; border: 0; background: none; font-size: 14px; font-weight: 600; color: var(--blue); cursor: pointer; }
+/* 가입: 내 정보 칸 */
+.su-form { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+.prog { display: grid; gap: 6px; }
+.prog i { height: 4px; border-radius: 4px; background: var(--line); }
+.prog i.on { background: var(--blue); }
+.fd { display: flex; flex-direction: column; gap: 6px; }
+.fd label, .fd .lb, .sos > b { font-size: 14px; font-weight: 600; }
+.fd .input { min-height: 52px; background: var(--surface); border-radius: 14px; padding: 0 16px; color: var(--ink); }
+.fd .input::placeholder { color: var(--muted); opacity: 1; }
+.fd .input:focus-visible, .suf:focus-within { outline: 2px solid var(--blue); outline-offset: 0; border-color: var(--blue); }
+.fd .input[aria-invalid], .suf:has([aria-invalid]), .sex input[aria-invalid] + span { border-color: var(--led); }
+.suf { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.suf .input { flex: 1; border: 0; border-radius: 0; outline: 0 !important; }
+.eye { min-width: 64px; min-height: 52px; border: 0; background: none; font-size: 14px; font-weight: 600; color: var(--blue); cursor: pointer; }
+.ferr { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--led); }
+.ferr:empty { display: none; }
+.hint { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
+.opt { font-weight: 500; color: var(--muted); }
+.tlink { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font-size: 14.5px; font-weight: 600; color: var(--blue); cursor: pointer; }
+.tlink[disabled] { color: var(--muted); font-weight: 500; cursor: default; }
+.sex { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sex label { position: relative; cursor: pointer; }
+.sex input { position: absolute; inset: 0; opacity: 0; }
+.sex span { display: grid; place-items: center; min-height: 52px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 16px; font-weight: 500; }
+.sex input:checked + span { border: 2px solid var(--blue); font-weight: 700; background: color-mix(in srgb, var(--blue) 9%, var(--surface)); }
+.sex input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+.selw { position: relative; }
+.selw select { appearance: none; -webkit-appearance: none; padding-right: 44px; }
+.selw svg { position: absolute; right: 14px; top: 16px; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.add { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.add > b { font-size: 24px; font-weight: 400; line-height: 1; color: var(--blue); }
+.add small { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 400; color: var(--muted); }
+.sos { display: flex; flex-direction: column; gap: 14px; padding-top: 16px; border-top: 1px solid var(--line); }
+.sos > b { font-size: 16px; font-weight: 700; }
+.see { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.see dt { font-size: 13.5px; color: var(--muted); }
+.see dd { margin: 2px 0 0; font-size: 15.5px; line-height: 1.5; font-weight: 600; word-break: keep-all; }
+.env { width: 60px; height: 60px; margin-top: 10px; border-radius: 18px; display: grid; place-items: center; background: color-mix(in srgb, var(--blue) 12%, var(--surface)); color: var(--blue); }
+.env svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.env.ok { margin-top: 52px; background: color-mix(in srgb, var(--ok) 14%, var(--surface)); color: var(--ok); }
+.to { margin: 0; font-size: 16px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.gate .me { display: flex; align-items: center; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.gate .me .av { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: var(--surface); font-size: 19px; font-weight: 700; }
+.gate .me b { display: flex; align-items: center; gap: 4px; font-size: 17px; }
+.gate .me small { font-size: 14px; color: var(--muted); }
+.gate .two { display: grid; grid-template-columns: 1fr 1fr; }
+.gate .two button { min-height: 46px; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.gate .two button + button { border-left: 1px solid var(--line); }
+/* 짧은 화면에서도 첫 화면의 가입 버튼이 보이게 아래에 고정 */
+@media (max-height: 760px) {
+  .gate-in:not(.su) { gap: 12px; padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: 0; }
+  .gate-in:not(.su) .go { position: sticky; bottom: 0; gap: 8px; margin-inline: -24px; padding: 10px 24px max(10px, env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+}
+/* 같은 성별끼리만 */
+.field > .swr { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; cursor: pointer; color: var(--ink); font-weight: 400; }
+.swr b { display: block; font-size: 16px; font-weight: 600; }
+.swr small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.45; color: var(--muted); word-break: keep-all; }
+.swr input { position: absolute; opacity: 0; }
+.swr i { flex: none; position: relative; width: 52px; height: 32px; border-radius: 32px; background: #8A919D; }
+.swr i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; }
+.swr input:checked + i { background: var(--blue); }
+.swr input:checked + i::after { transform: translateX(20px); }
+.swr input:focus-visible + i { outline: 2px solid var(--blue); outline-offset: 3px; }
+.swr input:disabled + i { opacity: .55; }
+@media (prefers-reduced-motion: no-preference) { .swr i, .swr i::after { transition: background .15s, transform .15s; } }
+.rc-same { padding-left: 17px; font-size: 12.5px; font-weight: 600; color: var(--blue); }
+.whoride { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
 .agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 .agree input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--blue); }
 .agree a { color: var(--ink); }
@@ -464,7 +568,6 @@ details.past-box .list { margin-top: 8px; }
 .modal ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .modal .row { display: flex; gap: 8px; } .modal .row .btn { flex: 1; }
 #welcome .guide-body { padding: 0; }
-#consent { z-index: 45; }
 #welcome ul.rules4 { display: grid; padding: 0; gap: 8px; }
 #welcome .rules4 li { font-size: 13px; line-height: 1.3; }
 .btn.danger-fill { background: var(--led); color: #fff; }
@@ -725,15 +828,15 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
 <div class="app">
   <header class="top">
     <button type="button" class="menu-btn" id="menu-btn" aria-label="마이페이지 열기" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <a class="brand" id="home-link" href="./" aria-label="같이타요 첫 화면으로">
-      <div class="mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" fill="none"><path d="M7 19.5l2.2-6.1A3 3 0 0 1 12 11.4h8a3 3 0 0 1 2.8 2l2.2 6.1" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/><rect x="5" y="19" width="22" height="6.5" rx="2.2" fill="#FFFFFF"/><circle cx="10" cy="22.3" r="1.5" fill="#F0B01E"/><circle cx="22" cy="22.3" r="1.5" fill="#F0B01E"/><rect x="12.5" y="6.5" width="7" height="3.4" rx="1" fill="#F0B01E"/></svg>
-      </div>
+    <div class="brand">
+      <a class="mark" id="home-link" href="./" aria-label="같이타요 첫 화면으로">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 19.5l2.2-6.1A3 3 0 0 1 12 11.4h8a3 3 0 0 1 2.8 2l2.2 6.1" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/><rect x="5" y="19" width="22" height="6.5" rx="2.2" fill="#FFFFFF"/><circle cx="10" cy="22.3" r="1.5" fill="#F0B01E"/><circle cx="22" cy="22.3" r="1.5" fill="#F0B01E"/><rect x="12.5" y="6.5" width="7" height="3.4" rx="1" fill="#F0B01E"/></svg>
+      </a>
       <div>
         <h1>같이타요</h1>
-        <p>대학생 택시 동승 예약</p>
+        <button type="button" class="myschool" id="myschool"><span id="myschool-t">학교 고르기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
       </div>
-    </a>
+    </div>
     <span class="mode" id="mode"><i></i><span id="mode-text">불러오는 중</span></span>
   </header>
 
@@ -776,6 +879,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   <div class="d-prof" id="d-prof"></div>
   <section class="record" id="record" aria-label="내 탑승 기록" hidden></section>
   <button type="button" class="d-link" id="d-hist"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>내 탑승 내역</span><small class="d-hist-n" id="d-hist-n"></small><i aria-hidden="true">›</i></button>
+  <button type="button" class="d-link" id="d-info" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg><span>내 정보</span><i aria-hidden="true">›</i></button>
   <button type="button" class="d-link d-admin" id="d-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>관리자 페이지</span><i aria-hidden="true">›</i></button>
   <button type="button" class="d-link" id="d-bug"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 11v9M9 7.5 7.5 5M15 7.5 16.5 5M7 12H3.5M20.5 12H17M7 16.5l-3 1.5M17 16.5l3 1.5"/></svg><span>버그 신고 <small class="d-hist-n">이상한 점 알려 주기</small></span><i aria-hidden="true">›</i></button>
   <a class="d-link" id="d-form" href="https://forms.gle/JCxNYVzDmvjByJDKA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10l1.5 1.5L13 9M9 16h6"/></svg><span>이용 후기 설문 <small class="d-hist-n">선택 · 1~2분</small></span><i aria-hidden="true">›</i></a>
@@ -784,7 +888,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <summary>이용 안내</summary>
     <div class="guide-body">
       <div class="schcall ckcall"><span class="ck-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><path d="M9 10l2 2 4-4"/></svg></span><div><b>'도착했어요'를 눌러야 탑승으로 인정돼요</b><span>출발 20분 전~30분 후, 만나는 곳에서 한 번만 누르면 끝. 누른 사람만 같이 탄 기록이 남고 탑승 온도가 올라가요. 안 온 사람이 있으면 '신고'로 알려 주세요. 운영자가 확인해서 노쇼로 처리해요.</span></div></div>
-      <div class="schcall"><span class="sch big">학교 인증</span><div><b>학교 메일로 로그인하면 인증 마크!</b><span>학교 메일(ac.kr) 구글 계정으로 들어오면 이름 옆에 파란 '학교 인증' 마크가 붙어요. 같이 타는 사람이 학생인 걸 바로 알 수 있어요.</span></div></div>
+      <div class="schcall"><span class="sch big">학교 인증</span><div><b>학교 메일로 로그인하면 인증 마크!</b><span>학교 메일(ac.kr)로 가입하면 이름 옆에 파란 '학교 인증' 마크가 붙어요. 같이 타는 사람이 학생인 걸 바로 알 수 있어요.</span></div></div>
       <div class="guide-tabs" role="tablist" aria-label="안내 대상">
         <button type="button" role="tab" id="tab-host" aria-selected="true" aria-controls="pane-host">방장</button>
         <button type="button" role="tab" id="tab-rider" aria-selected="false" aria-controls="pane-rider">같이 타는 사람</button>
@@ -882,6 +986,10 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     </div>
 
     <div class="field">
+      <label class="swr" for="f-same"><span><b>같은 성별끼리만</b><small id="f-same-h">켜면 나와 같은 성별에게만 이 방이 보여요.</small></span><input type="checkbox" role="switch" id="f-same" aria-describedby="f-same-h"><i aria-hidden="true"></i></label>
+    </div>
+
+    <div class="field">
       <label for="f-meet">만나는 곳</label>
       <input class="input" id="f-meet" maxlength="40" placeholder="예: 정문 버스정류장 앞">
     </div>
@@ -922,7 +1030,16 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     </ol>
     <div class="go a" id="gate-go" style="--d:2s"></div>
   </div>
+  <div class="gate-in su" id="signup" hidden></div>
 </section>
+<section class="gate" id="onboard" aria-label="가입" hidden><div class="gate-in su" id="onboard-in"></div></section>
+<div class="scrim" id="sw" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sw-t">
+    <div class="grab"></div>
+    <div class="sheet-head"><h2 id="sw-t">학교 바꾸기</h2><button class="x" type="button" id="sw-close" aria-label="닫기">✕</button></div>
+    <div id="sw-list"></div>
+  </section>
+</div>
 <section class="mapper" id="mapper" aria-label="지도에서 장소 고르기" hidden>
   <div id="map"></div>
   <div class="mp-top">
@@ -939,22 +1056,6 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     <button type="button" class="btn primary" id="mp-ok" disabled>도착지로 설정</button>
   </div>
 </section>
-<div class="modal" id="consent" role="dialog" aria-modal="true" aria-labelledby="consent-t" hidden>
-  <div class="modal-in">
-    <h2 id="consent-t">이용약관·개인정보 동의</h2>
-    <p class="rp-note">이용약관: 노쇼 2번이면 정지, 방장은 방마다 2번까지 내보내기, 신고를 보고 운영자가 온도 깎기·정지를 할 수 있어요. <a href="terms.html" target="_blank" rel="noopener">이용약관 전체 보기</a></p>
-    <p class="rp-note" style="margin-bottom:-4px">개인정보 수집·이용</p>
-    <ul>
-      <li><b>무엇을</b>: 구글 이름·사진·이메일, 방·참여·도착·설문·신고 기록</li>
-      <li><b>왜</b>: 택시 동승 방 운영, 노쇼 방지와 탑승 온도, 서비스 개선을 위한 통계(이름 없이)</li>
-      <li><b>언제까지</b>: 탈퇴할 때까지 보관, 탈퇴하면 바로 삭제 (서비스를 끝내면 모두 삭제)</li>
-      <li><b>거부하면</b>: 로그인 없이 예시 방 둘러보기만 할 수 있어요</li>
-    </ul>
-    <p><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전체 보기</a></p>
-    <div id="consent-agrees"></div>
-    <div class="row"><button type="button" class="btn ghost" id="consent-no">동의 안 함</button><button type="button" class="btn primary" id="consent-yes">동의하고 시작</button></div>
-  </div>
-</div>
 <div class="modal" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-t" hidden>
   <div class="modal-in">
     <h2 id="welcome-t">같이타요 이용 안내</h2>
@@ -1047,11 +1148,45 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     { key: "cityhall", name: "제천시청",         lat: 37.1326, lon: 128.1910 },
     { key: "uirimji",  name: "의림지",           lat: 37.1733, lon: 128.2105 },
   ];
-  const placeBy = k => PLACES.find(p => p.key === k) || LEGACY_PLACES.find(p => p.key === k) || null;
-  const CAMPUS = { lat: 37.1785, lon: 128.1965 };
+  // 학교 목록 (좌표 = 2026-12-28 카카오 지도 검색값). 학교를 더할 때는 여기에 한 줄 넣으면 고르기 화면·장소·검색·필터에 모두 반영된다.
+  // main: 방 만들 때 처음 골라져 있는 출발지, places: 학교 안(없으면 PLACES 전체 = 세명대), spots: 자주 가는 곳
+  const SPOTS = {
+    jc_station: { name: "제천역", lat: 37.1280, lon: 128.2054 }, jc_terminal: { name: "제천 버스터미널", lat: 37.1425, lon: 128.2109 },
+    cj_terminal: { name: "충주공용버스터미널", lat: 36.9820, lon: 127.9149 }, cj_station: { name: "충주역", lat: 36.9760, lon: 127.9092 },
+    ch_express: { name: "청주고속버스터미널", lat: 36.6273, lon: 127.4304 }, ch_bus: { name: "청주시외버스터미널", lat: 36.6253, lon: 127.4317 }, ch_osong: { name: "오송역", lat: 36.6201, lon: 127.3276 },
+  };
+  const SCHOOLS = {
+    semyung: { name: "세명대학교", city: "제천", lat: 37.1785, lon: 128.1965, main: "semyung", places: PLACES, spots: ["jc_station", "jc_terminal"] },
+    daewon:  { name: "대원대학교", city: "제천", lat: 37.1766, lon: 128.1911, main: "daewon_main", places: [{ key: "daewon_main", name: "대원대 앞", lat: 37.1780, lon: 128.1906, campus: true }], spots: ["jc_station", "jc_terminal"] },
+    knut:    { name: "한국교통대학교", city: "충주", lat: 36.9700, lon: 127.8725, main: "knut_gate", places: [{ key: "knut_gate", name: "교통대 정문", lat: 36.9668, lon: 127.8716, campus: true }], spots: ["cj_terminal", "cj_station"] },
+    konkuk:  { name: "건국대학교 글로컬캠퍼스", short: "건국대 글로컬캠퍼스", city: "충주", lat: 36.9501, lon: 127.9081, main: "konkuk_main", places: [{ key: "konkuk_main", name: "건국대 글로컬 앞", lat: 36.9501, lon: 127.9081, campus: true }], spots: ["cj_terminal", "cj_station"] },
+    cbnu:    { name: "충북대학교", city: "청주", lat: 36.6296, lon: 127.4576, main: "cbnu_gate", places: [{ key: "cbnu_gate", name: "충북대 정문", lat: 36.6325, lon: 127.4530, campus: true }], spots: ["ch_express", "ch_bus", "ch_osong"] },
+    cju:     { name: "청주대학교", city: "청주", lat: 36.6531, lon: 127.4951, main: "cju_gate", places: [{ key: "cju_gate", name: "청주대 정문", lat: 36.6517, lon: 127.4901, campus: true }], spots: ["ch_express", "ch_bus", "ch_osong"] },
+    seowon:  { name: "서원대학교", city: "청주", lat: 36.6238, lon: 127.4816, main: "seowon_back", places: [{ key: "seowon_back", name: "서원대 후문", lat: 36.6232, lon: 127.4818, campus: true }], spots: ["ch_express", "ch_bus", "ch_osong"] },
+    knue:    { name: "한국교원대학교", city: "청주", lat: 36.6101, lon: 127.3594, main: "knue_gate", places: [{ key: "knue_gate", name: "교원대 정문", lat: 36.6068, lon: 127.3542, campus: true }], spots: ["ch_osong", "ch_express", "ch_bus"] },
+  };
+  const DEFAULT_SCHOOL = "semyung";   // 로그인 전 둘러보기, 학교 표시가 없는 옛날 방
+  const hasSchool = k => typeof k === "string" && Object.prototype.hasOwnProperty.call(SCHOOLS, k);
+  const mySchool = () => SCHOOLS[hasSchool(state.school) ? state.school : DEFAULT_SCHOOL];
+  const schoolShort = x => x.short || x.name;
+  const PLACE_BY = new Map([...LEGACY_PLACES, ...Object.entries(SPOTS).map(([key, p]) => ({ key, ...p })), ...Object.entries(SCHOOLS).flatMap(([school, x]) => x.places.map(p => ({ ...p, school })))].map(p => [p.key, p]));
+  const placeBy = k => PLACE_BY.get(k) || null;
+  const pickable = k => mySchool().places.some(p => p.key === k) || mySchool().spots.includes(k);   // 지금 학교의 방 만들기 목록에 있는 곳인지
+  const airKm = (a, b) => distKm(a, b) / ROAD_FACTOR;
+  // 어느 학교 방인지: 방에 적힌 학교 → 학교 안 장소 → 가장 가까운 학교(1.5km 안) → 기본(시범 운영 때의 방은 모두 세명대)
+  function rideSchool(r) {
+    if (hasSchool(r.school)) return r.school;
+    for (const w of ["from", "to"]) { const p = placeBy(r[w + "Key"]); if (p && p.school) return p.school; }
+    let best = null, km = 1.5;
+    for (const w of ["from", "to"]) {
+      const pos = r[w + "Pos"]; if (!validPos(pos)) continue;
+      for (const [k, x] of Object.entries(SCHOOLS)) { const d = airKm(x, pos); if (d < km) { km = d; best = k; } }
+    }
+    return best || DEFAULT_SCHOOL;
+  }
   const onCampus = (r, which) => {
     const p = placeBy(r[which + "Key"]); if (p) return !!p.campus;
-    const pos = r[which + "Pos"]; return !!(pos && isFinite(pos.lat) && isFinite(pos.lon) && distKm(CAMPUS, pos) / ROAD_FACTOR < 0.9);
+    const pos = r[which + "Pos"]; return !!(pos && isFinite(pos.lat) && isFinite(pos.lon) && airKm(SCHOOLS[rideSchool(r)], pos) < 0.9);
   };
   const ROAD_FACTOR = 1.35;
   function distKm(a, b) {
@@ -1102,15 +1237,34 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   //   checkins/<me> { at: { rideKey: ts }, obj: { rideKey: ts } }
   //   votes/<me>    { list: { rideKey: [absentIds] } }
   const COLLS = ["rides", "joins", "checkins", "votes", "surveys"];
+  // 같은 성별끼리만 타는 방: 방 id가 "s"로 시작하고, 그 방의 기록은 모두 <컬렉션>_f / <컬렉션>_m 에 따로 저장한다.
+  // 규칙이 members/<uid>.sex로 막아서 다른 성별은 방도 참여 기록도 읽지 못한다(참여 기록만 봐도 성별이 드러나기 때문). 화면에서는 합쳐서 쓴다.
+  const SEXES = ["f", "m"], SUB_MAPS = ["list", "at", "obj"];
+  const isSameKey = (coll, k) => coll === "rides" ? /^s/.test(k) : /~s[^~]*$/.test(k);
+  function mergeParts(coll) {
+    const out = {};
+    for (const part of ["", ...SEXES]) for (const [uid, d] of Object.entries((state.parts[coll] || {})[part] || {})) {
+      if (!isObj(d)) continue;
+      const o = out[uid] || (out[uid] = {});
+      for (const [f, v] of Object.entries(d)) {
+        if (!SUB_MAPS.includes(f) || !isObj(v)) { if (!part) o[f] = v; continue; }
+        o[f] = o[f] || {};
+        for (const [k, x] of Object.entries(v)) if (isSameKey(coll, k) === !!part) o[f][k] = x;
+      }
+    }
+    state.data[coll] = out;
+  }
   //   surveys/<me>  { list: { rideKey: { again, issues: [], note, at, skipped } } }
   const state = {
     mode: "loading", me: null, canWrite: true, filter: "all",
     profiles: {}, busy: new Set(), confirmDel: null, draft: {}, day: null, histTab: null, histOpen: null, histDel: null, myReports: {}, open: new Set(), peek: null, notices: {}, noticeOpen: new Set(),
     adminApp: /[?&]admin=1/.test(location.search),
     admin: { bans: {}, hidden: {}, resolved: {}, penalty: {}, noshow: {} }, reports: {}, priv: {}, isAdmin: false, email: "", agreedLocal: false, profilesLoaded: false,
+    info: null, infoLoaded: false, ob: null, members: {}, parts: {}, adminParts: {},
     data: { rides: {}, joins: {}, checkins: {}, votes: {}, surveys: {} },
     view: "rides", sdraft: {},
     backend: null, signedIn: false, account: "", browsing: false,
+    school: null, gateStep: "intro", near: null, sharedRide: null,
   };
   let db = null, user = null, fb = null;
 
@@ -1133,7 +1287,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const $ = id => document.getElementById(id);
   // replaceChildren that skips null/false children (a bare null would print the word "null").
   // 처리방침이 바뀐 시각: 이보다 먼저 동의한 사람은 로그인 후 다시 동의 창이 떠요.
-  const AGREE_AT = Date.parse("2026-12-01T13:40:00+09:00");   // 이용약관 추가(2026-12-01) → 그 전에 동의한 사람은 한 번 더 동의
+  const AGREE_AT = Date.parse("2026-12-29T01:00:00+09:00");   // 성별·태어난 해·전화번호·비상 연락처 추가(2026-12-29) → 그 전에 동의한 사람은 한 번 더 동의
   const setKids = (el, ...kids) => el.replaceChildren(...kids.filter(k => k != null && k !== false));
   let toastTimer = 0;
   function toast(msg) {
@@ -1183,10 +1337,26 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         const key = host + "~" + rid;
         if (!withRemoved && removedAt(key)) continue;   // deleted by the operator
         if (!state.isAdmin && isObj(state.admin.hidden) && state.admin.hidden[key]) continue;   // hidden by the operator
-        out.push({ ...r, rid, host, key, hiddenByAdmin: !!(isObj(state.admin.hidden) && state.admin.hidden[key]) });
+        out.push({ ...r, rid, host, key, same: isSameKey("rides", rid), hiddenByAdmin: !!(isObj(state.admin.hidden) && state.admin.hidden[key]) });
       }
     }
     return out;
+  }
+  // 운영자가 방마다 남기는 표시(숨김·삭제·노쇼). 같은 성별 방의 것은 admin/same_f·same_m에 따로 둔다:
+  // 모두가 읽는 admin/state에 두면 "나에게 안 보이는 같은 성별 방"의 방장·탑승자가 드러나 성별을 알 수 있기 때문.
+  const RIDE_MARKS = ["hidden", "removed", "noshow"];
+  function mergeAdmin() {
+    const out = {};
+    for (const f of ["bans", "hidden", "resolved", "penalty", "noshow", "removed"]) {
+      out[f] = {};
+      for (const part of ["", ...SEXES]) { const d = state.adminParts[part]; if (d && isObj(d[f]) && (!part || RIDE_MARKS.includes(f))) Object.assign(out[f], d[f]); }
+    }
+    state.admin = out;
+  }
+  function sexOfRide(key) {   // 관리자 화면에서만 쓴다(두 성별 방을 모두 받고 있을 때)
+    const i = key.indexOf("~"), host = key.slice(0, i), rid = key.slice(i + 1);
+    return SEXES.find(s => { const d = ((state.parts.rides || {})[s] || {})[host]; return d && isObj(d.list) && d.list[rid]; })
+      || SEXES.find(s => RIDE_MARKS.some(f => isObj((state.adminParts[s] || {})[f]) && state.adminParts[s][f][key])) || null;
   }
   // Host first, then joiners by the time they joined; seats beyond capacity wait.
   // 방장이 내보낸 사람: ride.kicked = {uid: {at, reason}}. 출발 30분 전까지 한 것 중 먼저 한 2개만 인정.
@@ -1352,7 +1522,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   const isPast = r => r.departAt < Date.now() - PAST_MS;
 
   // ---------- Storage ----------
-  const LS_KEY = "gachitayo-v5";
+  const LS_KEY = "gachitayo-v6";
   const EXAMPLE_NAMES = { exA: "학생 A", exB: "학생 B", exC: "학생 C", exD: "학생 D", exE: "학생 E" };
   function exampleData() {
     const now = Date.now();
@@ -1370,6 +1540,10 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         exA: { list: { r1: mk("semyung", "station", roundTo10(now + 25 * MIN), 4, "정문 버스정류장 앞"),
                        r9: mk("station", "semyung", t9, 4, "제천역 택시 승강장") } },
         exD: { list: { r3: mk("semyung", "lotte", roundTo10(now + 180 * MIN), 4, "학생회관 1층 편의점 앞") } },
+        exE: { list: { r4: mk("cbnu_gate", "ch_express", roundTo10(now + 100 * MIN), 4, "정문 버스정류장 앞"), r6: mk("daewon_main", "jc_station", roundTo10(now + 60 * MIN), 4, "학교 앞 버스정류장"),
+                       r7: mk("cju_gate", "ch_express", roundTo10(now + 90 * MIN), 4, "정문 앞"), r8: mk("knue_gate", "ch_osong", roundTo10(now + 50 * MIN), 4, "정문 앞") } },
+        exB: { list: { r5: mk("knut_gate", "cj_terminal", roundTo10(now + 140 * MIN), 4, "정문 앞"), r10: mk("konkuk_main", "cj_terminal", roundTo10(now + 80 * MIN), 4, "학교 앞 버스정류장"),
+                       r11: mk("seowon_back", "ch_express", roundTo10(now + 110 * MIN), 4, "후문 앞"), r12: mk("ch_osong", "cbnu_gate", roundTo10(now + 200 * MIN), 4, "오송역 택시 승강장") } },
       },
       joins: {
         me:  { list: { "exC~r0": t0 - 90 * MIN } },
@@ -1436,7 +1610,20 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   // Write MY document in a collection (never anyone else's).
   async function writeMine(coll, doc) {
     if (state.mode === "local") { state.data[coll][state.me] = doc; saveLocal(); render(); return; }
-    if (state.backend === "firebase") { await fb.F.setDoc(fb.F.doc(fb.fs, coll, state.me), doc); return; }
+    if (state.backend === "firebase") {
+      const base = {}, same = {}; let any = false;
+      for (const [f, v] of Object.entries(doc)) {
+        if (!SUB_MAPS.includes(f) || !isObj(v)) { base[f] = v; continue; }
+        base[f] = {}; same[f] = {};
+        for (const [k, x] of Object.entries(v)) if (isSameKey(coll, k)) { same[f][k] = x; any = true; } else base[f][k] = x;
+      }
+      const sex = state.info && state.info.sex, part = sex && (state.parts[coll] || {})[sex];
+      if (any && !part) throw { code: "unavailable" };   // 같은 성별 방 기록을 아직 못 받았는데 쓰면 예전 기록이 지워진다
+      const F = fb.F, b = F.writeBatch(fb.fs);
+      b.set(F.doc(fb.fs, coll, state.me), base);
+      if (any || (part && part[state.me])) b.set(F.doc(fb.fs, coll + "_" + sex, state.me), same);
+      await b.commit(); return;
+    }
     await db.doc(coll + "/" + state.me).set(doc);
   }
   const myDoc = coll => JSON.parse(JSON.stringify(state.data[coll][state.me] || {}));
@@ -1514,7 +1701,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           h("span", { class: "rc-time" }, h("span", { class: "clock-s num", text: hhmm(r.departAt) }), h("small", { text: shortDay(r.departAt) })),
           h("span", { class: "rc-route" },
             h("span", { class: "rc-stop from" }, h("i", { "aria-hidden": "true" }), h("b", { text: r.from || "출발지" })),
-            h("span", { class: "rc-stop to" }, h("i", { "aria-hidden": "true" }), h("b", { text: r.to || "도착지" }))),
+            h("span", { class: "rc-stop to" }, h("i", { "aria-hidden": "true" }), h("b", { text: r.to || "도착지" })),
+            r.same ? h("span", { class: "rc-same", text: "같은 성별끼리" }) : null),
           h("span", { class: "rc-side" },
             h("span", { class: "rc-meta" }, led,
               h("small", { text: isHost ? "내 방" : rider ? "참여 중" : waitingMe ? "대기 중" : fare ? `1인 ~${won(perHead(fare, seats))}원` : "" })),
@@ -1538,6 +1726,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       h("div", { class: "rail", "aria-hidden": "true" }, h("i"), h("span"), h("i", { class: "to" })),
       stopEl(r, "from"), stopEl(r, "to"));
 
+    const whoRide = past || r.example ? null : h("p", { class: "whoride", text: r.same ? "같은 성별끼리 타는 방이에요. 다른 성별에게는 보이지 않아요." : "성별 상관없이 타는 방이에요." });
     const meter = fare ? h("div", { class: "meter" },
       h("div", null, h("span", { class: "lbl", text: "예상 택시비" }), h("b", { class: "num", text: won(fare) + "원" }),
         h("span", { class: "sub", text: r.km ? `약 ${r.km}km` : "직접 입력한 금액" })),
@@ -1726,7 +1915,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     }
 
     return h("article", { class: "ride" + (rider ? " mine" : "") + (past && !needsMe(r) ? " past" : "") + (state.flash === r.key ? " flash" : ""), "data-key": r.key },
-      top, route, stepper, meter, note, meet, edited, (!started || rider) ? mapThumb(r) : null, ppl, panel, chatRow, actions.childElementCount ? actions : null, rule, surveyRow,
+      top, route, whoRide, stepper, meter, note, meet, edited, (!started || rider) ? mapThumb(r) : null, ppl, panel, chatRow, actions.childElementCount ? actions : null, rule, surveyRow,
       r.example ? null : cardFoot(r, isHost));
   }
 
@@ -1803,12 +1992,12 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       banner.hidden = false;
       if (IN_APP) {
         const ext = externalUrl();
-        setKids(banner, h("b", { text: "앱 안에서 열렸어요" }), " · 카카오톡·에브리타임 같은 앱 안에서는 구글 로그인이 막혀 있어요. 크롬이나 사파리로 열면 진짜 방을 만들고 같이 탈 수 있어요. 지금 보이는 방은 예시예요.",
+        setKids(banner, h("b", { text: "앱 안에서 열렸어요" }), " · 카카오톡·에브리타임 같은 앱 안에서는 Google로 가입할 수 없어요. 메일로 가입하거나 크롬, 사파리로 열면 진짜 방을 만들고 같이 탈 수 있어요. 지금 보이는 방은 예시예요.",
           ext ? h("div", { class: "actions" }, h("a", { class: "btn primary", href: ext, text: "브라우저로 열기" }))
               : h("p", { style: "margin:8px 0 0", text: "오른쪽 아래(또는 위) ⋯ 메뉴 → '다른 브라우저로 열기' 또는 'Safari로 열기'를 눌러 주세요." }));
       } else {
-        setKids(banner, h("b", { text: "지금 보이는 방은 예시예요" }), " · 구글로 로그인하면 진짜 방을 만들고, 같은 시간에 가는 학생들과 같이 탈 수 있어요.",
-          h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", onclick: login, text: "Google로 로그인" })));
+        setKids(banner, h("b", { text: "지금 보이는 방은 예시예요" }), " · 로그인하면 진짜 방을 만들고, 같은 시간에 가는 학생들과 같이 탈 수 있어요.",
+          h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", onclick: askLogin, text: "가입하거나 로그인하기" })));
       }
     } else if (state.mode === "local") {
       banner.hidden = false;
@@ -1821,18 +2010,20 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const acct = $("acct");
     if (state.backend === "firebase" && state.signedIn) {
       acct.hidden = false;
-      setKids(acct, `${state.account || "구글"} 계정으로 로그인했어요 · `, h("button", { class: "linkbtn", type: "button", onclick: logout, text: "로그아웃" }));
+      setKids(acct, `${state.account || "내"} 계정으로 로그인했어요 · `, h("button", { class: "linkbtn", type: "button", onclick: logout, text: "로그아웃" }));
     } else if (state.backend === "firebase") {
       acct.hidden = false;
-      setKids(acct, h("button", { class: "linkbtn", type: "button", onclick: () => { closeDrawer(); IN_APP ? toast("크롬이나 사파리로 열어서 로그인해 주세요.") : login(); }, text: "Google로 로그인하기" }));
+      setKids(acct, h("button", { class: "linkbtn", type: "button", onclick: askLogin, text: "가입하거나 로그인하기" }));
     } else acct.hidden = true;
-    renderConsent(); renderWelcome();
+    renderOnboard(); renderWelcome();
     if (state.adminApp && state.signedIn && state.rolesLoaded && !state.isAdmin) {
       banner.hidden = false;
       setKids(banner, h("b", { text: "관리자 계정이 아니에요" }), ` · 지금 ${state.email || "이 계정"}으로 로그인했어요. 관리자 앱은 운영자 계정에서만 열려요.`,
         h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", onclick: logout, text: "로그아웃" })));
     }
     $("d-quit").hidden = !(state.backend === "firebase" && state.signedIn);
+    $("d-info").hidden = !(state.signedIn && state.info && state.info.sex);
+    if (state.syncSex) state.syncSex();
     if (!$("drawer").hidden) {
       const prof = $("d-prof"), pr = state.profiles[state.me] || {};
       const av = h("span", { class: "av", "aria-hidden": "true" });
@@ -1847,7 +2038,10 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       $("d-hist-n").textContent = `예정 ${mineUp.length} · 지난 ${pastN}`;
     }
 
-    const rides = allRides();
+    const mySexHosts = (state.parts.rides || {})[state.info && state.info.sex] || {};   // 관리자는 두 성별 방을 모두 받으므로 일반 목록에서는 거른다
+    const every = allRides().filter(r => !r.same || mySexHosts[r.host]), here = hasSchool(state.school) ? state.school : DEFAULT_SCHOOL;
+    const rides = every.filter(r => rideSchool(r) === here || r.key === state.sharedRide);   // 고른 학교 방만 (공유 링크로 연 방은 다른 학교여도 보임)
+    renderSchoolName();
     // My record
     const rec = $("record");
     if (state.me && state.mode !== "loading") {
@@ -1885,7 +2079,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const members = state.mode === "live" ? Object.values(state.profiles).filter(p => isObj(p) && p.agreed).length : 0;
       box.hidden = members < USERS_SHOW;
       if (!box.hidden) {
-        const trips = rides.filter(r => Date.now() > r.departAt + 30 * MIN && (() => { const { riders } = people(r), v = verdict(r); return riders.filter(x => v[x] !== "noshow").length >= 2; })()).length;   // 관리자 이용내역과 같은 기준: 도착 체크 깜빡해도(미확인) 탄 걸로
+        const trips = every.filter(r => Date.now() > r.departAt + 30 * MIN && (() => { const { riders } = people(r), v = verdict(r); return riders.filter(x => v[x] !== "noshow").length >= 2; })()).length;   // 관리자 이용내역과 같은 기준: 도착 체크 깜빡해도(미확인) 탄 걸로
         setKids($("s-users-t"), "함께하는 사람 ", h("b", { text: `${members}명` }), ...(trips ? [" · 동승 성공 ", h("b", { text: `${trips}건` })] : []));
       }
     }
@@ -1915,14 +2109,14 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const sorted = rides.sort((a, b) => a.departAt - b.departAt);
     // 출발한 내 방은 '도착했어요'를 아직 안 눌렀을 때만(needsMe, 체크 시간 +30분까지) 맨 위에 남음. 누른 사람은 출발하면 바로 '내 탑승 내역'으로.
     const top = r => needsMe(r);
-    const urgent = sorted.filter(top);
+    const urgent = (state.mode === "local" ? rides : every).filter(top).sort((a, b) => a.departAt - b.departAt);   // 내가 할 일은 다른 학교 방이어도 보임
     for (const r of urgent) openOnce(r.key);
     const now = sorted.filter(r => !top(r) && Date.now() < r.departAt && pass(r) && passDay(r));
     // 할 일이 있는 내 방(도착 체크·탑승 확인)은 목록 박스 위에 따로, 펼친 채로
     $("todo-list").hidden = !urgent.length || state.mode === "loading";
     setKids($("todo-list"), ...urgent.map(rideCard));
     // Departed rides leave the list after that; only my own show up, folded, under "내 지난 탑승".
-    renderQuickSurvey(sorted);
+    renderQuickSurvey(every.sort((a, b) => a.departAt - b.departAt));
 
     const list = $("list");
     if (state.mode === "loading") {
@@ -1948,6 +2142,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (other) { $("todo-list").hidden = true; $("more-hint").hidden = true; }
     $("days").hidden = other;
     document.querySelector(".summary").hidden = other;
+    document.body.classList.toggle("sub", other);   // 파란 띠 높이
     $("stats-back").hidden = !other;
     if (other) $("fab").hidden = true;
     $("stats").hidden = !statsView;
@@ -2206,7 +2401,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
 
   // ---------- Create sheet ----------
-  let fareTouched = false;
+  let fareTouched = false, lastEst = 0;
   // ---------- Kakao map picker ----------
   const KAKAO_KEY = "82df1b5538e6c6261ab76047ce3f27e8";
   const MAP_OK = /(^|\.)ko0428ys\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
@@ -2216,7 +2411,8 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const which = sel.id === "f-from" ? "from" : "to", mp = mapPick[which];
     setKids(sel, h("option", { value: "custom", text: "직접 입력" }),
       mp ? h("option", { value: "map", text: "지도: " + mp.name }) : null,
-      h("optgroup", { label: "학교 안" }, ...PLACES.map(p => h("option", { value: p.key, text: p.name }))));
+      h("optgroup", { label: schoolShort(mySchool()) }, ...mySchool().places.map(p => h("option", { value: p.key, text: p.name }))),
+      h("optgroup", { label: "자주 가는 곳" }, ...mySchool().spots.map(k => h("option", { value: k, text: SPOTS[k].name }))));
     sel.value = value; selPrev[which] = value;
   }
   let kakaoReady = null;
@@ -2247,7 +2443,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     let k;
     try { k = await loadKakao(); } catch (_) { closeMapPicker(false); toast("지도를 불러오지 못했어요. 목록에서 고르거나 직접 입력해 주세요."); return; }
     const selKey = $("f-" + which).value;
-    const start = (selKey === "map" && mapPick[which]) || placeBy(selKey) || pickedPlace(isFrom ? "to" : "from").place || placeBy("semyung");
+    const start = (selKey === "map" && mapPick[which]) || placeBy(selKey) || pickedPlace(isFrom ? "to" : "from").place || mySchool();
     if (!mp.map) {
       mp.map = new k.maps.Map($("map"), { center: new k.maps.LatLng(start.lat, start.lon), level: 3 });
       mp.geo = new k.maps.services.Geocoder();
@@ -2305,7 +2501,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const sel = $("f-" + which);
     if (ok && mp.cur) {
       const label = $("mp-label").value.trim().slice(0, 30);
-      const short = mp.cur.addr.replace(/^(충청북도|충북)\s*제천시\s*/, "");
+      const short = mp.cur.addr.replace(/^(충청북도|충북)\s*(제천|충주|청주)시\s*/, "");
       mapPick[which] = { ...mp.cur, name: label || short || "지도에서 고른 곳" };
       fillSelect(sel, "map"); fareTouched = false;
     }
@@ -2324,7 +2520,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         mp.map.setLevel(3); mp.map.setCenter(new k.maps.LatLng(lat, lon)); mapIdle();
       } }, h("b", { text: d.place_name }), h("span", { text: d.road_address_name || d.address_name || "" })))));
       ul.hidden = false;
-    }, { location: new k.maps.LatLng(37.15, 128.2), radius: 20000, size: 8 });
+    }, { location: new k.maps.LatLng(mySchool().lat, mySchool().lon), radius: 20000, size: 8 });
   }
   function mapLocate() {
     const k = window.kakao; if (!navigator.geolocation || !mp.map || !k) return toast("이 기기에서는 내 위치를 쓸 수 없어요.");
@@ -2364,7 +2560,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           hideSugg(which); $("f-" + which + "-custom").value = ""; fillSelect($("f-" + which), "map"); fareTouched = false; updatePreview();
         } }, h("b", { text: d.place_name }), h("span", { text: d.road_address_name || d.address_name || "" })))));
         ul.hidden = false;
-      }, { location: new k.maps.LatLng(37.15, 128.2), radius: 20000, size: 5 });
+      }, { location: new k.maps.LatLng(mySchool().lat, mySchool().lon), radius: 20000, size: 5 });
     }, 300);
   }
 
@@ -2399,8 +2595,11 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     ["from", "to"].forEach(w => { if ($("f-" + w).value !== "custom") hideSugg(w); });
     ["from", "to"].forEach(w => { const b = $("f-" + w + "-map"); b.hidden = !MAP_OK; b.classList.toggle("on", $("f-" + w).value === "map"); });
     const a = pickedPlace("from"), b = pickedPlace("to");
-    const km = distKm(a.place, b.place), est = a.key !== b.key ? fareFor(km) : null;
-    if (!fareTouched && est) $("f-fare").value = est;
+    const km = distKm(a.place, b.place), est = km && (a.key !== b.key || a.key === "map") ? fareFor(km) : null;   // 지도에서 고른 곳은 key가 모두 "map"이라 거리로만 판단
+    if (!fareTouched) {
+      if (est) $("f-fare").value = lastEst = est;
+      else if (lastEst && Number($("f-fare").value) === lastEst) $("f-fare").value = "";   // 거리를 모르는 곳으로 바꾸면 앞에 계산한 요금을 남기지 않음
+    }
     const fare = Number($("f-fare").value) || 0;
     const seats = Number(document.querySelector('input[name="seats"]:checked').value);
     const when = $("f-time").value ? `${dateText(cal.picked)} ${$("f-time").value} 출발 · ` : "";
@@ -2512,9 +2711,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     editing = { key: r.key, rid: r.rid, people: hasPeople };
     fareTouched = true; mapPick.from = null; mapPick.to = null;
     ["from", "to"].forEach(w => {
-      const key = r[w + "Key"], name = r[w], pos = r[w + "Pos"], legacy = key && !PLACES.some(p => p.key === key) ? placeBy(key) : null;
+      const key = r[w + "Key"], name = r[w], pos = r[w + "Pos"], legacy = key && !pickable(key) ? placeBy(key) : null;
       $("f-" + w + "-custom").value = "";
-      if (key && PLACES.some(p => p.key === key)) fillSelect($("f-" + w), key);
+      if (key && pickable(key)) fillSelect($("f-" + w), key);
       else if (isObj(pos) || (legacy && legacy.lat)) { mapPick[w] = { name, addr: r[w + "Addr"] || "", lat: isObj(pos) ? pos.lat : legacy.lat, lon: isObj(pos) ? pos.lon : legacy.lon }; fillSelect($("f-" + w), "map"); }
       else { fillSelect($("f-" + w), "custom"); $("f-" + w + "-custom").value = name || ""; }
     });
@@ -2524,17 +2723,18 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const seat = $("f-seats-" + r.seats); if (seat) seat.checked = true;
     $("f-meet").value = r.meet || ""; $("f-note").value = r.note || ""; $("f-chat").value = r.chat || ""; $("f-fare").value = r.fare || ""; $("f-err").textContent = "";
     $("f-time").value = startTime;
+    $("f-same").checked = !!r.same; $("f-same").disabled = true; $("f-same-h").textContent = "방을 만든 뒤에는 바꿀 수 없어요.";
     setSheetMode(hasPeople ? "people" : "alone", false);
     updatePreview(); $("scrim").hidden = false;
     requestAnimationFrame(() => twSet(startTime));
   }
   function openSheet() {
-    if (state.backend === "firebase" && !state.signedIn) { if (IN_APP) return toast("크롬이나 사파리로 열어서 로그인해 주세요."); return login(); }
+    if (state.backend === "firebase" && !state.signedIn) return askLogin();
     if (!state.canWrite) return;
     if (isBlocked()) return toast(blockMsg() + ".");
     editing = null; setSheetMode(false, false);
     fareTouched = false; mapPick.from = null; mapPick.to = null;
-    fillSelect($("f-from"), "semyung"); fillSelect($("f-to"), "custom");
+    fillSelect($("f-from"), mySchool().main); fillSelect($("f-to"), mySchool().spots[0]);
     $("f-from-custom").value = ""; $("f-to-custom").value = ""; hideSugg("from"); hideSugg("to");
     const t = new Date(roundTo10(Date.now() + 30 * MIN));
     const startTime = hhmm(t.getTime());
@@ -2542,6 +2742,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     cal.month = new Date(cal.picked.getFullYear(), cal.picked.getMonth(), 1);
     renderCal();
     $("f-seats-4").checked = true; $("f-meet").value = ""; $("f-note").value = ""; $("f-chat").value = ""; $("f-err").textContent = "";
+    $("f-same").checked = false; $("f-same").disabled = false; $("f-same-h").textContent = "켜면 나와 같은 성별에게만 이 방이 보여요.";
     $("f-time").value = startTime;
     updatePreview(); $("scrim").hidden = false;
     requestAnimationFrame(() => twSet(startTime));   // the wheel can only scroll once the sheet is visible
@@ -2565,7 +2766,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     if (!chat) { err.textContent = "카카오톡 오픈채팅방을 만들고 링크를 붙여 넣어 주세요. 같이 탈 사람과 연락할 곳이에요."; $("f-chat").focus(); return; }
     if (!validChat(chat)) { err.textContent = "오픈채팅 링크는 https://open.kakao.com/o/ 로 시작하는 주소만 넣을 수 있어요."; $("f-chat").focus(); return; }
     const seats = Number(document.querySelector('input[name="seats"]:checked').value);
-    const ride = { chat: chat || null, fromKey: a.key, toKey: b.key, from: a.name.slice(0, 30), to: b.name.slice(0, 30), departAt, seats, fare,
+    const ride = { school: hasSchool(state.school) ? state.school : DEFAULT_SCHOOL, chat: chat || null, fromKey: a.key, toKey: b.key, from: a.name.slice(0, 30), to: b.name.slice(0, 30), departAt, seats, fare,
       km: distKm(a.place, b.place) || null, meet: $("f-meet").value.trim().slice(0, 40), createdAt: Date.now(),
       note: $("f-note").value.trim().slice(0, 60),
       fromAddr: a.addr ? String(a.addr).slice(0, 60) : null, toAddr: b.addr ? String(b.addr).slice(0, 60) : null,
@@ -2574,7 +2775,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     try {
       const doc = myDoc("rides"); const list = isObj(doc.list) ? doc.list : {};
       for (const [k, r] of Object.entries(list)) if (!isObj(r)) delete list[k];
-      list["r" + Date.now().toString(36)] = ride; doc.list = list;
+      list[($("f-same").checked ? "s" : "r") + Date.now().toString(36)] = ride; doc.list = list;
       await writeMine("rides", doc);
       closeSheet(); state.filter = "all"; render();
       toast("방을 열었어요. 같이 탈 사람이 들어오면 자리가 채워져요.");
@@ -2655,7 +2856,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   $("swap").addEventListener("click", () => {
     const f = $("f-from").value, t = $("f-to").value, fc = $("f-from-custom").value, tc = $("f-to-custom").value;
     const mf = mapPick.from; mapPick.from = mapPick.to; mapPick.to = mf;
-    fillSelect($("f-from"), t === "map" && !mapPick.from ? "semyung" : t); fillSelect($("f-to"), f === "map" && !mapPick.to ? "custom" : f);
+    fillSelect($("f-from"), t === "map" && !mapPick.from ? mySchool().main : t); fillSelect($("f-to"), f === "map" && !mapPick.to ? "custom" : f);
     $("f-from-custom").value = tc; $("f-to-custom").value = fc;
     fareTouched = false; updatePreview();
   });
@@ -2677,6 +2878,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   $("d-stats").addEventListener("click", () => { closeDrawer(); state.view = "stats"; render(); window.scrollTo({ top: 0 }); });
   $("d-hist").addEventListener("click", () => { closeDrawer(); state.view = "history"; state.histOpen = null; render(); window.scrollTo({ top: 0 }); });
   $("d-admin").addEventListener("click", () => { closeDrawer(); state.view = "admin"; render(); window.scrollTo({ top: 0 }); });
+  $("d-info").addEventListener("click", () => openMyInfo());
   $("stats-back").addEventListener("click", () => { state.view = "rides"; render(); window.scrollTo({ top: 0 }); });
   $("d-bug").addEventListener("click", () => {
     if (state.mode !== "live") return toast("로그인하면 버그 신고를 보낼 수 있어요. 급하면 문의하기로 알려 주세요.");
@@ -2723,7 +2925,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   setInterval(render, 30000);
 
   // ---------- Boot ----------
-  function startLocal() { state.mode = "local"; state.me = "me"; state.canWrite = true; state.data = loadLocal(); render(); }
+  function startLocal() { state.mode = "local"; state.me = "me"; const k = lsGet(schoolKey()); state.school = hasSchool(k) ? k : DEFAULT_SCHOOL; state.canWrite = true; state.data = loadLocal(); render(); }
   async function resolveProfiles() {
     if (!user) return;
     const ids = [...new Set(COLLS.flatMap(c => Object.keys(state.data[c])))];
@@ -2774,12 +2976,321 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     }
   }
   const G_ICON = '<svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
+  // ---------- 학교 고르기 ----------
+  // 저장: 이 기기(localStorage, 계정별) + 로그인했으면 profiles/<uid>.campus (다른 기기에서도 이어짐). 학교 인증(profiles.school)과는 다른 값.
+  const schoolKey = () => "gachitayo-school:" + (state.signedIn ? state.me : "guest");
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const saveCampus = k => fb.F.setDoc(fb.F.doc(fb.fs, "profiles", state.me), { campus: k }, { merge: true }).catch(e => console.warn("학교를 계정에 저장하지 못함(이 기기에는 저장됨)", e && e.code));
+  function setSchool(k) {
+    if (!hasSchool(k)) return;
+    state.school = k; state.day = null; state.filter = "all"; state.sharedRide = null; state.near = null;
+    try { localStorage.setItem(schoolKey(), k); } catch (_) {}
+    if (state.backend === "firebase" && state.signedIn) saveCampus(k);
+    render();
+  }
+  function renderSchoolName() {
+    const x = hasSchool(state.school) || !state.signedIn ? mySchool() : null;
+    $("myschool-t").textContent = x ? schoolShort(x) : "학교 고르기";
+    $("myschool").setAttribute("aria-label", x ? `지금 학교 ${x.name}, 바꾸기` : "학교 고르기");
+  }
+  const NEAR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+  // 위치는 버튼을 눌렀을 때만 묻고, 이 기기 안에서 거리만 잰 뒤 버린다(저장·전송 안 함). 자동으로 고르지 않는다.
+  function findNear(done) {
+    if (!navigator.geolocation) { toast("이 기기에서는 내 위치를 쓸 수 없어요. 목록에서 골라 주세요."); return done(); }
+    navigator.geolocation.getCurrentPosition(pos => {
+      const me = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      const l = Object.entries(SCHOOLS).map(([k, x]) => [k, airKm(me, x)]).sort((a, b) => a[1] - b[1]).filter(x => x[1] <= 30);
+      state.near = l.slice(0, 2);
+      if (!l.length) toast("가까운 곳에 등록된 학교가 없어요. 목록에서 골라 주세요.");
+      done();
+    }, () => { toast("위치를 알 수 없어요. 목록에서 골라 주세요."); done(); }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
+  }
+  function schoolPicker(sel, onPick, redraw) {
+    const row = (k, km) => h("button", { type: "button", class: "sc", "aria-pressed": String(k === sel), onclick: () => onPick(k) },
+      h("span", null, SCHOOLS[k].name, km == null ? null : h("small", { text: km < 1 ? "1km 안" : `약 ${Math.round(km)}km` })), h("i", { "aria-hidden": "true" }));
+    const near = h("button", { type: "button", class: "sc-near" }), label = h("span", { text: "내 위치로 찾기" });
+    near.innerHTML = NEAR_ICON; near.append(label);
+    near.addEventListener("click", () => { near.disabled = true; label.textContent = "가까운 학교를 찾는 중"; findNear(redraw); });
+    const nearKeys = (state.near || []).map(x => x[0]);
+    return h("div", { class: "sc-pick" }, near, h("p", { class: "sc-hint", text: "위치는 거리를 잴 때만 쓰고 저장하지 않아요." }),
+      nearKeys.length ? [h("h3", { text: "가까운 학교" }), h("div", { class: "sc-list" }, ...state.near.map(([k, km]) => row(k, km)))] : null,
+      ...[...new Set(Object.values(SCHOOLS).map(x => x.city))].flatMap(c => {
+        const l = Object.keys(SCHOOLS).filter(k => SCHOOLS[k].city === c && !nearKeys.includes(k));
+        return l.length ? [h("h3", { text: c }), h("div", { class: "sc-list" }, ...l.map(k => row(k)))] : [];
+      }));
+  }
+  const suBack = (text, fn) => { const b = h("button", { type: "button", class: "su-back", onclick: fn }); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'; b.append(text); return b; };
+  // ---------- 가입 · 내 정보 ----------
+  // 순서: Google 또는 메일로 로그인 → (메일이면 메일 확인) → 학교 → 내 정보 → 약관. 빠진 단계만 나온다(전부터 쓰던 사람은 내 정보와 약관만).
+  // 내 정보(성별·태어난 해·전화번호·비상 연락처)는 members/<uid>에 저장하고 본인과 주인만 읽는다. 화면에 다른 사람의 성별을 표시하지 않는다.
+  // 약관에 동의하고 "가입하기"를 누르기 전에는 이름·사진·내 정보를 아무것도 저장하지 않는다.
+  const MIN_AGE = 19;   // 올해 19세가 되는 사람부터(태어난 해로 계산). 바꾸면 firestore.rules의 members와 terms.html도 같이.
+  const maxYear = () => new Date().getFullYear() - MIN_AGE;
+  const digits = s => String(s || "").replace(/\D/g, "").slice(0, 11);
+  function telFmt(s) {
+    const d = digits(s);
+    if (d.startsWith("02")) return d.length < 3 ? d : d.length < 6 ? d.slice(0, 2) + "-" + d.slice(2) : d.slice(0, 2) + "-" + d.slice(2, d.length > 9 ? 6 : 5) + "-" + d.slice(d.length > 9 ? 6 : 5, 10);
+    return d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + "-" + d.slice(3) : d.slice(0, 3) + "-" + d.slice(3, d.length === 10 ? 6 : 7) + "-" + d.slice(d.length === 10 ? 6 : 7);
+  }
+  function telInput(t) {   // 하이픈을 넣어 주되 가운데를 고칠 때 커서가 끝으로 튀지 않게
+    const end = t.selectionStart === t.value.length, n = digits(t.value.slice(0, t.selectionStart)).length;
+    t.value = telFmt(t.value);
+    if (end) return;
+    let p = 0, c = 0; while (c < n && p < t.value.length) if (/\d/.test(t.value[p++])) c++;
+    t.setSelectionRange(p, p);
+  }
+  const svgEl = (cls, d) => { const e = h("div", { class: cls, "aria-hidden": "true" }); e.innerHTML = `<svg viewBox="0 0 24 24">${d}</svg>`; return e; };
+  const suHead = (t, p) => h("div", null, h("h2", { tabindex: "-1", style: "outline:0", text: t }), p ? h("p", { class: "lead", text: p }) : null);
+  const errEl = (id, msg) => h("p", { class: "ferr", id: "e-" + id, role: "alert", text: msg || "" });
+  const optTag = () => h("span", { class: "opt", text: " (선택)" });
+  // 칸 하나: 이름표 + 입력 + 오류 + 도움말. val/err는 {id: 값} 모음에서 읽고 쓴다.
+  function field(o, id, label, attrs, hint) {
+    const inp = h("input", { class: "input", id: "i-" + id, autocomplete: "off", "aria-invalid": o.err[id] ? "true" : null, "aria-describedby": "e-" + id, ...attrs });
+    inp.value = o.v[id] || "";
+    inp.addEventListener("input", () => { if (attrs.type === "tel") telInput(inp); o.v[id] = inp.value; clearErr(o, id); });
+    return h("div", { class: "fd" }, h("label", { for: "i-" + id }, label), inp, errEl(id, o.err[id]), hint ? h("p", { class: "hint", text: hint }) : null);
+  }
+  function pwField(o, id, attrs) {
+    const f = field(o, id, "비밀번호", { type: "password", maxlength: "100", ...attrs }), inp = f.querySelector("input"), box = h("div", { class: "suf" });
+    const eye = h("button", { type: "button", class: "eye", "aria-pressed": "false", text: "보기", onclick: () => { const on = inp.type === "password"; inp.type = on ? "text" : "password"; eye.textContent = on ? "숨기기" : "보기"; eye.setAttribute("aria-pressed", String(on)); inp.focus(); } });
+    inp.replaceWith(box); box.append(inp, eye);
+    return f;
+  }
+  function clearErr(o, id) {
+    if (!o.err[id]) return;
+    delete o.err[id]; const e = $("e-" + id); if (e) e.textContent = "";
+    document.querySelectorAll(`[aria-describedby="e-${id}"]`).forEach(x => x.removeAttribute("aria-invalid"));
+  }
+  // 오류가 있으면 다시 그리고 첫 오류 칸으로. 없으면 false.
+  function showErr(o, errs, box, redraw) {
+    o.err = Object.fromEntries(Object.entries(errs).filter(x => x[1]));
+    if (!Object.keys(o.err).length) return false;
+    redraw();
+    const f = box.querySelector('[aria-invalid="true"]') || box.querySelector(".ferr:not(:empty)");
+    if (f) { if (f.focus) f.focus({ preventScroll: true }); f.scrollIntoView({ block: "center" }); }
+    return true;
+  }
+
+  // --- 메일로 가입 · 로그인 (로그인 전 화면) ---
+  let gf = { v: {}, err: {}, busy: false, sent: false };
+  const okMail = m => /^[^\s@]+@([\w-]+\.)+[\w-]{2,}$/.test(String(m || "").trim());
+  function authMsg(e) {
+    const c = String(e && e.code || "").replace("auth/", "");
+    if (c === "email-already-in-use") return "이미 가입한 메일이에요. 로그인해 주세요. Google로 가입했다면 Google로 로그인하면 돼요.";
+    if (["invalid-credential", "wrong-password", "user-not-found", "invalid-login-credentials"].includes(c)) return "메일이나 비밀번호가 맞지 않아요. Google로 가입했다면 아래 Google로 로그인해 주세요.";
+    if (c === "invalid-email") return "메일 주소를 다시 확인해 주세요.";
+    if (c === "weak-password" || c === "password-does-not-meet-requirements") return "비밀번호를 더 어렵게 정해 주세요.";
+    if (c === "too-many-requests") return "너무 여러 번 눌렀어요. 잠시 후 다시 해 주세요.";
+    if (c === "operation-not-allowed" || c === "admin-restricted-operation") return "메일로 가입하기는 아직 준비 중이에요. Google로 가입해 주세요.";
+    if (c === "user-disabled") return "사용이 막힌 계정이에요. 문의하기로 알려 주세요.";
+    if (c === "network-request-failed") return "인터넷 연결을 확인해 주세요.";
+    return "처리하지 못했어요. 잠시 후 다시 해 주세요.";
+  }
+  function goGate(step) { state.gateStep = step; gf.err = {}; gf.sent = false; if (step === "intro") gf.v = {}; delete $("signup").dataset.step; renderGate(); $("gate").scrollTop = 0; const t = step === "intro" ? null : $("signup").querySelector("h2"); if (t) t.focus({ preventScroll: true }); }
+  function drawSignup() {
+    const box = $("signup"), y = $("gate").scrollTop, st = state.gateStep;
+    const act = (errs, fn) => async ev => {
+      ev.preventDefault();
+      if (gf.busy || !fb || showErr(gf, errs(), box, drawSignup)) return;
+      gf.busy = true; const b = box.querySelector(".go .primary"); b.disabled = true;
+      try { await fn(); } catch (e) { gf.busy = false; if (!state.signedIn) showErr(gf, { all: authMsg(e) }, box, drawSignup); else toast(authMsg(e)); }
+      finally { gf.busy = false; const n = box.querySelector(".go .primary"); if (n) n.disabled = false; }
+    };
+    const mailErr = () => okMail(gf.v.mail) ? "" : "메일 주소를 끝까지 적어 주세요.";
+    const mail = hint => field(gf, "mail", "메일 주소", { type: "email", autocomplete: "username", autocapitalize: "none", spellcheck: "false", maxlength: "120", placeholder: hint });
+    const go = (t, ...x) => h("div", { class: "go" }, errEl("all", gf.err.all), h("button", { type: "submit", class: "btn primary", text: t }), ...x);
+    let form;
+    if (st === "mail") form = h("form", { class: "su-form", novalidate: true, onsubmit: act(
+        () => ({ mail: mailErr(), pw: (gf.v.pw || "").length < 8 ? "비밀번호는 8자 이상이어야 해요." : "", name: (gf.v.name || "").trim().length < 2 ? "이름을 2자 이상 적어 주세요." : "" }),
+        async () => {
+          verifyAt = Date.now();   // 가입하자마자 확인 화면이 먼저 그려지므로 여기서 60초를 재기 시작
+          const c = await fb.Au.createUserWithEmailAndPassword(fb.auth, gf.v.mail.trim(), gf.v.pw);
+          await fb.Au.updateProfile(c.user, { displayName: gf.v.name.trim().slice(0, 20) });
+          state.account = c.user.displayName || state.account; gf.v = {};
+          await sendVerify();
+        }) },
+        h("div", { class: "su-top" }, suBack("처음으로", () => goGate("intro"))), suHead("메일로 가입", "평소에 자주 보는 메일이면 돼요. 학교 메일(ac.kr)로 가입하면 이름 옆에 학교 인증 마크가 붙어요."),
+        mail("자주 보는 메일 주소"), pwField(gf, "pw", { autocomplete: "new-password", placeholder: "8자 이상" }),
+        field(gf, "name", "이름", { maxlength: "10", autocomplete: "name", placeholder: "예: 홍길동" }, "같이 타는 사람에게 보여요."), go("다음"));
+    else if (st === "forgot") form = gf.sent
+      ? h("form", { class: "su-form", onsubmit: ev => { ev.preventDefault(); goGate("login"); } }, h("div", { class: "su-top" }, suBack("로그인", () => goGate("login"))), svgEl("env", '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/>'),
+          suHead("메일을 보냈어요"), h("p", { class: "to" }, h("b", { text: gf.v.mail.trim() }), "으로 가입했다면 비밀번호를 새로 정하는 메일이 와요. 안 오면 스팸함을 봐 주세요."), go("로그인으로 돌아가기"))
+      : h("form", { class: "su-form", novalidate: true, onsubmit: act(() => ({ mail: mailErr() }), async () => {
+          try { await fb.Au.sendPasswordResetEmail(fb.auth, gf.v.mail.trim()); } catch (e) { if (!e || e.code !== "auth/user-not-found") throw e; }   // 가입한 메일인지는 알려 주지 않는다
+          gf.sent = true; drawSignup(); }) },
+          h("div", { class: "su-top" }, suBack("로그인", () => goGate("login"))), suHead("비밀번호를 새로 정해요", "가입한 메일로 링크를 보내 드려요."), mail("가입할 때 쓴 메일"), go("메일 보내기"));
+    else {
+      const ico = h("span", { class: "g-ico" }); ico.innerHTML = G_ICON;
+      form = h("form", { class: "su-form", novalidate: true, onsubmit: act(() => ({ mail: mailErr(), pw: gf.v.pw ? "" : "비밀번호를 적어 주세요." }), async () => { await fb.Au.signInWithEmailAndPassword(fb.auth, gf.v.mail.trim(), gf.v.pw); gf.v = {}; }) },
+        h("div", { class: "su-top" }, suBack("처음으로", () => goGate("intro"))), suHead("로그인"), mail("가입할 때 쓴 메일"), pwField(gf, "pw", { autocomplete: "current-password" }),
+        h("button", { type: "button", class: "tlink", onclick: () => goGate("forgot"), text: "비밀번호를 잊었어요" }),
+        go("로그인", IN_APP ? null : h("button", { class: "btn ghost-line", type: "button", onclick: login }, ico, "Google로 로그인")));
+    }
+    setKids(box, form); $("gate").scrollTop = y;
+  }
+  function askLogin() {   // 둘러보다가 로그인하려는 사람
+    state.browsing = false; try { sessionStorage.removeItem("gachitayo-browse"); } catch (_) {}
+    if (!$("drawer").hidden) closeDrawer();
+    goGate("intro"); render();
+  }
+
+  // --- 로그인한 뒤: 빠진 것만 묻는다 ---
+  let verifyAt = 0;
+  async function sendVerify() { const u = fb.auth.currentUser; if (!u) return; verifyAt = Date.now(); await fb.Au.sendEmailVerification(u); }
+  const isMailUser = u => !!u && u.providerData.some(p => p.providerId === "password") && !u.providerData.some(p => p.providerId === "google.com");
+  function obNeed() {
+    const u = fb && fb.auth && fb.auth.currentUser;
+    if (state.backend !== "firebase" || !state.signedIn || !u || !state.profilesLoaded || !state.infoLoaded || state.adminApp || state.leaving) return [];
+    const p = state.profiles[state.me], agreed = state.agreedLocal || (p && p.agreed >= AGREE_AT);
+    return [isMailUser(u) && !u.emailVerified ? "check" : null, hasSchool(state.school) ? null : "school", state.info && state.info.sex ? null : "info", agreed ? null : "agree"].filter(Boolean);
+  }
+  function renderOnboard() {
+    if (!state.signedIn) state.ob = null;
+    if (!state.ob) {
+      const steps = obNeed();
+      if (steps.length) {
+        const p = state.profiles[state.me];
+        state.near = null; state.ob = { steps, i: 0, v: { school: null, sos: "", sosName: "" }, err: {}, agree: false, first: !(p && p.agreed), busy: false };
+        drawOb(true);
+      }
+    }
+    if (state.ob) document.body.style.overflow = "hidden";
+    $("onboard").hidden = !state.ob;
+  }
+  function openMyInfo() {
+    const m = state.info || {};
+    state.ob = { steps: ["info"], i: 0, edit: true, err: {}, sosOpen: !!m.sos, v: { sex: m.sex, year: String(m.year || ""), phone: telFmt(m.phone), sosName: m.sosName || "", sos: telFmt(m.sos) } };
+    closeDrawer(); drawOb(true); renderOnboard();
+  }
+  const obClose = () => { state.ob = null; document.body.style.overflow = ""; render(); applyFocus(); };
+  function obErrs(o) {
+    const v = o.v, ph = digits(v.phone), sos = digits(v.sos);
+    return {
+      sex: v.sex ? "" : "성별을 골라 주세요.",
+      year: !v.year ? "태어난 해를 골라 주세요." : Number(v.year) > maxYear() ? `올해 ${MIN_AGE}세가 되는 사람부터 가입할 수 있어요.` : "",
+      phone: !ph ? "전화번호를 적어 주세요." : /^01[016789]\d{7,8}$/.test(ph) ? "" : "휴대폰 번호를 끝까지 적어 주세요.",
+      sos: !sos ? (v.sosName.trim() ? "전화번호도 적어 주세요. 안 적으려면 위 칸을 지워 주세요." : "") : !/^0\d{8,10}$/.test(sos) ? "전화번호를 끝까지 적어 주세요." : sos === ph ? "내 번호와 같아요. 다른 사람 번호를 적어 주세요." : "",
+    };
+  }
+  const infoDoc = v => ({ sex: v.sex, year: Number(v.year), phone: digits(v.phone), sosName: digits(v.sos) ? v.sosName.trim().slice(0, 10) : "", sos: digits(v.sos), at: Date.now() });
+  // 내 정보·프로필·동의를 한 묶음으로 저장: 중간에 끊겨 일부만 남는 일이 없게.
+  async function saveOnboard(o) {
+    const F = fb.F, u = fb.auth.currentUser, now = Date.now(), info = o.steps.includes("info") ? infoDoc(o.v) : null, agree = o.steps.includes("agree");
+    const run = async withSchool => {
+      const b = F.writeBatch(fb.fs);
+      if (info) b.set(F.doc(fb.fs, "members", u.uid), info);
+      if (!o.edit) b.set(F.doc(fb.fs, "profiles", u.uid), { ...profileDoc(u, withSchool), ...(agree ? { agreed: now } : {}), ...(o.v.school ? { campus: o.v.school } : {}) }, { merge: true });
+      if (agree) b.set(F.doc(fb.fs, "private", u.uid), { email: String(u.email || "").slice(0, 120), agreedAt: now, ver: AGREE_VER });
+      await b.commit();
+    };
+    try { await run(true); } catch (e) { if (o.edit || !e || e.code !== "permission-denied") throw e; await run(false); }   // 학교 인증 값이 토큰과 안 맞으면 그것만 빼고
+    if (info) state.info = info;
+    if (agree) state.agreedLocal = true;
+  }
+  async function obNext() {
+    const o = state.ob; if (!o || o.busy) return;
+    const step = o.steps[o.i], box = $("onboard-in");
+    if (step === "school" && !hasSchool(o.v.school)) return;
+    if (step === "info" && showErr(o, obErrs(o), box, drawOb)) return;
+    if (step === "check") {
+      o.busy = true;
+      try { const u = fb.auth.currentUser; await u.reload(); if (fb.auth.currentUser.emailVerified) await fb.auth.currentUser.getIdToken(true); } catch (e) { toast(authMsg(e)); }
+      o.busy = false; if (state.ob !== o) return;
+      if (!fb.auth.currentUser.emailVerified) { showErr(o, { check: "아직 확인되지 않았어요. 메일 속 링크를 먼저 눌러 주세요." }, box, drawOb); return; }
+    }
+    if (o.i < o.steps.length - 1) { o.i++; o.err = {}; drawOb(true); return; }
+    o.busy = true; drawOb();
+    try {
+      await saveOnboard(o);
+      if (o.v.school) setSchool(o.v.school);
+      if (state.ob !== o) return;
+      if (o.edit) { obClose(); toast("내 정보를 고쳤어요."); }
+      else if (o.first) { o.busy = false; o.steps = ["done"]; o.i = 0; drawOb(true); }
+      else obClose();
+    } catch (e) { o.busy = false; if (state.ob === o) { drawOb(); toast(failMsg(e)); } }
+  }
+  function drawOb(fresh) {
+    const o = state.ob, box = $("onboard-in"), y = $("onboard").scrollTop; if (!o) return;
+    const step = o.steps[o.i], bars = o.steps.filter(s => s !== "check" && s !== "done"), at = bars.indexOf(step);
+    const NAME = { check: "메일 확인", school: "학교", info: "내 정보" };
+    const back = o.edit ? suBack("닫기", obClose) : o.i > 0 && o.steps[o.i - 1] !== "check" ? suBack(NAME[o.steps[o.i - 1]], () => { o.i--; o.err = {}; drawOb(true); }) : suBack("그만두기", () => { state.ob = null; logout(); toast("로그아웃했어요. 둘러보기는 계속할 수 있어요."); });
+    const top = step === "done" ? null : h("div", { class: "su-top" }, back);
+    const prog = o.edit || at < 0 || bars.length < 2 ? null : h("div", { class: "prog", role: "img", "aria-label": `${bars.length}단계 중 ${at + 1}단계`, style: `grid-template-columns:repeat(${bars.length},1fr)` }, bars.map((_, i) => h("i", { class: i <= at ? "on" : "" })));
+    const last = o.i === o.steps.length - 1;
+    const go = (text, dis, ...x) => h("div", { class: "go" }, h("button", { type: "submit", class: "btn primary", disabled: !!dis || !!o.busy, text: o.busy ? "저장하는 중" : text }), ...x);
+    let kids;
+    if (step === "check") {
+      const left = Math.max(0, Math.ceil((verifyAt + 60000 - Date.now()) / 1000));
+      const again = h("button", { type: "button", class: "tlink", disabled: left > 0, text: left ? `다시 보내기 (${left}초 뒤)` : "메일 다시 보내기", onclick: async () => { again.disabled = true; try { await sendVerify(); toast("메일을 다시 보냈어요."); } catch (e) { toast(authMsg(e)); } if (state.ob === o) drawOb(); } });
+      clearTimeout(o.tick); if (left) o.tick = setTimeout(() => { if (state.ob === o && o.steps[o.i] === "check") { again.disabled = false; again.textContent = "메일 다시 보내기"; } }, left * 1000);
+      if (left) { const iv = setInterval(() => { const s = Math.ceil((verifyAt + 60000 - Date.now()) / 1000); if (!again.isConnected || s <= 0) return clearInterval(iv); again.textContent = `다시 보내기 (${s}초 뒤)`; }, 1000); }
+      kids = [svgEl("env", '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/>'), suHead("메일함을 확인해 주세요"),
+        h("p", { class: "to" }, h("b", { text: state.email }), "으로 확인 메일을 보냈어요. 메일 속 링크를 누른 뒤 이 화면으로 돌아와 주세요. 안 오면 스팸함을 봐 주세요."), errEl("check", o.err.check), again, go("링크를 눌렀어요")];
+    } else if (step === "school") {
+      kids = [suHead("어느 학교에 다니세요?", "고른 학교의 방과 장소만 보여 드려요."), schoolPicker(o.v.school, k => { o.v.school = k; drawOb(); }, () => { if (state.ob === o) drawOb(); }),
+        go(!o.v.school ? "학교를 골라 주세요" : last ? `${schoolShort(SCHOOLS[o.v.school])} 방 보기` : "다음", !o.v.school)];
+    } else if (step === "info") {
+      const sexName = o.v.sex === "f" ? "여성" : "남성";
+      const sex = o.edit ? h("dl", { class: "see" }, h("div", null, h("dt", { text: "성별 · 태어난 해" }), h("dd", { text: `${sexName} · ${o.v.year}년` })), h("p", { class: "hint", text: "잘못 골랐다면 마이페이지의 문의하기로 알려 주세요." }))
+        : [h("div", { class: "fd" }, h("span", { class: "lb", id: "l-sex", text: "성별" }),
+            h("div", { class: "sex", role: "radiogroup", "aria-labelledby": "l-sex" }, [["f", "여성"], ["m", "남성"]].map(([k, t]) => {
+              const r = h("input", { type: "radio", name: "ob-sex", value: k, "aria-describedby": "e-sex", "aria-invalid": o.err.sex ? "true" : null }); r.checked = o.v.sex === k;
+              r.addEventListener("change", () => { o.v.sex = k; clearErr(o, "sex"); });
+              return h("label", null, r, h("span", { text: t }));
+            })), errEl("sex", o.err.sex), h("p", { class: "hint", text: "다른 회원에게 표시하지 않아요. 같은 성별끼리 타는 방에만 써요. 가입한 뒤에는 직접 바꿀 수 없어요." })),
+          (() => {
+            const now = new Date().getFullYear(), s = h("select", { class: "input", id: "i-year", "aria-describedby": "e-year", "aria-invalid": o.err.year ? "true" : null }, h("option", { value: "", text: "골라 주세요" }),
+              Array.from({ length: 62 }, (_, i) => now - 14 - i).map(n => h("option", { value: String(n), text: `${n}년` })));
+            s.value = o.v.year || ""; s.addEventListener("change", () => { o.v.year = s.value; clearErr(o, "year"); });
+            const w = h("div", { class: "selw" }, s); w.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>');
+            return h("div", { class: "fd" }, h("label", { for: "i-year", text: "태어난 해" }), w, errEl("year", o.err.year), h("p", { class: "hint", text: `${maxYear()}년이나 그 전에 태어난 사람만 가입할 수 있어요. 다른 회원에게 보이지 않아요.` }));
+          })()];
+      const tel = { type: "tel", inputmode: "numeric", maxlength: "13", placeholder: "010-0000-0000" };
+      kids = [suHead(o.edit ? "내 정보" : "내 정보를 적어 주세요"), ...[sex].flat(),
+        field(o, "phone", "전화번호", tel, "사고나 노쇼가 있을 때만 운영자가 연락해요. 다른 회원에게 보이지 않아요."),
+        o.sosOpen ? h("div", { class: "sos", role: "group", "aria-labelledby": "l-sos" }, h("b", { id: "l-sos" }, "비상 연락처", optTag()),
+            (() => { const f = field(o, "sosName", "누구인가요", { maxlength: "10", placeholder: "예: 엄마, 룸메이트" }); f.querySelector("input").addEventListener("input", () => clearErr(o, "sos")); return f; })(),
+            field(o, "sos", "그분 전화번호", tel, "위급할 때만 연락해요. 그분께 미리 허락을 받고 적어 주세요."))
+          : h("button", { type: "button", class: "add", onclick: () => { o.sosOpen = true; drawOb(); $("i-sosName").focus(); } }, h("b", { "aria-hidden": "true", text: "+" }), h("span", null, "비상 연락처 적기", optTag(), h("small", { text: "위급할 때 알릴 가족이나 친구" }))),
+        go(o.edit ? "저장하기" : last ? "저장하고 시작" : "다음")];
+    } else if (step === "agree") {
+      const sum = (t, d) => h("div", null, h("dt", { text: t }), h("dd", { text: d }));
+      kids = [suHead(o.first ? "마지막으로 확인해 주세요" : "약관이 바뀌었어요"),
+        h("dl", { class: "see" }, sum("다른 회원도 봐요", "이름, 사진, 고른 학교, 학교 인증, 탑승 온도"), sum("나와 운영자만 봐요", "메일 주소, 성별, 태어난 해, 전화번호, 비상 연락처")),
+        agreeBox("ob", o.agree, ok => { o.agree = ok; const b = box.querySelector(".go .primary"); if (b) b.disabled = !ok; }),
+        h("p", { class: "agree-sum", text: "택시 동승과 노쇼 방지, 안전 관리에 쓰고, 탈퇴하면 바로 삭제돼요. 동의하지 않으면 로그인 없이 둘러보기만 할 수 있어요." }), go(o.first ? "가입하기" : "동의하고 계속", !o.agree)];
+    } else {
+      const p = state.profiles[state.me] || {}, nm = p.name || state.account || "학생", av = h("span", { class: "av", "aria-hidden": "true", text: nm[0] });
+      kids = [svgEl("env ok", '<path d="M5 12.5l4.5 4.5L19 7.5"/>'), suHead("가입이 끝났어요"), h("div", { class: "me" }, av, h("div", null, h("b", null, nm, schBadge(state.me)), h("small", { text: mySchool().name }))),
+        h("p", { class: "to", text: "다른 회원에게는 이렇게 보여요. 전화번호와 비상 연락처는 마이페이지의 '내 정보'에서 고칠 수 있어요." }), go(`${schoolShort(mySchool())} 방 보기`)];
+    }
+    setKids(box, h("form", { class: "su-form", novalidate: true, onsubmit: ev => { ev.preventDefault(); step === "done" ? obClose() : obNext(); } }, top, prog, ...kids));
+    $("onboard").scrollTop = fresh ? 0 : y;
+    if (fresh) requestAnimationFrame(() => { const t = box.querySelector("h2"); if (t && !$("onboard").hidden) t.focus({ preventScroll: true }); });
+  }
+  // 메일 속 링크를 다른 탭에서 누르고 돌아오면 저절로 넘어감
+  document.addEventListener("visibilitychange", async () => {
+    const o = state.ob; if (document.hidden || !o || o.busy || o.steps[o.i] !== "check" || !fb.auth.currentUser) return;
+    try { await fb.auth.currentUser.reload(); if (fb.auth.currentUser.emailVerified && state.ob === o) obNext(); } catch (_) {}
+  });
+
+  const drawSwitch = () => setKids($("sw-list"), schoolPicker(hasSchool(state.school) ? state.school : DEFAULT_SCHOOL, k => { closeSwitch(); setSchool(k); window.scrollTo({ top: 0 }); }, drawSwitch));
+  function closeSwitch() { $("sw").hidden = true; document.body.style.overflow = ""; $("myschool").focus({ preventScroll: true }); }
+  $("myschool").addEventListener("click", () => { state.near = null; drawSwitch(); $("sw").hidden = false; document.body.style.overflow = "hidden"; $("sw-close").focus({ preventScroll: true }); });
+  $("sw-close").addEventListener("click", closeSwitch);
+  $("sw").addEventListener("click", e => { if (e.target === $("sw")) closeSwitch(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sw").hidden) closeSwitch(); });
+
   function renderGate() {
     const gate = $("gate");
     const show = state.backend === "firebase" && !state.signedIn && !state.browsing && state.mode !== "loading";
     gate.hidden = !show;
     document.body.style.overflow = show ? "hidden" : "";
     if (!show) return;
+    const su = state.gateStep !== "intro" && !state.adminApp, wasOpen = $("signup").dataset.step;
+    $("signup").hidden = !su; gate.querySelector(".gate-in").hidden = su;
+    $("signup").dataset.step = su ? state.gateStep : "";
+    if (su) { if (wasOpen !== state.gateStep) drawSignup(); return; }   // 30초마다 다시 그릴 때 고르던 것이 풀리지 않게
     const go = $("gate-go");
     if (go.dataset.built === (state.adminApp ? "admin" : IN_APP ? "inapp" : "web")) return;
     go.dataset.built = IN_APP ? "inapp" : "web";
@@ -2790,29 +3301,19 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
         h("button", { class: "btn primary", type: "button", onclick: login }, ico, "운영자 계정으로 로그인"));
       return;
     }
-    const browse = h("button", { class: "ghost", type: "button", text: "로그인 없이 먼저 둘러보기", onclick: () => { state.browsing = true; try { sessionStorage.setItem("gachitayo-browse", "1"); } catch (_) {} render(); } });
+    const browse = () => { state.browsing = true; try { sessionStorage.setItem("gachitayo-browse", "1"); } catch (_) {} render(); };
+    const mail = h("button", { class: "btn ghost-line", type: "button", onclick: () => goGate("mail"), text: "메일로 가입" });
+    const two = h("div", { class: "two" }, h("button", { type: "button", onclick: () => goGate("login"), text: "로그인" }), h("button", { type: "button", onclick: browse, text: "둘러보기" }));
+    const shared = state.focusRide ? h("p", { class: "agree-sum", style: "color:var(--ink);font-weight:700", text: "공유받은 방은 로그인하면 바로 보여요." }) : null;
     if (IN_APP) {
       const ext = externalUrl();
-      setKids(go, 
-        h("p", { class: "note", text: "카카오톡·에브리타임 같은 앱 안에서는 구글 로그인이 막혀 있어요. 크롬이나 사파리로 열어 주세요." }),
+      setKids(go, shared, h("p", { class: "note", text: "카카오톡·에브리타임 같은 앱 안에서는 Google로 가입할 수 없어요. 메일로 가입하거나 크롬, 사파리로 열어 주세요." }),
         ext ? h("a", { class: "btn primary", href: ext, text: "브라우저로 열기" })
             : h("p", { class: "note", text: "오른쪽 아래(또는 위) ⋯ 메뉴 → 'Safari로 열기' 또는 '다른 브라우저로 열기'" }),
-        browse);
+        mail, two);
     } else {
       const ico = h("span", { class: "g-ico" }); ico.innerHTML = G_ICON;
-      let agreed = false; try { agreed = sessionStorage.getItem("gachitayo-agree") === "1"; } catch (_) {}
-      const gbtn = h("button", { class: "btn primary", type: "button", onclick: login, disabled: !agreed }, ico, "Google로 시작하기");
-      const agrees = agreeBox("gate", agreed, ok => { gbtn.disabled = !ok; try { ok ? sessionStorage.setItem("gachitayo-agree", "1") : sessionStorage.removeItem("gachitayo-agree"); } catch (_) {} });
-      setKids(go, 
-        agrees,
-        state.focusRide ? h("p", { class: "agree-sum", style: "color:var(--ink);font-weight:700", text: "공유받은 방은 로그인하면 바로 보여요." }) : null,
-        h("p", { class: "agree-sum", text: "노쇼·강퇴·신고 규칙을 지켜 주세요. 구글 이름·사진·이메일, 방·탑승 기록을 택시 동승과 노쇼 방지에 쓰고, 탈퇴하면 바로 삭제돼요." }),
-        h("div", { class: "schcall" }, h("span", { class: "sch big", text: "학교 인증" }),
-          h("div", null, h("b", { text: "학교 메일로 로그인하면 인증 마크!" }),
-            h("span", null, h("b", { class: "mail", text: "학교 메일(ac.kr)" }), " 구글 계정으로 들어오면 이름 옆에 파란 '학교 인증' 마크가 붙어요. 같이 타는 사람이 학생인 걸 바로 알 수 있어요."))),
-        gbtn,
-        browse,
-        h("p", { class: "note", text: "구글 계정 이름과 사진은 같이 타는 사람에게 보여요." }));
+      setKids(go, shared, h("button", { class: "btn primary", type: "button", onclick: login }, ico, "Google로 가입"), mail, two);
     }
   }
   // 이용약관 + 개인정보 동의: 한 화면, 체크칸은 따로(법상 개인정보 동의는 구분해서 받아야 함), "전체 동의"로 한 번에.
@@ -2833,7 +3334,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   // ---------- 관리자 ----------
   const fmtDT = t => { if (!t) return ""; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
   async function adminSet(path, value) {
-    const F = fb.F, ref = F.doc(fb.fs, "admin", "state");
+    let id = "state";
+    if (RIDE_MARKS.includes(path[0]) && isSameKey("joins", path[1])) { const sex = sexOfRide(path[1]); if (!sex) throw { code: "unavailable" }; id = "same_" + sex; }
+    const F = fb.F, ref = F.doc(fb.fs, "admin", id);
     // Make sure the doc exists without touching its fields. (merge with an empty map like { resolved: {} }
     // REPLACES that whole map in Firestore — that wiped other reports/bans/hidden rooms on every click.)
     await F.setDoc(ref, {}, { merge: true });
@@ -2884,8 +3387,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const F = fb.F; let n = 0;
     const sets = { rides: state.data.rides, joins: state.data.joins, checkins: state.data.checkins, votes: state.data.votes, surveys: state.data.surveys, reports: state.reports, private: state.priv, profiles: state.profiles };
     for (const [coll, m] of Object.entries(sets)) for (const id of Object.keys(m || {})) { try { await F.deleteDoc(F.doc(fb.fs, coll, id)); n++; } catch (_) {} }
+    for (const coll of [...COLLS.flatMap(c => SEXES.map(x => c + "_" + x)), "members"]) { try { for (const d of (await F.getDocs(F.collection(fb.fs, coll))).docs) { await F.deleteDoc(d.ref); n++; } } catch (_) {} }
     try { const ps = await F.getDocs(F.collection(fb.fs, "proofs")); for (const d of ps.docs) { try { await F.deleteDoc(d.ref); n++; } catch (_) {} } } catch (_) {}
-    try { await F.deleteDoc(F.doc(fb.fs, "admin", "state")); } catch (_) {}
+    for (const id of ["state", ...SEXES.map(s => "same_" + s)]) { try { await F.deleteDoc(F.doc(fb.fs, "admin", id)); } catch (_) {} }
     return n;
   }
   async function openProofs(x) {
@@ -3099,9 +3603,9 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       });
       body = h("div", { class: "ausers" }, h("div", { class: "asearch-row" }, search, h("span", { class: "fineprint", id: "user-count" })),
         h("div", { class: "abox" }, h("table", { class: "atable" },
-        h("thead", null, h("tr", null, ["이름", ...(state.isOwner ? ["이메일"] : []), "학교 인증", "동의", "온도", "탑승", "방장", "노쇼", ""].map(t => h("th", { text: t })))),
+        h("thead", null, h("tr", null, ["이름", ...(state.isOwner ? ["이메일", "성별", "태어난 해", "전화번호", "비상 연락처"] : []), "학교 인증", "동의", "온도", "탑승", "방장", "노쇼", ""].map(t => h("th", { text: t })))),
         h("tbody", null, users.map(u => h("tr", { class: u.banned ? "dim" : "", "data-q": [u.name, state.isOwner ? u.email : "", u.banned ? "정지" : "", u.school ? "학교 인증 학교" : ""].join(" ").toLowerCase() },
-          h("td", { text: u.name }), state.isOwner ? h("td", { text: u.email }) : null, h("td", { text: u.school ? "O" : "" }), h("td", { text: u.agreed ? fmtDT(u.agreed) : "미동의" }),
+          h("td", { text: u.name }), ...(state.isOwner ? (() => { const m = state.members[u.id] || {}; return [u.email, m.sex === "f" ? "여성" : m.sex === "m" ? "남성" : "", m.year || "", telFmt(m.phone), m.sos ? `${m.sosName || ""} ${telFmt(m.sos)}`.trim() : ""].map(t => h("td", { text: String(t) })); })() : []), h("td", { text: u.school ? "O" : "" }), h("td", { text: u.agreed ? fmtDT(u.agreed) : "미동의" }),
           h("td", { class: "num", text: u.temp.toFixed(1) }), h("td", { class: "num", text: u.rides }), h("td", { class: "num", text: u.hosted }), h("td", { class: "num", text: u.noshow }),
           h("td", null, u.id === state.me ? null : banBtn(u.id))))))),
         h("p", { class: "fineprint", id: "user-none", text: "찾는 사람이 없어요.", hidden: true }));
@@ -3324,13 +3828,14 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     el.scrollIntoView({ behavior: "smooth", block: tall ? "start" : "center" });
   }
   function applyFocus() {
-    const key = state.focusRide; if (!key || state.mode !== "live" || !state.ridesLoaded) return;
+    const key = state.focusRide; if (!key || state.mode !== "live" || !state.ridesLoaded || state.ob || !state.infoLoaded || !state.profilesLoaded) return;
+    if (isSameKey("joins", key) && state.info && !state.sameLoaded) return;   // 같은 성별 방은 따로 받으므로 기다림
     state.focusRide = null;
     try { history.replaceState(null, "", location.pathname); } catch (_) {}
     const r = allRides().find(x => x.key === key);
-    if (!r) return toast("공유받은 방을 찾을 수 없어요. 지워졌을 수 있어요.");
+    if (!r) return toast("공유받은 방을 볼 수 없어요. 지워졌거나 나에게 보이지 않는 방이에요.");
     if (Date.now() >= r.departAt) return toast("공유받은 방은 이미 출발했어요.");
-    state.view = "rides"; state.filter = "all"; state.open.add(key); state.flash = key;
+    state.view = "rides"; state.filter = "all"; state.sharedRide = key; state.open.add(key); state.flash = key;
     render();
     setTimeout(() => { const el = document.querySelector(`article.ride[data-key="${CSS.escape(key)}"]`); if (el) revealCard(el); }, 60);
     setTimeout(() => { state.flash = null; }, 3500);
@@ -3466,35 +3971,30 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   // ---------- 개인정보 동의 · 탈퇴 ----------
   // 운영자(주인)는 고정. 다른 관리자는 Firestore admin/roles.emails 목록 — 주인만 관리자 페이지 "관리자" 탭에서 추가·삭제.
   // OWNER_EMAIL을 바꾸면 firestore.rules의 isOwner()도 똑같이 바꿔서 콘솔에 붙여넣기.
-  const OWNER_EMAIL = "ko0428ys@gmail.com", DEFAULT_ADMINS = ["kjwxg7518@gmail.com", "ppak68062@gmail.com"], AGREE_VER = "2026-12-01-terms";
-  async function saveConsent() {
-    if (!fb || !fb.auth.currentUser) return;
-    const u = fb.auth.currentUser, now = Date.now();
-    await fb.F.setDoc(fb.F.doc(fb.fs, "profiles", u.uid), { agreed: now }, { merge: true });
-    await fb.F.setDoc(fb.F.doc(fb.fs, "private", u.uid), { email: String(u.email || "").slice(0, 120), agreedAt: now, ver: AGREE_VER }).catch(() => {});
+  const OWNER_EMAIL = "ko0428ys@gmail.com", DEFAULT_ADMINS = ["kjwxg7518@gmail.com", "ppak68062@gmail.com"], AGREE_VER = "2026-12-29-info";
+  function profileDoc(u, withSchool) {
+    const photo = typeof u.photoURL === "string" && u.photoURL.startsWith("https://") ? u.photoURL : "";
+    const p = { name: (u.displayName || "학생").slice(0, 20), avatarUrl: photo.slice(0, 500), at: Date.now() };
+    if (withSchool) p.school = !!(u.emailVerified && typeof u.email === "string" && /\.ac\.kr$/i.test(u.email));
+    return p;
   }
   // 로그인하고 들어오면 이용 안내를 팝업으로 한 번(브라우저 세션마다). "다시 보지 않기"면 그 기기에서는 안 뜸.
   // 내용은 마이페이지의 이용 안내(.guide-body)를 그대로 옮겨 와서 보여 주고, 닫으면 제자리로 돌려 놓음.
   function renderWelcome() {
     const WELCOME_SEEN = "gachitayo-welcome", WELCOME_OFF = "gachitayo-guide-off";
-    // 순서: 개인정보 동의가 먼저, 동의가 확인된 뒤에 이용 안내. (둘이 겹쳐 뜨던 문제)
-    let pending = false; try { pending = sessionStorage.getItem("gachitayo-agree") === "1"; } catch (_) {}
-    const agreed = pending || state.agreedLocal || ((state.profiles[state.me] && state.profiles[state.me].agreed) >= AGREE_AT);
+    // 순서: 가입(동의)이 먼저, 끝난 뒤에 이용 안내.
     if ($("welcome").hidden === false) {
-      if (!$("consent").hidden) {   // 동의 창이 떠야 하면 이용 안내는 잠깐 내리고, 동의한 뒤에 다시 띄움
-        closeWelcome(false);
-        try { sessionStorage.removeItem(WELCOME_SEEN); } catch (_) {}
-      }
+      if (state.ob) { closeWelcome(false); try { sessionStorage.removeItem(WELCOME_SEEN); } catch (_) {} }
       return;
     }
     let seen = true; try { seen = sessionStorage.getItem(WELCOME_SEEN) === "1" || localStorage.getItem(WELCOME_OFF) === "1"; } catch (_) {}
-    const ready = state.backend === "firebase" && state.signedIn && state.profilesLoaded && $("consent").hidden && agreed
+    const ready = state.backend === "firebase" && state.signedIn && state.profilesLoaded && state.infoLoaded && !state.ob && hasSchool(state.school)
       && !state.adminApp && !state.focusRide && state.view === "rides";
     if (seen || !ready) return;
     try { sessionStorage.setItem(WELCOME_SEEN, "1"); } catch (_) {}
     $("welcome-slot").append($("guide").querySelector(".guide-body"));
     $("welcome").hidden = false;
-    $("welcome-close").focus();
+    $("welcome-close").focus({ preventScroll: true });   // 창이 맨 위부터 보이게
   }
   function closeWelcome(off) {
     if (off) { try { localStorage.setItem("gachitayo-guide-off", "1"); } catch (_) {} }
@@ -3507,43 +4007,29 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   $("welcome").addEventListener("click", e => { if (e.target === $("welcome")) closeWelcome(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("welcome").hidden) closeWelcome(false); });
 
-  function renderConsent() {
-    let pending = false; try { pending = sessionStorage.getItem("gachitayo-agree") === "1"; } catch (_) {}
-    const need = state.backend === "firebase" && state.signedIn && state.profilesLoaded && !state.agreedLocal && !pending
-      && !((state.profiles[state.me] && state.profiles[state.me].agreed) >= AGREE_AT);
-    const again = !!(state.profiles[state.me] && state.profiles[state.me].agreed);
-    $("consent-t").textContent = again ? "이용약관이 생겼어요" : "이용약관·개인정보 동의";
-    $("consent-yes").textContent = again ? "확인하고 동의" : "동의하고 시작";
-    if (need && $("consent").hidden) {   // 열 때마다 체크칸을 새로(전체 동의 → 두 개 다 체크해야 버튼이 눌림)
-      $("consent-yes").disabled = true;
-      setKids($("consent-agrees"), agreeBox("consent", false, ok => { $("consent-yes").disabled = !ok; }));
-    }
-    $("consent").hidden = !need;
-  }
-  $("consent-yes").addEventListener("click", async () => {
-    $("consent-yes").disabled = true;
-    try { await saveConsent(); state.agreedLocal = true; try { sessionStorage.setItem("gachitayo-agree", "1"); } catch (_) {} render(); toast("동의했어요. 이제 방을 만들고 같이 탈 수 있어요."); }
-    catch (e) { toast(failMsg(e)); }
-    finally { $("consent-yes").disabled = false; }
-  });
-  $("consent-no").addEventListener("click", () => { try { sessionStorage.removeItem("gachitayo-agree"); } catch (_) {} $("consent").hidden = true; logout(); toast("동의하지 않아 로그아웃했어요. 둘러보기는 계속할 수 있어요."); });
   async function withdraw() {
     if (!fb || !fb.auth.currentUser) return;
     const u = fb.auth.currentUser, F = fb.F;
+    // 로그인한 지 오래되면 계정을 못 지운다. 기록만 먼저 지워지지 않게 지우기 전에 확인한다.
+    if (Date.now() - Date.parse(u.metadata.lastSignInTime) > 4 * MIN) {
+      if (isMailUser(u)) { $("quit").hidden = true; return toast("안전하게 지우려면 로그아웃했다가 다시 로그인한 뒤 바로 눌러 주세요."); }
+      try { await fb.Au.reauthenticateWithPopup(u, new fb.Au.GoogleAuthProvider()); }
+      catch (_) { return toast("본인 확인을 마치지 않아 아무것도 지우지 않았어요."); }
+    }
+    state.leaving = true;
     $("quit-yes").disabled = true; $("quit-yes").textContent = "삭제하는 중…";
     try {
-      for (const coll of [...COLLS, "reports", "private", "profiles"]) { try { await F.deleteDoc(F.doc(fb.fs, coll, u.uid)); } catch (_) {} }
+      for (const coll of [...COLLS, ...COLLS.flatMap(c => SEXES.map(x => c + "_" + x)), "reports", "private", "members", "profiles"]) { try { await F.deleteDoc(F.doc(fb.fs, coll, u.uid)); } catch (_) {} }
       try { const ps = await F.getDocs(F.query(F.collection(fb.fs, "proofs"), F.where("by", "==", u.uid))); for (const d of ps.docs) { try { await F.deleteDoc(d.ref); } catch (_) {} } } catch (_) {}
       try { await fb.Au.deleteUser(u); }
       catch (e) {
-        if (e && e.code === "auth/requires-recent-login") { await fb.Au.reauthenticateWithPopup(u, new fb.Au.GoogleAuthProvider()); await fb.Au.deleteUser(u); }
+        if (e && e.code === "auth/requires-recent-login" && !isMailUser(u)) { await fb.Au.reauthenticateWithPopup(u, new fb.Au.GoogleAuthProvider()); await fb.Au.deleteUser(u); }
         else throw e;
       }
-      try { sessionStorage.removeItem("gachitayo-agree"); } catch (_) {}
       $("quit").hidden = true; closeDrawer(); toast("탈퇴했어요. 기록을 모두 지웠어요.");
     } catch (e) {
       $("quit").hidden = true; toast("기록은 지웠지만 계정 삭제를 마치지 못했어요. 다시 로그인해서 한 번 더 눌러 주세요.");
-    } finally { $("quit-yes").disabled = false; $("quit-yes").textContent = "탈퇴하고 삭제"; }
+    } finally { state.leaving = false; $("quit-yes").disabled = false; $("quit-yes").textContent = "탈퇴하고 삭제"; }
   }
   $("d-quit").addEventListener("click", () => { $("quit").hidden = false; $("quit-no").focus(); });
   $("quit-no").addEventListener("click", () => { $("quit").hidden = true; });
@@ -3555,11 +4041,12 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     catch (_) { return startLocal(); }
     const app = A.initializeApp(FB_CONFIG);
     fb = { A, Au, F, auth: Au.getAuth(app), fs: F.getFirestore(app) };
+    fb.auth.languageCode = "ko";   // 확인 메일을 한국어로
     state.backend = "firebase";
     try { state.browsing = sessionStorage.getItem("gachitayo-browse") === "1"; } catch (_) {}
     let unsubs = [];
     Au.onAuthStateChanged(fb.auth, u => {
-      unsubs.forEach(f => f()); unsubs = [];
+      unsubs.forEach(f => f()); unsubs = []; state.syncSex = null; state.info = null; state.infoLoaded = false; state.ob = null; state.parts = {}; state.adminParts = {}; state.members = {}; mergeAdmin();
       if (!u) { state.signedIn = false; state.profiles = {}; state.account = ""; return startLocal(); }
       state.signedIn = true; state.mode = "live"; state.me = u.uid; state.canWrite = true;
       state.account = u.displayName || u.email || "";
@@ -3567,19 +4054,40 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       const verified = !!u.emailVerified, em = state.email.toLowerCase();
       state.isOwner = verified && em === OWNER_EMAIL; state.isAdmin = state.isOwner; state.admins = []; state.rolesLoaded = state.isOwner;
       state.profilesLoaded = false; state.ridesLoaded = false; state.agreedLocal = false; state.reports = {}; state.priv = {};
+      state.school = hasSchool(lsGet(schoolKey())) ? lsGet(schoolKey()) : null; state.gateStep = "intro"; state.near = null; state.sharedRide = null;   // 계정에 저장된 학교는 프로필이 오면 아래에서 덮어씀
       state.data = Object.fromEntries(COLLS.map(c => [c, {}]));
       render();
-      const photo = typeof u.photoURL === "string" && u.photoURL.startsWith("https://") ? u.photoURL : "";
-      const base = { name: (u.displayName || "학생").slice(0, 20), avatarUrl: photo.slice(0, 500), at: Date.now() };
-      const school = !!(u.emailVerified && typeof u.email === "string" && /\.ac\.kr$/i.test(u.email));
-      let agreedNow = false; try { agreedNow = sessionStorage.getItem("gachitayo-agree") === "1"; } catch (_) {}
-      F.setDoc(F.doc(fb.fs, "profiles", u.uid), { ...base, school }, { merge: true })
-        .catch(() => F.setDoc(F.doc(fb.fs, "profiles", u.uid), base, { merge: true }).catch(() => {}))
-        .then(() => { if (agreedNow) return saveConsent().then(() => { state.agreedLocal = true; render(); }).catch(() => {}); });
+      // 이름·사진은 동의한 뒤에만 저장: 이미 동의한 사람은 프로필을 받자마자 한 번, 새로 가입하는 사람은 "가입하기"를 누를 때(saveOnboard).
+      let sent = false; const pref = F.doc(fb.fs, "profiles", u.uid);
+      const refreshProfile = () => F.setDoc(pref, profileDoc(u, true), { merge: true }).catch(() => F.setDoc(pref, profileDoc(u, false), { merge: true })).catch(() => {});
+      unsubs.push(F.onSnapshot(F.doc(fb.fs, "members", u.uid), d => {
+        if (d.metadata.hasPendingWrites) return;   // 아직 서버에 닿지 않은 내 정보로 같은 성별 방을 요청하면 규칙이 거절한다. 저장이 끝나면 saveOnboard가 state.info를 넣는다
+        if (d.metadata.fromCache && !d.exists()) return;   // 서버 답이 오기 전의 "없음"으로 가입 화면을 띄우지 않음
+        state.info = d.exists() ? d.data() : null; state.infoLoaded = true; render();
+      }, () => { state.infoLoaded = true; render(); }));
+      // 같은 성별 방: 내 성별 것만 받는다. 관리자 페이지를 볼 때만 둘 다.
+      const sexSubs = {}, sexTry = {};
+      const sync = state.syncSex = () => {
+        const mine = state.info && state.info.sex, all = state.isAdmin && (state.adminApp || state.view === "admin");
+        for (const x of SEXES) {
+          const on = x === mine || all;
+          if (on && !sexSubs[x]) sexSubs[x] = [F.onSnapshot(F.doc(fb.fs, "admin", "same_" + x), d => { state.adminParts[x] = d.exists() ? d.data() : {}; mergeAdmin(); render(); }, () => {}), ...COLLS.map(c => F.onSnapshot(F.collection(fb.fs, c + "_" + x), snap => {
+            const m = {}; snap.forEach(d => { m[d.id] = d.data(); });
+            (state.parts[c] = state.parts[c] || {})[x] = m; mergeParts(c); render(); if (c === "rides") { state.sameLoaded = true; applyFocus(); }
+          }, e => {
+            console.warn("같은 성별 방을 받지 못함", c, e && e.code); state.sameLoaded = true; applyFocus();
+            const subs = sexSubs[x]; if (!subs || (sexTry[x] = sexTry[x] || 0) >= 3) return;   // 거절되면 잠시 뒤 다시(최대 3번)
+            sexTry[x]++; delete sexSubs[x]; subs.forEach(f => f());
+            setTimeout(() => { if (state.syncSex === sync) sync(); }, 2000 * sexTry[x]);
+          }))];
+          else if (!on && sexSubs[x]) { sexSubs[x].forEach(f => f()); delete sexSubs[x]; delete state.adminParts[x]; mergeAdmin(); for (const c of COLLS) { if (state.parts[c]) delete state.parts[c][x]; mergeParts(c); } }
+        }
+      };
+      state.sameLoaded = false;
+      unsubs.push(() => { Object.values(sexSubs).flat().forEach(f => f()); });
       unsubs.push(F.onSnapshot(F.doc(fb.fs, "reports", u.uid), d => { const l = d.exists() ? d.data().list : null; state.myReports = isObj(l) ? l : {}; }, () => {}));
       unsubs.push(F.onSnapshot(F.doc(fb.fs, "admin", "state"), d => {
-        const a = d.exists() ? d.data() : {};
-        state.admin = { bans: isObj(a.bans) ? a.bans : {}, hidden: isObj(a.hidden) ? a.hidden : {}, resolved: isObj(a.resolved) ? a.resolved : {}, penalty: isObj(a.penalty) ? a.penalty : {}, noshow: isObj(a.noshow) ? a.noshow : {}, removed: isObj(a.removed) ? a.removed : {} };
+        state.adminParts[""] = d.exists() ? d.data() : {}; mergeAdmin();
         render();
       }, () => {}));
       // 관리자 공지 (admin/notice): 로그인한 모두가 읽고, 관리자가 올리고 내린다.
@@ -3588,12 +4096,12 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       let adminUnsubs = [];
       const setAdminSubs = on => {
         if (on && !adminUnsubs.length) {
-          for (const coll of state.isOwner ? ["reports", "private"] : ["reports"]) adminUnsubs.push(F.onSnapshot(F.collection(fb.fs, coll), snap => {
+          for (const coll of state.isOwner ? ["reports", "private", "members"] : ["reports"]) adminUnsubs.push(F.onSnapshot(F.collection(fb.fs, coll), snap => {
             const m = {}; snap.forEach(d => { m[d.id] = d.data(); });
-            if (coll === "reports") state.reports = m; else state.priv = m;
+            if (coll === "reports") state.reports = m; else if (coll === "members") state.members = m; else state.priv = m;
             render();
           }, () => toast("관리자 데이터를 못 읽었어요. Firebase 규칙을 새로 붙여 넣었는지 확인해 주세요.")));
-        } else if (!on && adminUnsubs.length) { adminUnsubs.forEach(f => f()); adminUnsubs = []; state.reports = {}; state.priv = {}; }
+        } else if (!on && adminUnsubs.length) { adminUnsubs.forEach(f => f()); adminUnsubs = []; state.reports = {}; state.priv = {}; state.members = {}; }
       };
       unsubs.push(() => setAdminSubs(false));
       setAdminSubs(state.isAdmin);
@@ -3613,7 +4121,12 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
           snap => {
             const m = {}; snap.forEach(d => { m[d.id] = d.data(); });
             // 동의 여부는 서버에서 온 프로필로만 판단 (내가 막 쓴 프로필만 들어 있는 첫 스냅샷 때문에 동의 창이 잘못 떴다가 이용 안내와 겹쳤음)
-            if (coll === "profiles") { state.profiles = m; if (!(snap.metadata && snap.metadata.fromCache)) state.profilesLoaded = true; } else state.data[coll] = m;
+            if (coll === "profiles") {
+              state.profiles = m; if (!(snap.metadata && snap.metadata.fromCache)) state.profilesLoaded = true;
+              const c = m[u.uid] && m[u.uid].campus;
+              if (!sent && state.profilesLoaded && m[u.uid] && m[u.uid].agreed) { sent = true; refreshProfile(); }
+              if (hasSchool(c) && c !== state.school) { state.school = c; try { localStorage.setItem(schoolKey(), c); } catch (_) {} }
+            } else { (state.parts[coll] = state.parts[coll] || {})[""] = m; mergeParts(coll); }
             if (coll === "rides") state.ridesLoaded = true;
             render(); applyFocus();
           },

@@ -22,16 +22,23 @@ service cloud.firestore {
         && request.auth.uid in get(/databases/$(database)/documents/admin/state).data.get('bans', {});
     }
 
+    // 내 성별('f' 또는 'm'). members 문서가 없으면 오류가 나서 막힌다.
+    function mySex() {
+      return get(/databases/$(database)/documents/members/$(request.auth.uid)).data.sex;
+    }
+
     // 이름·사진·학교 인증·동의 시각: 로그인한 사람은 모두 읽고, 자기 것만 쓴다.
     match /profiles/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'avatarUrl', 'at', 'school', 'agreed'])
+        && request.resource.data.keys().hasOnly(['name', 'avatarUrl', 'at', 'school', 'agreed', 'campus'])
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 20
         && request.resource.data.avatarUrl is string
         && (request.resource.data.avatarUrl == '' || request.resource.data.avatarUrl.matches('https://.*'))
-        && (!('school' in request.resource.data) || request.resource.data.school == isSchoolLogin());
+        && (!('school' in request.resource.data) || request.resource.data.school == isSchoolLogin())
+        // campus = 가입할 때 고른 학교(index.html의 SCHOOLS 키). 학교 인증(school)과는 다른 값.
+        && (!('campus' in request.resource.data) || (request.resource.data.campus is string && request.resource.data.campus.size() <= 20));
       allow delete: if signedIn() && (request.auth.uid == uid || isOwner());
     }
 
@@ -42,6 +49,26 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['email', 'agreedAt', 'ver'])
         && request.resource.data.email == request.auth.token.email;
       allow delete: if signedIn() && (request.auth.uid == uid || isOwner());
+    }
+
+    // 내 정보(성별·태어난 해·전화번호·비상 연락처): 본인과 주인만 읽는다. 성별과 태어난 해는 한 번 적으면 본인이 못 바꾼다.
+    match /members/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isOwner());
+      allow create: if signedIn() && request.auth.uid == uid && request.auth.token.email_verified == true && okMember(request.resource.data)
+        && request.resource.data.year <= request.time.year() - 19;
+      allow update: if signedIn() && request.auth.uid == uid && okMember(request.resource.data)
+        && request.resource.data.sex == resource.data.sex
+        && request.resource.data.year == resource.data.year;
+      allow delete: if signedIn() && (request.auth.uid == uid || isOwner());
+    }
+    function okMember(d) {
+      return d.keys().hasOnly(['sex', 'year', 'phone', 'sosName', 'sos', 'at'])
+        && d.keys().hasAll(['sex', 'year', 'phone', 'sosName', 'sos'])
+        && d.sex in ['f', 'm']
+        && d.year is int && d.year >= 1930
+        && d.phone is string && d.phone.matches('^01[016789][0-9]{7,8}$')
+        && d.sosName is string && d.sosName.size() <= 10
+        && d.sos is string && d.sos.matches('^(0[0-9]{8,10})?$');
     }
 
     // 신고: 쓴 사람과 운영자만 읽는다.
@@ -65,9 +92,17 @@ service cloud.firestore {
 
     // 운영자 설정(정지, 숨긴 방, 처리한 신고): 모두 읽고, 관리자가 고친다. 통째로 지우기는 주인만.
     match /admin/{doc} {
-      allow read: if signedIn() && doc != 'roles';
+      allow read: if signedIn() && !(doc in ['roles', 'same_f', 'same_m']);
       allow create, update: if isAdmin() && doc != 'roles';
       allow delete: if isOwner() && doc != 'roles';
+    }
+
+    // 같은 성별 방을 숨기거나 지우거나 노쇼로 처리한 표시: 그 성별과 관리자만 읽는다(다른 성별이 보면 성별이 드러난다).
+    match /admin/same_f {
+      allow read: if signedIn() && (isAdmin() || mySex() == 'f');
+    }
+    match /admin/same_m {
+      allow read: if signedIn() && (isAdmin() || mySex() == 'm');
     }
 
     // 관리자 목록: 주인과 목록에 있는 본인만 읽고, 주인만 쓴다.
@@ -85,9 +120,22 @@ service cloud.firestore {
         && coll in ['rides', 'joins', 'checkins', 'votes', 'surveys'];
       allow create, update: if signedIn() && request.auth.uid == uid
         && coll in ['rides', 'joins', 'checkins', 'votes', 'surveys']
-        && (!(coll in ['rides', 'joins']) || !banned());
+        && (!(coll in ['rides', 'joins']) || (request.auth.token.email_verified == true && !banned()));
       allow delete: if signedIn() && (request.auth.uid == uid || isOwner())
         && coll in ['rides', 'joins', 'checkins', 'votes', 'surveys'];
+    }
+
+    // 같은 성별끼리만 타는 방과 그 방의 기록: <이름>_f, <이름>_m. 같은 성별과 관리자만 읽고, 자기 성별 칸의 자기 문서만 쓴다.
+    match /{coll}/{uid} {
+      allow read: if signedIn()
+        && ((coll in ['rides_f', 'joins_f', 'checkins_f', 'votes_f', 'surveys_f'] && (isAdmin() || mySex() == 'f'))
+         || (coll in ['rides_m', 'joins_m', 'checkins_m', 'votes_m', 'surveys_m'] && (isAdmin() || mySex() == 'm')));
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && ((coll in ['rides_f', 'joins_f', 'checkins_f', 'votes_f', 'surveys_f'] && mySex() == 'f')
+         || (coll in ['rides_m', 'joins_m', 'checkins_m', 'votes_m', 'surveys_m'] && mySex() == 'm'))
+        && (!(coll in ['rides_f', 'joins_f', 'rides_m', 'joins_m']) || !banned());
+      allow delete: if signedIn() && (request.auth.uid == uid || isOwner())
+        && coll in ['rides_f', 'joins_f', 'checkins_f', 'votes_f', 'surveys_f', 'rides_m', 'joins_m', 'checkins_m', 'votes_m', 'surveys_m'];
     }
   }
 }
