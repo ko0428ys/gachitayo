@@ -2706,7 +2706,10 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   }
   // ---------- Firebase (GitHub Pages) ----------
   const SITE_URL = "https://ko0428ys.github.io/gachitayo/";
-  const FB_CONFIG = {
+  // 실서비스 Firebase는 PROD_HOSTS 주소에서만 쓴다. 나머지(localhost 등)는 개발용만 쓰고, 개발용 값이 없으면 체험 모드.
+  // 사이트 주소를 새로 만들면 PROD_HOSTS에도 추가할 것.
+  const PROD_HOSTS = ["ko0428ys.github.io"];
+  const FB_PROD = {
     apiKey: "AIzaSyDEHEZ2dxgODu9bjzedGqucUE-zJzXCy9o",
     authDomain: "gachitayo-24dde.firebaseapp.com",
     projectId: "gachitayo-24dde",
@@ -2714,6 +2717,15 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     messagingSenderId: "36474105867",
     appId: "1:36474105867:web:fd7fff7645671d3423170e"
   };
+  const FB_DEV = {   // 개발용 (시험 데이터만)
+    apiKey: "AIzaSyDc0Ee9KFPPKv8MYKK1guJb8vlgsJH34y8",
+    authDomain: "gachitayo-dev.firebaseapp.com",
+    projectId: "gachitayo-dev",
+    storageBucket: "gachitayo-dev.firebasestorage.app",
+    messagingSenderId: "1018080101658",
+    appId: "1:1018080101658:web:f21a10733ca23c2afc58a3"
+  };
+  const FB_CONFIG = PROD_HOSTS.includes(location.hostname) ? FB_PROD : FB_DEV;
   const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
   const UA = navigator.userAgent || "";
   const IN_APP = /KAKAOTALK|everytime|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|; wv\)/i.test(UA);
@@ -3511,6 +3523,7 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
   $("quit-no").addEventListener("click", () => { $("quit").hidden = true; });
   $("quit-yes").addEventListener("click", withdraw);
   async function bootFirebase() {
+    if (!FB_CONFIG) return startLocal();
     let A, Au, F;
     try { [A, Au, F] = await Promise.all(["app", "auth", "firestore"].map(m => import(FB_SDK + "firebase-" + m + ".js"))); }
     catch (_) { return startLocal(); }
