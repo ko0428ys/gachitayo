@@ -388,11 +388,14 @@ summary.d-link i { transition: transform .15s; } details[open] > summary.d-link 
 .wayline { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
 .wayline i { position: relative; flex: none; width: 26px; border-top: 2px solid var(--muted); } .wayline i::after { content: ""; position: absolute; right: 0; top: -5px; width: 6px; height: 6px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .wayline small { margin-left: auto; font-size: 13.5px; color: var(--muted); }
-.thumb { height: 210px; margin: 0 -16px; overflow: hidden; background: var(--surface-2); border-block: 1px solid var(--line); }
+.thumb { position: relative; height: 132px; border-radius: 14px; overflow: hidden; background: var(--surface-2); isolation: isolate; } .thumb.big { height: 280px; }
+.thumb .tmap { position: absolute; inset: 0; pointer-events: none; }
+.thumb .tbig { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: inherit; background: none; box-shadow: inset 0 0 0 1px rgba(21,23,28,.1); cursor: pointer; } .thumb .tbig:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+.thumb .chip { position: absolute; right: 8px; bottom: 8px; padding: 6px 11px; border-radius: 9px; background: #fff; color: #15171C; font-size: 13px; font-weight: 600; line-height: 1.3; text-decoration: none; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.thumb a.chip { display: none; right: 8px; top: 8px; bottom: auto; padding: 13px 13px; } .thumb.big a.chip { display: block; }
 .meetrow { display: flex; align-items: center; gap: 10px; } .meetrow > svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.2; }
 .meetrow > div:not(.where-links) { flex: 1; min-width: 0; } .meetrow b { display: block; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; word-break: keep-all; } .meetrow small { display: block; font-size: 13.5px; color: var(--muted); word-break: keep-all; }
 .where-links { flex: none; display: flex; gap: 8px; }
-@media (max-width: 350px) { .meetrow { flex-wrap: wrap; } .where-links { flex: 1 0 100%; padding-left: 32px; } .where-links a { flex: 1; } }
 .where-links a { min-width: 48px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); display: grid; place-items: center; font-size: 14px; font-weight: 600; text-decoration: none; }
 .fbox { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; background: var(--surface-2); border-radius: 14px; padding: 13px 14px; }
 .fbox small { display: block; font-size: 13.5px; color: var(--muted); white-space: nowrap; } .fbox div > b { font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1.1; white-space: nowrap; }
@@ -1752,15 +1755,15 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
       led,
       !needsMe(r) ? (() => { const b = h("button", { type: "button", class: "rc-fold", "aria-expanded": "true", "aria-label": "방 접기", onclick: toggle }); b.innerHTML = CHEV_SVG; return b; })() : null);
 
-    // 가는 길 → 카드 폭 전체 지도 → 만나는 곳과 카카오 지도·로드뷰 단추
+    // 가는 길 → 만나는 곳과 로드뷰 단추 → 낮은 지도(누르면 커짐)
     const mp = (!started || rider) ? mapThumb(r) : null;
     const addr = typeof r.fromAddr === "string" && r.fromAddr !== r.from ? r.fromAddr.slice(0, 60) : "";
     const route = h("div", { class: "way" },
       h("div", { class: "wayline" }, stopEl(r, "from", true), h("i", { "aria-label": "에서" }), stopEl(r, "to", true), r.km ? h("small", { class: "num", text: `${r.km}km` }) : null),
-      mp && mp.map,
       !r.meet && !mp && !addr ? null : h("div", { class: "meetrow" }, PIN(),
         h("div", null, h("b", { text: r.meet || r.from || "출발지" }), h("small", { text: (r.meet ? "여기서 만나요" : "출발하는 곳") + (addr ? " · " + addr : "") })),
-        mp && mp.links));
+        mp && mp.links),
+      mp && mp.map);
 
     const whoRide = past || r.example ? null : h("p", { class: "whoride", text: r.same ? "같은 성별끼리 타는 방이에요. 다른 성별에게는 보이지 않아요." : "성별 상관없이 타는 방이에요." });
     // 아직 안 탄 사람에게는 내가 탔을 때의 요금을 보여 준다
@@ -2591,14 +2594,16 @@ a.stop .snm::after { content: " ›"; color: var(--muted); font-weight: 400; }
     const key = r.key + "@" + pos.lat + "," + pos.lon;
     let el = thumbCache.get(key);
     if (!el) {
-      el = h("div", { class: "thumb", role: "img", "aria-label": `${r.from || "출발지"} 위치 지도` });
+      const box = h("div", { class: "tmap", "aria-hidden": "true" }), chip = h("span", { class: "chip", text: "크게 보기" });
+      const draw = () => loadKakao().then(k => { const c = new k.maps.LatLng(pos.lat, pos.lon); box.replaceChildren(); new k.maps.StaticMap(box, { center: c, level: 3, marker: { position: c } }); box.querySelectorAll("a").forEach(x => { x.tabIndex = -1; }); });
+      const btn = h("button", { type: "button", class: "tbig", "aria-expanded": "false", "aria-label": `${r.from || "출발지"} 위치 지도 크게 보기`, onclick: () => {
+        const big = el.classList.toggle("big"); btn.setAttribute("aria-expanded", String(big)); chip.textContent = big ? "작게 보기" : "크게 보기"; draw().catch(() => {});
+      } }, chip);
+      el = h("div", { class: "thumb" }, box, btn, h("a", { class: "chip", href: `https://map.kakao.com/link/map/${encodeURIComponent(r.from || "출발지")},${pos.lat},${pos.lon}`, target: "_blank", rel: "noopener", text: "카카오맵에서 보기" }));
       thumbCache.set(key, el);
-      loadKakao().then(k => { const c = new k.maps.LatLng(pos.lat, pos.lon); new k.maps.StaticMap(el, { center: c, level: 3, marker: { position: c } }); })
-        .catch(() => { el.classList.add("off"); });
+      draw().catch(() => { el.classList.add("off"); });
     }
-    const name = encodeURIComponent(r.from || "출발지");
     return { map: el, links: h("div", { class: "where-links" },
-        h("a", { href: `https://map.kakao.com/link/map/${name},${pos.lat},${pos.lon}`, target: "_blank", rel: "noopener", "aria-label": "카카오맵에서 보기", text: "지도" }),
         h("a", { href: `https://map.kakao.com/link/roadview/${pos.lat},${pos.lon}`, target: "_blank", rel: "noopener", "aria-label": "로드뷰(실제 사진) 보기", text: "로드뷰" })) };
   }
 
